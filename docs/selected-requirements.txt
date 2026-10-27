@@ -1,0 +1,125 @@
+Use this single prompt only. It includes everything and replaces the earlier versions and addendum.
+
+You are the agent working on ArchKalinga backend 1.3. Use your existing context to create a separate ArchKalinga backend 1.4. Do not overwrite or modify 1.3, older repositories, REIMS or the frontend. If the target directory already exists, inspect it and ask before overwriting anything.
+
+GOAL
+
+Preserve the useful reduced data model and coherent business rules from 1.3, using our established backend stack. Build a readable, maintainable environment where I can understand a feature, find where an API belongs and implement it myself without needing AI to translate the codebase.
+
+Ordinary-English, business-centered names and predictable file structure are essential. This is not permission to reintroduce 1.2’s overlapping rules or unnecessary features.
+
+SCOPE
+
+Build only these four areas:
+1. User management: authentication, sessions, recovery and permissions.
+2. Task management: tasks, checklists, assignment, submission, review, reopening, and necessary task dependencies/scheduling.
+3. Change-request management.
+4. Document management.
+Include the workspace/project memberships, roles, invitations and other foundations necessary for those modules. Preserve supporting history, retry protection and notification infrastructure without expanding product scope.
+
+Exclude ALL imports and reporting. Do not build Excel imports, other import paths, reporting endpoints, dashboards or reporting features. Their absence is not a blocker. Task progress/state needed to operate tasks remains task-management behavior, not a reporting subsystem.
+
+Do not restore excluded templates, resources/materials, watchers, offline synchronization or other unrelated features.
+
+STACK
+
+Use NestJS with Express, TypeORM, PostgreSQL, class-validator/class-transformer DTO classes, and XState for genuine workflow transitions. Preserve other necessary existing integrations after identifying their purpose. Do not substitute Drizzle, Fastify or another stack without a demonstrated need and explicit approval. Verify compatible package versions.
+
+REFERENCE SOURCES
+
+Current model, rules and integrations:
+/Users/mutanganaedgar/Downloads/Projects/archkalinga-backend-v1.3
+
+Previous stack and database environment-configuration pattern:
+/Users/mutanganaedgar/Downloads/Projects/archkalinga-backend-v1.2
+
+Positive naming and organization reference:
+/Users/mutanganaedgar/Downloads/GitLab/reims-backend
+
+Read current repository instructions, requirements, migrations, API contracts and relevant tests. Use 1.3’s selected behavior as the primary source. Use 1.2 for the established stack and configuration pattern, not superseded business rules. REIMS demonstrates readability; do not modify it or copy election functionality. Exploratory Miro questions are not automatically approved requirements.
+
+DATA MODEL
+
+Preserve the reduced 41-application-table model identified in 1.3’s source migrations. Recount the current source first because concurrent work may have changed it. Distinguish application tables from migration metadata and implicit join tables. Explicitly model join tables so TypeORM does not silently add extras.
+
+Do not delete supporting tables simply because imports/reporting are excluded. Map each inherited table to its purpose, relationships and selected modules. Flag genuinely unnecessary tables or necessary model changes rather than silently changing the agreed model.
+
+Keep one entity/table definition per file, grouped by business module. Put interfaces in interfaces/, with one named interface per file where interfaces are needed. Provide intentional index.ts exports without circular dependencies or empty scaffolding.
+
+Declare meaningful TypeORM relationships and retain useful foreign-key IDs. An ID and a loaded relation object are different: reporteeUserId identifies the user; reportee contains their details when loaded. Do not rename scalar identifiers as objects or enable uncontrolled eager loading and implicit persistence behavior.
+
+NAMES AND STRUCTURE
+
+Use recognizable business modules such as users, workspaces, projects, tasks, checklists, documents, change-requests and scheduling. Within modules, use clear controllers/, services/, dtos/, entities/, interfaces/ and meaningful workflow/support folders only when real responsibilities justify them.
+
+Use names that state the subject and action: createTask, assignTask, changeTaskReportee, submitChecklist, approveChangeRequest, saveRequestResult. Keep vocabulary small, consistent and predictable across folders, files, classes, methods and tables.
+
+Do not introduce vague packages, commands, receipts, engines or generic items where precise ordinary language explains the purpose. Understand each concept before renaming it; preserve a checklist-versus-entry distinction if the model genuinely contains both.
+
+Preserve retry tracking even if its old command-receipt terminology changes. Its purpose is to remember a previous request’s outcome and prevent duplicate actions. Keep supporting infrastructure distinct from business functionality without hiding its purpose behind broad names.
+
+Preserve established API contracts unless a necessary change is explicitly documented and approved. Do not modify the frontend in this task.
+
+DTOS AND LIST FILTERS
+
+Use clearly named DTO classes with explicit validation, nested validation and deliberate transformation. Preserve required/optional distinctions, limits, blank-value handling, conditional rules and useful errors. Enforce business authorization and database integrity beyond DTO validation.
+
+User-facing lists must accept validated pagination and limit filters, plus appropriate sorting/search. Follow REIMS’s predictable structure, with documented defaults and maximums. Do not replace client-controlled limits with unexplained constants. Internal graph/computation safety bounds are different from list pagination.
+
+BUSINESS RULES TO PRESERVE
+- Keep one authoritative source for checklist transitions and derived task/project state. Do not reintroduce competing manually writable aggregate progress fields.
+- Count underlying work once. Reopening work can decrease ancestor progress.
+- Use the same transition policy for actual operations and available-action explanations. XState should express that policy, not create a second conflicting rule engine.
+- Approving a change request does not complete the actual work.
+- Keep scheduling inputs separate from immutable calculation results/runs where needed by the selected task workflows.
+- Preserve submission, review, evidence and document-version history where those represent distinct lifecycles. Consolidate common infrastructure without erasing meaningful distinctions.
+TRANSACTIONS AND RETRIES
+
+Keep each business operation’s changes, history/audit, saved request result and notification intent consistent. Use TypeORM’s transaction-scoped manager throughout the transaction, not unrelated global repositories.
+
+Preserve current membership and permission checks, optimistic revisions, concurrency safeguards, duplicate-request handling, immutable accepted evidence and safe retries. XState does not replace transactions or concurrency controls. Renaming infrastructure must not remove its protections.
+
+ENVIRONMENT, DATABASE, S3 AND EMAIL
+
+Preserve the working S3 and email integrations from 1.3, including required behavior and relevant existing configuration. Do not replace them or leave empty stubs.
+
+For database configuration, follow the older backend’s environment-variable naming and configuration pattern. Default PostgreSQL port must be 5432, NOT 5433. Use a separate 1.4 database name. Changing the port must not cause migrations or tests to run against an existing application database.
+
+Carry over applicable non-secret environment settings. Inspect configuration and variable names without printing secret values. Keep real environment files ignored by Git; .env.example must contain placeholders only.
+
+Where existing S3/email credentials must be copied or configured for the new project, use the required secure approval flow before doing so. Never expose secrets in chat, logs, generated documentation or commits. Do not regenerate credentials, broaden permissions, send test emails, or upload/delete bucket objects without the necessary authorization.
+
+Report which integration code and settings were preserved and any secure configuration step still pending. Do not claim environment setup is complete until verified.
+
+ACCEPTANCE SCENARIOS
+
+Implement and test the following backend scenarios without requiring a running frontend:
+1. Account verification, login, refresh and password reset reject reused tokens. Password reset revokes existing sessions.
+2. Workspace/project creation establishes required memberships, roles and defaults. Outsiders cannot read or change protected data.
+3. Only an invitation’s intended recipient can accept it. Repeated acceptance creates one grant. Revocation and role changes affect subsequent access.
+4. Task/checklist creation and assignment are atomic. Invalid members/dependencies leave no partial records. Repeated requests do not duplicate work.
+5. Assignees submit and the current reportee accepts/rejects. Stale or duplicate actions cannot create conflicting decisions. Preserve documented fileless submission, optional notes and legitimate dual-role self-approval unless requirements explicitly change.
+6. Authorized reopening preserves previous acceptance/evidence, requires new review for completion, and updates ancestor progress. Broad administrative access alone must not silently replace reportee authority.
+7. Derived progress counts child/branch work once. Keep progress required by task operation; do not build reporting features.
+8. Required dependency/scheduling changes either commit valid results or roll back without corrupting the previous result. Preserve documented advisory-versus-blocking distinctions.
+9. Specialists review change requests within their authority; reportees resolve them. Request approval leaves task/checklist execution unchanged until actual work is performed and reviewed. Preserve prior revision decisions.
+10. Document and submission evidence retain exact version identity. Later revisions do not rewrite reviewed evidence. Content access checks current permissions and unavailable content fails safely.
+No import or reporting acceptance work is required.
+
+SAFE EXECUTION
+
+Create and work in the separate 1.4 directory. Preserve existing uncommitted work elsewhere. Do not apply migrations to existing databases, copy production data, drop/reset tables, deploy or alter the running 1.3 system. Do not enable automatic schema synchronization against an existing database.
+
+Prepare data-preserving migration/mapping plans where needed. Run tests only against a confirmed isolated disposable test environment. If safe isolation cannot be established, report the blocker rather than using a default or live database.
+
+VERIFICATION AND HANDOVER
+
+The earlier assessment inspected source and existing test assertions; it did not prove runtime completeness. Verify 1.4 through typecheck, lint, build and isolated unit/integration/API tests. Cover permission failures, retries, stale revisions, rollback and concurrent decisions, not just happy paths.
+
+Deliver:
+- Module and table map explaining each table’s purpose and what one row represents.
+- API coverage mapped to the four modules and acceptance scenarios.
+- A short guide showing how I add one API manually: controller → DTO → service/workflow → transaction/query → test.
+- Exact checks run, results and remaining genuine ambiguities.
+- Operational readiness gaps, such as real email, private storage and deployment configuration, separately from functional coverage.
+Proceed with confirmed scope rather than blocking independent work on unresolved details. Do not restore imports/reporting or other excluded features. Do not claim completion from compilation, table count or tidy folders alone. Preserve the reduced model and coherent behavior while making the backend clear and inviting for a developer to own.

@@ -1,0 +1,977 @@
+{
+  "source": 121,
+  "retained": 121,
+  "target": 121,
+  "missing": [],
+  "added": [],
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/change-requests/:requestId/files",
+      "operationId": "ChangeRequestFilesController_upload",
+      "file": "change-requests/controllers/change-request-files.controller.ts",
+      "name": "upload",
+      "sourceOperationId": "ChangeRequestFilesController_upload"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/change-requests/:requestId/files/multipart",
+      "operationId": "ChangeRequestFilesController_multipart",
+      "file": "change-requests/controllers/change-request-files.controller.ts",
+      "name": "multipart",
+      "sourceOperationId": "ChangeRequestFilesController_multipart"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/change-requests/files/:attachmentId/content",
+      "operationId": "ChangeRequestFilesController_content",
+      "file": "change-requests/controllers/change-request-files.controller.ts",
+      "name": "content",
+      "sourceOperationId": "ChangeRequestFilesController_content"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/change-requests/tasks/:taskId",
+      "operationId": "ChangeRequestsController_create",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "create",
+      "sourceOperationId": "ChangeRequestsController_create"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/change-requests",
+      "operationId": "ChangeRequestsController_list",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "list",
+      "sourceOperationId": "ChangeRequestsController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/change-requests/:requestId",
+      "operationId": "ChangeRequestsController_read",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "get",
+      "sourceOperationId": "ChangeRequestsController_read"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/change-requests/:requestId/impact-map",
+      "operationId": "ChangeRequestsController_impactMap",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "impactMap",
+      "sourceOperationId": "ChangeRequestsController_impactMap"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/change-requests/:requestId/commands",
+      "operationId": "ChangeRequestsController_command",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "action",
+      "sourceOperationId": "ChangeRequestsController_command"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/change-requests/:requestId/messages",
+      "operationId": "ChangeRequestsController_messages",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "messages",
+      "sourceOperationId": "ChangeRequestsController_messages"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/change-requests/:requestId/messages",
+      "operationId": "ChangeRequestsController_message",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "message",
+      "sourceOperationId": "ChangeRequestsController_message"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/change-requests/:requestId/messages/:messageId",
+      "operationId": "ChangeRequestsController_editMessage",
+      "file": "change-requests/controllers/change-requests.controller.ts",
+      "name": "editMessage",
+      "sourceOperationId": "ChangeRequestsController_editMessage"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/checklist/:itemId",
+      "operationId": "ChecklistController_edit",
+      "file": "checklists/controllers/checklists.controller.ts",
+      "name": "updateChecklistEntry",
+      "sourceOperationId": "ChecklistController_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/checklist/:itemId/review-notes",
+      "operationId": "ChecklistController_note",
+      "file": "checklists/controllers/checklists.controller.ts",
+      "name": "saveReviewNote",
+      "sourceOperationId": "ChecklistController_note"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/checklist/:itemId/history/:submissionId/:kind",
+      "operationId": "ChecklistController_historyPage",
+      "file": "checklists/controllers/checklists.controller.ts",
+      "name": "submissionHistory",
+      "sourceOperationId": "ChecklistController_historyPage"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/checklist/:itemId/commands",
+      "operationId": "WorkController_workflow",
+      "file": "checklists/controllers/checklists.controller.ts",
+      "name": "applyChecklistAction",
+      "sourceOperationId": "WorkController_workflow"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/checklist/:itemId/history",
+      "operationId": "ChecklistController_history",
+      "file": "checklists/controllers/checklists.controller.ts",
+      "name": "listChecklistSubmissions",
+      "sourceOperationId": "ChecklistController_history"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/documents/:id/files",
+      "operationId": "DocumentsController_upload",
+      "file": "documents/controllers/document-files.controller.ts",
+      "name": "upload",
+      "sourceOperationId": "DocumentsController_upload"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/attachments/:id/content",
+      "operationId": "DocumentsController_content",
+      "file": "documents/controllers/document-files.controller.ts",
+      "name": "content",
+      "sourceOperationId": "DocumentsController_content"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:projectId/attachments/:id",
+      "operationId": "DocumentsController_tombstone",
+      "file": "documents/controllers/document-files.controller.ts",
+      "name": "tombstone",
+      "sourceOperationId": "DocumentsController_tombstone"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:taskId/documents",
+      "operationId": "DocumentsController_define",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "define",
+      "sourceOperationId": "DocumentsController_define"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/documents/:id",
+      "operationId": "DocumentsController_revise",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "revise",
+      "sourceOperationId": "DocumentsController_revise"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/tasks/:taskId/documents",
+      "operationId": "DocumentsController_list",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "list",
+      "sourceOperationId": "DocumentsController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/documents/:id",
+      "operationId": "DocumentsController_history",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "history",
+      "sourceOperationId": "DocumentsController_history"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/documents/:id/references",
+      "operationId": "DocumentsController_reference",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "reference",
+      "sourceOperationId": "DocumentsController_reference"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:projectId/documents/:id",
+      "operationId": "DocumentsController_deleteDefinition",
+      "file": "documents/controllers/documents.controller.ts",
+      "name": "remove",
+      "sourceOperationId": "DocumentsController_deleteDefinition"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "operationId": "HealthController_live",
+      "file": "health/health.controller.ts",
+      "name": "live",
+      "sourceOperationId": "HealthController_live"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "operationId": "HealthController_ready",
+      "file": "health/health.controller.ts",
+      "name": "ready",
+      "sourceOperationId": "HealthController_ready"
+    },
+    {
+      "method": "GET",
+      "path": "/notifications",
+      "operationId": "NotificationsController_list",
+      "file": "notifications/controllers/notifications.controller.ts",
+      "name": "list",
+      "sourceOperationId": "NotificationsController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/summary",
+      "operationId": "NotificationsController_summary",
+      "file": "notifications/controllers/notifications.controller.ts",
+      "name": "summary",
+      "sourceOperationId": "NotificationsController_summary"
+    },
+    {
+      "method": "PATCH",
+      "path": "/notifications/:id",
+      "operationId": "NotificationsController_update",
+      "file": "notifications/controllers/notifications.controller.ts",
+      "name": "mark",
+      "sourceOperationId": "NotificationsController_update"
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/events",
+      "operationId": "NotificationsController_events",
+      "file": "notifications/controllers/notifications.controller.ts",
+      "name": "events",
+      "sourceOperationId": "NotificationsController_events"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/classifications/:kind",
+      "operationId": "ConfigurationController_list",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "list",
+      "sourceOperationId": "ConfigurationController_list"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/classifications/:kind",
+      "operationId": "ConfigurationController_create",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "create",
+      "sourceOperationId": "ConfigurationController_create"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/classifications/:kind/:id",
+      "operationId": "ConfigurationController_update",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "update",
+      "sourceOperationId": "ConfigurationController_update"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:projectId/classifications/:kind/:id",
+      "operationId": "ConfigurationController_remove",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "remove",
+      "sourceOperationId": "ConfigurationController_remove"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/statuses",
+      "operationId": "ConfigurationController_status",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "status",
+      "sourceOperationId": "ConfigurationController_status"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/statuses/:id",
+      "operationId": "ConfigurationController_updateStatus",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "updateStatus",
+      "sourceOperationId": "ConfigurationController_updateStatus"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:projectId/statuses/:id",
+      "operationId": "ConfigurationController_removeStatus",
+      "file": "projects/controllers/configuration.controller.ts",
+      "name": "removeStatus",
+      "sourceOperationId": "ConfigurationController_removeStatus"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:id/invitations",
+      "operationId": "ProjectsController_invite",
+      "file": "projects/controllers/invitations.controller.ts",
+      "name": "invite",
+      "sourceOperationId": "ProjectsController_invite"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/invitations/decide",
+      "operationId": "ProjectsController_decide",
+      "file": "projects/controllers/invitations.controller.ts",
+      "name": "decide",
+      "sourceOperationId": "ProjectsController_decide"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:id/invitations/:inviteId/revoke",
+      "operationId": "ProjectsController_revoke",
+      "file": "projects/controllers/invitations.controller.ts",
+      "name": "revoke",
+      "sourceOperationId": "ProjectsController_revoke"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:id/ownership",
+      "operationId": "ProjectsMembersController_transferOwnership",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "transfer",
+      "sourceOperationId": "ProjectsMembersController_transferOwnership"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:id/assignment-members",
+      "operationId": "ProjectsMembersController_assignmentMembers",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "assignmentMembers",
+      "sourceOperationId": "ProjectsMembersController_assignmentMembers"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:id/members",
+      "operationId": "ProjectsController_members",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "list",
+      "sourceOperationId": "ProjectsController_members"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:id/members/:userId",
+      "operationId": "ProjectsController_member",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "change",
+      "sourceOperationId": "ProjectsController_member"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:id/roles",
+      "operationId": "ProjectsController_role",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "role",
+      "sourceOperationId": "ProjectsController_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:id/roles/:roleId",
+      "operationId": "ProjectsController_updateRole",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "update",
+      "sourceOperationId": "ProjectsController_updateRole"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:id/roles/:roleId",
+      "operationId": "ProjectsController_removeRole",
+      "file": "projects/controllers/members.controller.ts",
+      "name": "remove",
+      "sourceOperationId": "ProjectsController_removeRole"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/:workspaceId/projects",
+      "operationId": "ProjectsController_create",
+      "file": "projects/controllers/projects.controller.ts",
+      "name": "create",
+      "sourceOperationId": "ProjectsController_create"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/:workspaceId/projects",
+      "operationId": "ProjectsController_list",
+      "file": "projects/controllers/projects.controller.ts",
+      "name": "list",
+      "sourceOperationId": "ProjectsController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:id",
+      "operationId": "ProjectsController_detail",
+      "file": "projects/controllers/projects.controller.ts",
+      "name": "detail",
+      "sourceOperationId": "ProjectsController_detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:id",
+      "operationId": "ProjectsController_update",
+      "file": "projects/controllers/projects.controller.ts",
+      "name": "update",
+      "sourceOperationId": "ProjectsController_update"
+    },
+    {
+      "method": "PUT",
+      "path": "/projects/:projectId/schedule/planning",
+      "operationId": "SchedulePlanningController_planning",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "planning",
+      "sourceOperationId": "SchedulePlanningController_planning"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/calendar",
+      "operationId": "SchedulePlanningController_currentCalendar",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "currentCalendar",
+      "sourceOperationId": "SchedulePlanningController_currentCalendar"
+    },
+    {
+      "method": "PUT",
+      "path": "/projects/:projectId/schedule/calendar",
+      "operationId": "SchedulePlanningController_calendar",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "calendar",
+      "sourceOperationId": "SchedulePlanningController_calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/schedule/runs",
+      "operationId": "SchedulePlanningController_calculate",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "calculate",
+      "sourceOperationId": "SchedulePlanningController_calculate"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/runs/:runId",
+      "operationId": "SchedulingController_run",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "getScheduleRun",
+      "sourceOperationId": "SchedulingController_run"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/gantt",
+      "operationId": "SchedulingController_gantt",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "getGantt",
+      "sourceOperationId": "SchedulingController_gantt"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/overrides",
+      "operationId": "SchedulingController_overrides",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "listScheduleOverrides",
+      "sourceOperationId": "SchedulingController_overrides"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/schedule/overrides/:eventId/restore",
+      "operationId": "ScheduleItemsController_restore",
+      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "name": "restoreScheduleOverride",
+      "sourceOperationId": "ScheduleItemsController_restore"
+    },
+    {
+      "method": "PUT",
+      "path": "/projects/:projectId/schedule/items/:kind/:id",
+      "operationId": "ScheduleItemsController_override",
+      "file": "scheduling/controllers/scheduling.controller.ts",
+      "name": "changeScheduleInputs",
+      "sourceOperationId": "ScheduleItemsController_override"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/schedule/dependencies/:kind",
+      "operationId": "ScheduleItemsController_dependency",
+      "file": "scheduling/controllers/scheduling.controller.ts",
+      "name": "addDependency",
+      "sourceOperationId": "ScheduleItemsController_dependency"
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/:projectId/schedule/dependencies/:kind/:id",
+      "operationId": "ScheduleItemsController_removeDependency",
+      "file": "scheduling/controllers/scheduling.controller.ts",
+      "name": "deleteDependency",
+      "sourceOperationId": "ScheduleItemsController_removeDependency"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/runs",
+      "operationId": "SchedulingController_runs",
+      "file": "scheduling/controllers/scheduling.controller.ts",
+      "name": "listScheduleRuns",
+      "sourceOperationId": "SchedulingController_runs"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/schedule/items/:kind/:id",
+      "operationId": "SchedulingController_item",
+      "file": "scheduling/controllers/scheduling.controller.ts",
+      "name": "getScheduleResult",
+      "sourceOperationId": "SchedulingController_item"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/views/:kind",
+      "operationId": "CollaborationController_view",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "view",
+      "sourceOperationId": "CollaborationController_view"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/search",
+      "operationId": "CollaborationController_search",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "search",
+      "sourceOperationId": "CollaborationController_search"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/dependencies",
+      "operationId": "CollaborationController_dependencies",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "dependencies",
+      "sourceOperationId": "CollaborationController_dependencies"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/activity",
+      "operationId": "CollaborationController_activity",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "activity",
+      "sourceOperationId": "CollaborationController_activity"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/tasks/:taskId/comments",
+      "operationId": "CollaborationController_comments",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "comments",
+      "sourceOperationId": "CollaborationController_comments"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:taskId/comments",
+      "operationId": "CollaborationController_comment",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "addComment",
+      "sourceOperationId": "CollaborationController_comment"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/tasks/:taskId/comments/:id",
+      "operationId": "CollaborationController_edit",
+      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
+      "name": "editComment",
+      "sourceOperationId": "CollaborationController_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:id/move",
+      "operationId": "StructureController_move",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "moveTask",
+      "sourceOperationId": "StructureController_move"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:id/delete",
+      "operationId": "StructureController_delete",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "deleteEmptyTask",
+      "sourceOperationId": "StructureController_delete"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:id/remove-reportee",
+      "operationId": "StructureController_removeReportee",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "inheritParentTaskReportee",
+      "sourceOperationId": "StructureController_removeReportee"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:id/classifications",
+      "operationId": "StructureController_classify",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "classifyTask",
+      "sourceOperationId": "StructureController_classify"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:id/reopen",
+      "operationId": "StructureController_reopen",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "reopenTask",
+      "sourceOperationId": "StructureController_reopen"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/checklist/:id/branch",
+      "operationId": "StructureController_branch",
+      "file": "tasks/controllers/task-structure.controller.ts",
+      "name": "branchChecklistEntry",
+      "sourceOperationId": "StructureController_branch"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks",
+      "operationId": "WorkController_create",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "createTask",
+      "sourceOperationId": "WorkController_create"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/tasks",
+      "operationId": "WorkController_list",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "listTasks",
+      "sourceOperationId": "WorkController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/:projectId/tasks/:taskId",
+      "operationId": "WorkController_detail",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "getTask",
+      "sourceOperationId": "WorkController_detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/projects/:projectId/tasks/:taskId",
+      "operationId": "WorkController_edit",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "updateTask",
+      "sourceOperationId": "WorkController_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:taskId/assignees",
+      "operationId": "WorkController_assign",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "assignTask",
+      "sourceOperationId": "WorkController_assign"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:taskId/reportee",
+      "operationId": "WorkController_reportee",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "changeTaskReportee",
+      "sourceOperationId": "WorkController_reportee"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/tasks/:taskId/checklist",
+      "operationId": "WorkController_checklist",
+      "file": "tasks/controllers/tasks.controller.ts",
+      "name": "addChecklistEntry",
+      "sourceOperationId": "WorkController_checklist"
+    },
+    {
+      "method": "POST",
+      "path": "/projects/:projectId/task-packages",
+      "operationId": "PackageController_create",
+      "file": "tasks/packages/controllers/package.controller.ts",
+      "name": "create",
+      "sourceOperationId": "PackageController_create"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/signup",
+      "operationId": "AccountController_signup",
+      "file": "users/controllers/account.controller.ts",
+      "name": "signup",
+      "sourceOperationId": "AccountController_signup"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/verify-email",
+      "operationId": "AccountController_verifyEmail",
+      "file": "users/controllers/account.controller.ts",
+      "name": "verifyEmail",
+      "sourceOperationId": "AccountController_verifyEmail"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/resend-verification",
+      "operationId": "AccountController_resend",
+      "file": "users/controllers/account.controller.ts",
+      "name": "resend",
+      "sourceOperationId": "AccountController_resend"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/forgot-password",
+      "operationId": "AccountController_forgotPassword",
+      "file": "users/controllers/account.controller.ts",
+      "name": "forgot",
+      "sourceOperationId": "AccountController_forgotPassword"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/reset-password",
+      "operationId": "AccountController_resetPassword",
+      "file": "users/controllers/account.controller.ts",
+      "name": "reset",
+      "sourceOperationId": "AccountController_resetPassword"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/accounts/change-password",
+      "operationId": "AccountController_changePassword",
+      "file": "users/controllers/account.controller.ts",
+      "name": "change",
+      "sourceOperationId": "AccountController_changePassword"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/validate-otp",
+      "operationId": "OtpController_validate",
+      "file": "users/controllers/otp.controller.ts",
+      "name": "validate",
+      "sourceOperationId": "OtpController_validate"
+    },
+    {
+      "method": "PATCH",
+      "path": "/identity/sessions/two-factor",
+      "operationId": "OtpController_configure",
+      "file": "users/controllers/otp.controller.ts",
+      "name": "configure",
+      "sourceOperationId": "OtpController_configure"
+    },
+    {
+      "method": "GET",
+      "path": "/identity/me",
+      "operationId": "ProfileController_me",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "me",
+      "sourceOperationId": "ProfileController_me"
+    },
+    {
+      "method": "PATCH",
+      "path": "/identity/me",
+      "operationId": "ProfileController_update",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "update",
+      "sourceOperationId": "ProfileController_update"
+    },
+    {
+      "method": "GET",
+      "path": "/identity/discovery/:workspaceId",
+      "operationId": "ProfileController_discovery",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "discover",
+      "sourceOperationId": "ProfileController_discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/identity/admin/users",
+      "operationId": "ProfileController_users",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "users",
+      "sourceOperationId": "ProfileController_users"
+    },
+    {
+      "method": "GET",
+      "path": "/identity/admin/users/:userId/offboarding",
+      "operationId": "ProfileController_offboarding",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "offboarding",
+      "sourceOperationId": "ProfileController_offboarding"
+    },
+    {
+      "method": "PATCH",
+      "path": "/identity/admin/users/:userId",
+      "operationId": "ProfileController_setDisabled",
+      "file": "users/controllers/profile.controller.ts",
+      "name": "disabled",
+      "sourceOperationId": "ProfileController_setDisabled"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/login",
+      "operationId": "SessionController_login",
+      "file": "users/controllers/session.controller.ts",
+      "name": "login",
+      "sourceOperationId": "SessionController_login"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/bootstrap",
+      "operationId": "SessionController_bootstrap",
+      "file": "users/controllers/session.controller.ts",
+      "name": "bootstrap",
+      "sourceOperationId": "SessionController_bootstrap"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/refresh",
+      "operationId": "SessionController_refresh",
+      "file": "users/controllers/session.controller.ts",
+      "name": "refresh",
+      "sourceOperationId": "SessionController_refresh"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/logout",
+      "operationId": "SessionController_logout",
+      "file": "users/controllers/session.controller.ts",
+      "name": "logout",
+      "sourceOperationId": "SessionController_logout"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/logout-all",
+      "operationId": "SessionController_logoutAll",
+      "file": "users/controllers/session.controller.ts",
+      "name": "logoutAll",
+      "sourceOperationId": "SessionController_logoutAll"
+    },
+    {
+      "method": "GET",
+      "path": "/identity/sessions",
+      "operationId": "SessionController_list",
+      "file": "users/controllers/session.controller.ts",
+      "name": "list",
+      "sourceOperationId": "SessionController_list"
+    },
+    {
+      "method": "DELETE",
+      "path": "/identity/sessions/:sessionId",
+      "operationId": "SessionController_revoke",
+      "file": "users/controllers/session.controller.ts",
+      "name": "revoke",
+      "sourceOperationId": "SessionController_revoke"
+    },
+    {
+      "method": "POST",
+      "path": "/identity/sessions/reauthenticate",
+      "operationId": "SessionController_reauthenticate",
+      "file": "users/controllers/session.controller.ts",
+      "name": "reauthenticate",
+      "sourceOperationId": "SessionController_reauthenticate"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/:id/invitations",
+      "operationId": "WorkspacesController_invite",
+      "file": "workspaces/controllers/invitations.controller.ts",
+      "name": "invite",
+      "sourceOperationId": "WorkspacesController_invite"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/invitations/decide",
+      "operationId": "WorkspacesController_decide",
+      "file": "workspaces/controllers/invitations.controller.ts",
+      "name": "decide",
+      "sourceOperationId": "WorkspacesController_decide"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/:id/invitations/:inviteId/revoke",
+      "operationId": "WorkspacesController_revoke",
+      "file": "workspaces/controllers/invitations.controller.ts",
+      "name": "revoke",
+      "sourceOperationId": "WorkspacesController_revoke"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/:id/ownership",
+      "operationId": "WorkspacesMembersController_transferOwnership",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "transfer",
+      "sourceOperationId": "WorkspacesMembersController_transferOwnership"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/:id/members",
+      "operationId": "WorkspacesController_members",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "list",
+      "sourceOperationId": "WorkspacesController_members"
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/:id/members/:userId",
+      "operationId": "WorkspacesController_member",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "change",
+      "sourceOperationId": "WorkspacesController_member"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/:id/roles",
+      "operationId": "WorkspacesController_role",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "role",
+      "sourceOperationId": "WorkspacesController_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/:id/roles/:roleId",
+      "operationId": "WorkspacesController_updateRole",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "update",
+      "sourceOperationId": "WorkspacesController_updateRole"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workspaces/:id/roles/:roleId",
+      "operationId": "WorkspacesController_removeRole",
+      "file": "workspaces/controllers/members.controller.ts",
+      "name": "remove",
+      "sourceOperationId": "WorkspacesController_removeRole"
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces",
+      "operationId": "WorkspacesController_create",
+      "file": "workspaces/controllers/workspaces.controller.ts",
+      "name": "create",
+      "sourceOperationId": "WorkspacesController_create"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces",
+      "operationId": "WorkspacesController_list",
+      "file": "workspaces/controllers/workspaces.controller.ts",
+      "name": "list",
+      "sourceOperationId": "WorkspacesController_list"
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/:id",
+      "operationId": "WorkspacesController_detail",
+      "file": "workspaces/controllers/workspaces.controller.ts",
+      "name": "detail",
+      "sourceOperationId": "WorkspacesController_detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/:id",
+      "operationId": "WorkspacesController_update",
+      "file": "workspaces/controllers/workspaces.controller.ts",
+      "name": "update",
+      "sourceOperationId": "WorkspacesController_update"
+    }
+  ]
+}

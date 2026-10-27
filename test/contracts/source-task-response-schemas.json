@@ -1,0 +1,3231 @@
+{
+  "ChangeRequestsController_command": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string"
+      },
+      "revision": {
+        "type": "number"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "REJECTED",
+          "APPROVED",
+          "RETURNED_FOR_REVISION",
+          "CANCELLED",
+          "NEW",
+          "UNDER_REVIEW",
+          "ESCALATED"
+        ]
+      },
+      "reviewRound": {
+        "type": "number"
+      }
+    },
+    "required": ["requestId", "revision", "status", "reviewRound"],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_create": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string"
+      },
+      "revision": {
+        "type": "number"
+      }
+    },
+    "required": ["requestId", "revision"],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_list": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "checklistItemId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "taskId": {
+              "type": "string"
+            },
+            "createdByUserId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "impactType": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string"
+            },
+            "costImpact": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "timeImpactDays": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "proposedChanges": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "reviewRound": {
+              "type": "number"
+            },
+            "escalatedToUserId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "resolution": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "resolvedByUserId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "resolvedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "revision": {
+              "type": "number"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "checklistItemId",
+            "id",
+            "projectId",
+            "taskId",
+            "createdByUserId",
+            "title",
+            "reason",
+            "impactType",
+            "priority",
+            "costImpact",
+            "timeImpactDays",
+            "proposedChanges",
+            "status",
+            "reviewRound",
+            "escalatedToUserId",
+            "resolution",
+            "resolvedByUserId",
+            "resolvedAt",
+            "revision",
+            "updatedAt",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "hasMore": {
+        "type": "boolean"
+      }
+    },
+    "required": ["items", "hasMore"],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_read": {
+    "type": "object",
+    "properties": {
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "documentId": {
+              "type": "string"
+            }
+          },
+          "required": ["documentId"],
+          "additionalProperties": false
+        }
+      },
+      "reviews": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "changeRequestId": {
+              "type": "string"
+            },
+            "reviewerUserId": {
+              "type": "string"
+            },
+            "reviewRound": {
+              "type": "number"
+            },
+            "decision": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "decidedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "changeRequestId",
+            "reviewerUserId",
+            "reviewRound",
+            "decision",
+            "reason",
+            "decidedAt",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "resolve": {
+            "type": "boolean"
+          },
+          "reopen": {
+            "type": "boolean"
+          },
+          "review": {
+            "type": "boolean"
+          },
+          "escalate": {
+            "type": "boolean"
+          }
+        },
+        "required": ["resolve", "reopen", "review", "escalate"],
+        "additionalProperties": false
+      },
+      "checklistItemId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "taskId": {
+        "type": "string"
+      },
+      "createdByUserId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "impactType": {
+        "type": "string"
+      },
+      "priority": {
+        "type": "string"
+      },
+      "costImpact": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "timeImpactDays": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "proposedChanges": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "reviewRound": {
+        "type": "number"
+      },
+      "escalatedToUserId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "resolution": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "resolvedByUserId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "resolvedAt": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      },
+      "revision": {
+        "type": "number"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "documents",
+      "reviews",
+      "capabilities",
+      "checklistItemId",
+      "id",
+      "projectId",
+      "taskId",
+      "createdByUserId",
+      "title",
+      "reason",
+      "impactType",
+      "priority",
+      "costImpact",
+      "timeImpactDays",
+      "proposedChanges",
+      "status",
+      "reviewRound",
+      "escalatedToUserId",
+      "resolution",
+      "resolvedByUserId",
+      "resolvedAt",
+      "revision",
+      "updatedAt",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "ChecklistController_history": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "checklistItemId": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fileAvailable": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "submissionId": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "attachmentId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "definitionRevisionId": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "fileName": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "fileAvailable",
+              "id",
+              "projectId",
+              "submissionId",
+              "documentId",
+              "attachmentId",
+              "definitionRevisionId",
+              "displayName",
+              "fileName",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "submissionId": {
+                "type": "string"
+              },
+              "noteId": {
+                "type": "string"
+              },
+              "revisionNumber": {
+                "type": "number"
+              },
+              "authorUserId": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "deleted": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "projectId",
+              "submissionId",
+              "noteId",
+              "revisionNumber",
+              "authorUserId",
+              "body",
+              "deleted",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "attemptNumber": {
+          "type": "number"
+        },
+        "submittedByUserId": {
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "decidedByUserId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "decidedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "decisionReason": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "checklistItemId",
+        "evidence",
+        "notes",
+        "id",
+        "projectId",
+        "attemptNumber",
+        "submittedByUserId",
+        "note",
+        "outcome",
+        "decidedByUserId",
+        "decidedAt",
+        "decisionReason",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "DocumentsController_define": {
+    "type": "object",
+    "properties": {
+      "currentRevisionId": {
+        "type": "string"
+      },
+      "checklistItemId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "taskId": {
+        "type": "string"
+      },
+      "createdByUserId": {
+        "type": "string"
+      },
+      "revision": {
+        "type": "number"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "deletedAt": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      },
+      "kind": {
+        "type": "string"
+      },
+      "sourceDocumentId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "required": [
+      "currentRevisionId",
+      "checklistItemId",
+      "id",
+      "projectId",
+      "taskId",
+      "createdByUserId",
+      "revision",
+      "updatedAt",
+      "createdAt",
+      "deletedAt",
+      "kind",
+      "sourceDocumentId"
+    ],
+    "additionalProperties": false
+  },
+  "DocumentsController_history": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "properties": {
+          "checklistItemId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "createdByUserId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "currentRevisionId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "sourceDocumentId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "checklistItemId",
+          "id",
+          "projectId",
+          "taskId",
+          "createdByUserId",
+          "revision",
+          "updatedAt",
+          "createdAt",
+          "deletedAt",
+          "kind",
+          "currentRevisionId",
+          "sourceDocumentId"
+        ],
+        "additionalProperties": false
+      },
+      "versions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "number"
+            },
+            "fileName": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "byteSize": {
+              "type": "number"
+            },
+            "tombstonedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "fileName",
+            "contentType",
+            "byteSize",
+            "tombstonedAt",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "revisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "documentId": {
+              "type": "string"
+            },
+            "revisionNumber": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "metadata": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "authorUserId": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "documentId",
+            "revisionNumber",
+            "name",
+            "description",
+            "metadata",
+            "authorUserId",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "currentVersion": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "number"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "byteSize": {
+                "type": "number"
+              },
+              "tombstonedAt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "fileName",
+              "contentType",
+              "byteSize",
+              "tombstonedAt",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "offset": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "document",
+      "versions",
+      "revisions",
+      "currentVersion",
+      "offset",
+      "limit"
+    ],
+    "additionalProperties": false
+  },
+  "DocumentsController_list": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "object",
+          "properties": {
+            "checklistItemId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "taskId": {
+              "type": "string"
+            },
+            "createdByUserId": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "number"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "deletedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string"
+            },
+            "currentRevisionId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "sourceDocumentId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "checklistItemId",
+            "id",
+            "projectId",
+            "taskId",
+            "createdByUserId",
+            "revision",
+            "updatedAt",
+            "createdAt",
+            "deletedAt",
+            "kind",
+            "currentRevisionId",
+            "sourceDocumentId"
+          ],
+          "additionalProperties": false
+        },
+        "definition": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "documentId": {
+              "type": "string"
+            },
+            "revisionNumber": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "metadata": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "authorUserId": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "documentId",
+            "revisionNumber",
+            "name",
+            "description",
+            "metadata",
+            "authorUserId",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["document", "definition"],
+      "additionalProperties": false
+    }
+  },
+  "DocumentsController_revise": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "documentId": {
+        "type": "string"
+      },
+      "authorUserId": {
+        "type": "string"
+      },
+      "revisionNumber": {
+        "type": "number"
+      },
+      "description": {
+        "type": "string"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/JsonValue"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "projectId",
+      "createdAt",
+      "documentId",
+      "authorUserId",
+      "revisionNumber",
+      "description",
+      "metadata"
+    ],
+    "additionalProperties": false
+  },
+  "JsonValue": {
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "boolean"
+      },
+      {
+        "type": "number"
+      },
+      {
+        "type": "string"
+      },
+      {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/JsonValue"
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonValue"
+        }
+      }
+    ]
+  },
+  "WorkController_create": {
+    "type": "object",
+    "properties": {
+      "checklist": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "progress": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                },
+                "percent": {
+                  "type": "number"
+                }
+              },
+              "required": ["stage", "percent"],
+              "additionalProperties": false
+            },
+            "advisories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "UNFINISHED_PREDECESSOR",
+                  "BEFORE_PLANNED_START",
+                  "PLANNED_FINISH_PASSED",
+                  "DEADLINE_RISK"
+                ]
+              }
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "REOPEN",
+                      "MOVE",
+                      "SUBMIT",
+                      "ACCEPT",
+                      "REJECT",
+                      "WITHDRAW",
+                      "PLACE"
+                    ]
+                  },
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": ["action", "allowed", "reason"],
+                "additionalProperties": false
+              }
+            },
+            "linkedChildTaskId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "taskId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "number"
+            },
+            "statusId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "effectiveStage": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "deletedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "durationDays": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "earliestStartDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "manualStartDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "manualFinishDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "revision": {
+              "type": "number"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "advisories",
+            "capabilities",
+            "linkedChildTaskId",
+            "id",
+            "projectId",
+            "taskId",
+            "title",
+            "description",
+            "rank",
+            "statusId",
+            "effectiveStage",
+            "deletedAt",
+            "durationDays",
+            "earliestStartDate",
+            "manualStartDate",
+            "manualFinishDate",
+            "revision",
+            "updatedAt",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "children": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "type": "string",
+              "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+            },
+            "percent": {
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "title"],
+          "additionalProperties": false
+        }
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canManage": {
+            "type": "boolean"
+          },
+          "canExecute": {
+            "type": "boolean"
+          },
+          "canReview": {
+            "type": "boolean"
+          }
+        },
+        "required": ["canManage", "canExecute", "canReview"],
+        "additionalProperties": false
+      },
+      "stage": {
+        "type": "string",
+        "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+      },
+      "percent": {
+        "type": "number"
+      },
+      "reporteeMembershipId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "assigneeMembershipIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "advisories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "UNFINISHED_PREDECESSOR",
+            "BEFORE_PLANNED_START",
+            "PLANNED_FINISH_PASSED",
+            "DEADLINE_RISK"
+          ]
+        }
+      },
+      "labelIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "parentTaskId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "reporteeUserId": {
+        "type": "string"
+      },
+      "createdByUserId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["doc"]
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              }
+            },
+            "required": ["type", "content"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "rank": {
+        "type": "number"
+      },
+      "taskTypeId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "priorityId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "severityId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "deletedAt": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      },
+      "durationDays": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "earliestStartDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "manualStartDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "manualFinishDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "revision": {
+        "type": "number"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "checklist",
+      "children",
+      "capabilities",
+      "reporteeMembershipId",
+      "assigneeMembershipIds",
+      "advisories",
+      "labelIds",
+      "parentTaskId",
+      "id",
+      "projectId",
+      "reporteeUserId",
+      "createdByUserId",
+      "title",
+      "description",
+      "rank",
+      "taskTypeId",
+      "priorityId",
+      "severityId",
+      "deletedAt",
+      "durationDays",
+      "earliestStartDate",
+      "manualStartDate",
+      "manualFinishDate",
+      "revision",
+      "updatedAt",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "WorkController_detail": {
+    "type": "object",
+    "properties": {
+      "checklist": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "progress": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                },
+                "percent": {
+                  "type": "number"
+                }
+              },
+              "required": ["stage", "percent"],
+              "additionalProperties": false
+            },
+            "advisories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "UNFINISHED_PREDECESSOR",
+                  "BEFORE_PLANNED_START",
+                  "PLANNED_FINISH_PASSED",
+                  "DEADLINE_RISK"
+                ]
+              }
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "REOPEN",
+                      "MOVE",
+                      "SUBMIT",
+                      "ACCEPT",
+                      "REJECT",
+                      "WITHDRAW",
+                      "PLACE"
+                    ]
+                  },
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": ["action", "allowed", "reason"],
+                "additionalProperties": false
+              }
+            },
+            "linkedChildTaskId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "taskId": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "number"
+            },
+            "statusId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "effectiveStage": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "deletedAt": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "durationDays": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "earliestStartDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "manualStartDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "manualFinishDate": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "revision": {
+              "type": "number"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "advisories",
+            "capabilities",
+            "linkedChildTaskId",
+            "id",
+            "projectId",
+            "taskId",
+            "title",
+            "description",
+            "rank",
+            "statusId",
+            "effectiveStage",
+            "deletedAt",
+            "durationDays",
+            "earliestStartDate",
+            "manualStartDate",
+            "manualFinishDate",
+            "revision",
+            "updatedAt",
+            "createdAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "children": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "type": "string",
+              "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+            },
+            "percent": {
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "title"],
+          "additionalProperties": false
+        }
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canManage": {
+            "type": "boolean"
+          },
+          "canExecute": {
+            "type": "boolean"
+          },
+          "canReview": {
+            "type": "boolean"
+          }
+        },
+        "required": ["canManage", "canExecute", "canReview"],
+        "additionalProperties": false
+      },
+      "stage": {
+        "type": "string",
+        "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+      },
+      "percent": {
+        "type": "number"
+      },
+      "reporteeMembershipId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "assigneeMembershipIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "advisories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "UNFINISHED_PREDECESSOR",
+            "BEFORE_PLANNED_START",
+            "PLANNED_FINISH_PASSED",
+            "DEADLINE_RISK"
+          ]
+        }
+      },
+      "labelIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "parentTaskId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "reporteeUserId": {
+        "type": "string"
+      },
+      "createdByUserId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["doc"]
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              }
+            },
+            "required": ["type", "content"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "rank": {
+        "type": "number"
+      },
+      "taskTypeId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "priorityId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "severityId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "deletedAt": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      },
+      "durationDays": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "earliestStartDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "manualStartDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "manualFinishDate": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "revision": {
+        "type": "number"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "checklist",
+      "children",
+      "capabilities",
+      "reporteeMembershipId",
+      "assigneeMembershipIds",
+      "advisories",
+      "labelIds",
+      "parentTaskId",
+      "id",
+      "projectId",
+      "reporteeUserId",
+      "createdByUserId",
+      "title",
+      "description",
+      "rank",
+      "taskTypeId",
+      "priorityId",
+      "severityId",
+      "deletedAt",
+      "durationDays",
+      "earliestStartDate",
+      "manualStartDate",
+      "manualFinishDate",
+      "revision",
+      "updatedAt",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "WorkController_list": {
+    "type": "object",
+    "properties": {
+      "projectPercent": {
+        "type": "number"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "type": "string",
+              "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+            },
+            "percent": {
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "number"
+            },
+            "taskTypeId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "priorityId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "severityId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "revision",
+            "taskTypeId",
+            "priorityId",
+            "severityId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total": {
+        "type": "number"
+      }
+    },
+    "required": ["items", "total"],
+    "additionalProperties": false
+  },
+  "WorkController_workflow": {
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "replayed": {
+            "type": "boolean"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "number"
+              },
+              "stage": {
+                "type": "string",
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+              },
+              "submissionId": {
+                "type": "string"
+              }
+            },
+            "required": ["itemId", "revision", "stage"],
+            "additionalProperties": false
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "number"
+              },
+              "statusId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "effectiveStage": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "linkedChildTaskId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "deletedAt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              "durationDays": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "earliestStartDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "manualStartDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "manualFinishDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "projectId",
+              "taskId",
+              "title",
+              "description",
+              "rank",
+              "statusId",
+              "effectiveStage",
+              "linkedChildTaskId",
+              "deletedAt",
+              "durationDays",
+              "earliestStartDate",
+              "manualStartDate",
+              "manualFinishDate",
+              "revision",
+              "updatedAt",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "advisories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNFINISHED_PREDECESSOR",
+                "BEFORE_PLANNED_START",
+                "PLANNED_FINISH_PASSED",
+                "DEADLINE_RISK"
+              ]
+            }
+          }
+        },
+        "required": ["replayed", "receipt", "current", "advisories"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "advisories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNFINISHED_PREDECESSOR",
+                "BEFORE_PLANNED_START",
+                "PLANNED_FINISH_PASSED",
+                "DEADLINE_RISK"
+              ]
+            }
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "number"
+              },
+              "stage": {
+                "type": "string",
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+              },
+              "submissionId": {
+                "type": "string"
+              }
+            },
+            "required": ["itemId", "revision", "stage"],
+            "additionalProperties": false
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "number"
+              },
+              "statusId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "effectiveStage": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "linkedChildTaskId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "deletedAt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              "durationDays": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "earliestStartDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "manualStartDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "manualFinishDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "projectId",
+              "taskId",
+              "title",
+              "description",
+              "rank",
+              "statusId",
+              "effectiveStage",
+              "linkedChildTaskId",
+              "deletedAt",
+              "durationDays",
+              "earliestStartDate",
+              "manualStartDate",
+              "manualFinishDate",
+              "revision",
+              "updatedAt",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "taskProgress": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+              },
+              "percent": {
+                "type": "number"
+              }
+            },
+            "required": ["stage", "percent"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["advisories", "replayed", "receipt", "current"],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "CollaborationController_view": {
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "cardKind": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cardKind": {
+                  "type": "string"
+                },
+                "task": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "reporteeMembershipId": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reporteeUserId": {
+                      "type": "string"
+                    },
+                    "assigneeUserIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "assigneeMembershipIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "reporteeMembershipId",
+                    "reporteeUserId",
+                    "assigneeUserIds",
+                    "assigneeMembershipIds"
+                  ],
+                  "additionalProperties": false
+                },
+                "advisories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "UNFINISHED_PREDECESSOR",
+                      "BEFORE_PLANNED_START",
+                      "PLANNED_FINISH_PASSED",
+                      "DEADLINE_RISK"
+                    ]
+                  }
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "REOPEN",
+                          "MOVE",
+                          "SUBMIT",
+                          "ACCEPT",
+                          "REJECT",
+                          "WITHDRAW",
+                          "PLACE"
+                        ]
+                      },
+                      "allowed": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["action", "allowed", "reason"],
+                    "additionalProperties": false
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "taskId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "number"
+                },
+                "statusId": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "effectiveStage": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "linkedChildTaskId": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "deletedAt": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  ]
+                },
+                "durationDays": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "earliestStartDate": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "manualStartDate": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "manualFinishDate": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "revision": {
+                  "type": "number"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "cardKind",
+                "task",
+                "advisories",
+                "capabilities",
+                "id",
+                "projectId",
+                "taskId",
+                "title",
+                "description",
+                "rank",
+                "statusId",
+                "effectiveStage",
+                "linkedChildTaskId",
+                "deletedAt",
+                "durationDays",
+                "earliestStartDate",
+                "manualStartDate",
+                "manualFinishDate",
+                "revision",
+                "updatedAt",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["cardKind", "total", "hasMore", "nextOffset", "items"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "projectPercent": {
+            "type": "number"
+          },
+          "visibleTaskCount": {
+            "type": "number"
+          }
+        },
+        "required": ["visibleTaskCount"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                },
+                "percent": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["doc"]
+                        },
+                        "content": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/JsonValue"
+                          }
+                        },
+                        "attrs": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "$ref": "#/components/schemas/JsonValue"
+                          }
+                        }
+                      },
+                      "required": ["type", "content"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "parent": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "title"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "displayName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "displayName"],
+                    "additionalProperties": false
+                  }
+                },
+                "reportee": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "displayName"],
+                  "additionalProperties": false
+                },
+                "startDate": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "endDate": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "rank": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "description",
+                "parent",
+                "assignees",
+                "reportee",
+                "startDate",
+                "endDate",
+                "rank"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "CollaborationController_comments": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "authorUserId": {
+          "type": "string"
+        },
+        "parentCommentId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "revision": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "taskId",
+        "authorUserId",
+        "parentCommentId",
+        "body",
+        "deletedAt",
+        "revision",
+        "updatedAt",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "CollaborationController_comment": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "replayed": {
+        "type": "boolean"
+      },
+      "receipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "current": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "taskId": {
+                "type": "string"
+              },
+              "authorUserId": {
+                "type": "string"
+              },
+              "parentCommentId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "deletedAt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              "revision": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "projectId",
+              "taskId",
+              "authorUserId",
+              "parentCommentId",
+              "body",
+              "deletedAt",
+              "revision",
+              "updatedAt",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": ["id", "replayed", "receipt", "current"],
+    "additionalProperties": false
+  },
+  "CollaborationController_edit": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "taskId": {
+        "type": "string"
+      },
+      "authorUserId": {
+        "type": "string"
+      },
+      "parentCommentId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "body": {
+        "type": "string"
+      },
+      "deletedAt": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      },
+      "revision": {
+        "type": "number"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "id",
+      "projectId",
+      "taskId",
+      "authorUserId",
+      "parentCommentId",
+      "body",
+      "deletedAt",
+      "revision",
+      "updatedAt",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  }
+}

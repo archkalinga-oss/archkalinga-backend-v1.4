@@ -1,0 +1,1259 @@
+{
+  "users": {
+    "entity": "User",
+    "columns": {}
+  },
+  "user_sessions": {
+    "entity": "UserSession",
+    "columns": {
+      "user_id": {
+        "property": "userId",
+        "pkidColumn": "user_pkid",
+        "pkidProperty": "userPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "user"
+      }
+    }
+  },
+  "workspaces": {
+    "entity": "Workspace",
+    "columns": {
+      "created_by_user_id": {
+        "property": "createdByUserId",
+        "pkidColumn": "created_by_user_pkid",
+        "pkidProperty": "createdByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "createdBy"
+      }
+    }
+  },
+  "workspace_roles": {
+    "entity": "WorkspaceRole",
+    "columns": {
+      "workspace_id": {
+        "property": "workspaceId",
+        "pkidColumn": "workspace_pkid",
+        "pkidProperty": "workspacePkid",
+        "targetTable": "workspaces",
+        "targetEntity": "Workspace",
+        "nullable": false,
+        "relation": "workspace"
+      }
+    }
+  },
+  "workspace_members": {
+    "entity": "WorkspaceMember",
+    "columns": {
+      "workspace_id": {
+        "property": "workspaceId",
+        "pkidColumn": "workspace_pkid",
+        "pkidProperty": "workspacePkid",
+        "targetTable": "workspaces",
+        "targetEntity": "Workspace",
+        "nullable": false,
+        "relation": "workspace"
+      },
+      "user_id": {
+        "property": "userId",
+        "pkidColumn": "user_pkid",
+        "pkidProperty": "userPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "user"
+      },
+      "role_id": {
+        "property": "roleId",
+        "pkidColumn": "role_pkid",
+        "pkidProperty": "rolePkid",
+        "targetTable": "workspace_roles",
+        "targetEntity": "WorkspaceRole",
+        "nullable": false,
+        "relation": "role"
+      }
+    }
+  },
+  "workspace_invites": {
+    "entity": "WorkspaceInvite",
+    "columns": {
+      "workspace_id": {
+        "property": "workspaceId",
+        "pkidColumn": "workspace_pkid",
+        "pkidProperty": "workspacePkid",
+        "targetTable": "workspaces",
+        "targetEntity": "Workspace",
+        "nullable": false,
+        "relation": "workspace"
+      },
+      "invited_by_user_id": {
+        "property": "invitedByUserId",
+        "pkidColumn": "invited_by_user_pkid",
+        "pkidProperty": "invitedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "invitedBy"
+      },
+      "intended_user_id": {
+        "property": "intendedUserId",
+        "pkidColumn": "intended_user_pkid",
+        "pkidProperty": "intendedUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "intended"
+      },
+      "role_id": {
+        "property": "roleId",
+        "pkidColumn": "role_pkid",
+        "pkidProperty": "rolePkid",
+        "targetTable": "workspace_roles",
+        "targetEntity": "WorkspaceRole",
+        "nullable": false,
+        "relation": "role"
+      }
+    }
+  },
+  "projects": {
+    "entity": "Project",
+    "columns": {
+      "workspace_id": {
+        "property": "workspaceId",
+        "pkidColumn": "workspace_pkid",
+        "pkidProperty": "workspacePkid",
+        "targetTable": "workspaces",
+        "targetEntity": "Workspace",
+        "nullable": false,
+        "relation": "workspace"
+      },
+      "created_by_user_id": {
+        "property": "createdByUserId",
+        "pkidColumn": "created_by_user_pkid",
+        "pkidProperty": "createdByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "createdBy"
+      },
+      "current_schedule_run_id": {
+        "property": "currentScheduleRunId",
+        "pkidColumn": "current_schedule_run_pkid",
+        "pkidProperty": "currentScheduleRunPkid",
+        "targetTable": "task_schedule_calculation_runs",
+        "targetEntity": "TaskScheduleCalculationRun",
+        "nullable": true,
+        "relation": "currentScheduleRun"
+      }
+    }
+  },
+  "project_roles": {
+    "entity": "ProjectRole",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_memberships": {
+    "entity": "ProjectMembership",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "user_id": {
+        "property": "userId",
+        "pkidColumn": "user_pkid",
+        "pkidProperty": "userPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "user"
+      },
+      "role_id": {
+        "property": "roleId",
+        "pkidColumn": "role_pkid",
+        "pkidProperty": "rolePkid",
+        "targetTable": "project_roles",
+        "targetEntity": "ProjectRole",
+        "nullable": false,
+        "relation": "role"
+      }
+    }
+  },
+  "project_invites": {
+    "entity": "ProjectInvite",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "invited_by_user_id": {
+        "property": "invitedByUserId",
+        "pkidColumn": "invited_by_user_pkid",
+        "pkidProperty": "invitedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "invitedBy"
+      },
+      "intended_user_id": {
+        "property": "intendedUserId",
+        "pkidColumn": "intended_user_pkid",
+        "pkidProperty": "intendedUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "intended"
+      },
+      "role_id": {
+        "property": "roleId",
+        "pkidColumn": "role_pkid",
+        "pkidProperty": "rolePkid",
+        "targetTable": "project_roles",
+        "targetEntity": "ProjectRole",
+        "nullable": false,
+        "relation": "role"
+      }
+    }
+  },
+  "project_statuses": {
+    "entity": "ProjectStatus",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_task_types": {
+    "entity": "ProjectTaskType",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_priorities": {
+    "entity": "ProjectPriority",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_severities": {
+    "entity": "ProjectSeverity",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_labels": {
+    "entity": "ProjectLabel",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "tasks": {
+    "entity": "Task",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "reportee_user_id": {
+        "property": "reporteeUserId",
+        "pkidColumn": "reportee_user_pkid",
+        "pkidProperty": "reporteeUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "reportee"
+      },
+      "created_by_user_id": {
+        "property": "createdByUserId",
+        "pkidColumn": "created_by_user_pkid",
+        "pkidProperty": "createdByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "createdBy"
+      },
+      "parent_task_id": {
+        "property": "parentTaskId",
+        "pkidColumn": "parent_task_pkid",
+        "pkidProperty": "parentTaskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "parentTask"
+      },
+      "task_type_id": {
+        "property": "taskTypeId",
+        "pkidColumn": "task_type_pkid",
+        "pkidProperty": "taskTypePkid",
+        "targetTable": "project_task_types",
+        "targetEntity": "ProjectTaskType",
+        "nullable": true,
+        "relation": "taskType"
+      },
+      "priority_id": {
+        "property": "priorityId",
+        "pkidColumn": "priority_pkid",
+        "pkidProperty": "priorityPkid",
+        "targetTable": "project_priorities",
+        "targetEntity": "ProjectPriority",
+        "nullable": true,
+        "relation": "priority"
+      },
+      "severity_id": {
+        "property": "severityId",
+        "pkidColumn": "severity_pkid",
+        "pkidProperty": "severityPkid",
+        "targetTable": "project_severities",
+        "targetEntity": "ProjectSeverity",
+        "nullable": true,
+        "relation": "severity"
+      }
+    }
+  },
+  "task_assignees": {
+    "entity": "TaskAssignee",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "user_id": {
+        "property": "userId",
+        "pkidColumn": "user_pkid",
+        "pkidProperty": "userPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "user"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      }
+    }
+  },
+  "task_labels": {
+    "entity": "TaskLabel",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      },
+      "label_id": {
+        "property": "labelId",
+        "pkidColumn": "label_pkid",
+        "pkidProperty": "labelPkid",
+        "targetTable": "project_labels",
+        "targetEntity": "ProjectLabel",
+        "nullable": false,
+        "relation": "label"
+      }
+    }
+  },
+  "checklist_entries": {
+    "entity": "ChecklistEntry",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      },
+      "status_id": {
+        "property": "statusId",
+        "pkidColumn": "status_pkid",
+        "pkidProperty": "statusPkid",
+        "targetTable": "project_statuses",
+        "targetEntity": "ProjectStatus",
+        "nullable": true,
+        "relation": "status"
+      },
+      "linked_child_task_id": {
+        "property": "linkedChildTaskId",
+        "pkidColumn": "linked_child_task_pkid",
+        "pkidProperty": "linkedChildTaskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "linkedChildTask"
+      }
+    }
+  },
+  "task_dependencies": {
+    "entity": "TaskDependency",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "predecessor_id": {
+        "property": "predecessorId",
+        "pkidColumn": "predecessor_pkid",
+        "pkidProperty": "predecessorPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "predecessor"
+      },
+      "successor_id": {
+        "property": "successorId",
+        "pkidColumn": "successor_pkid",
+        "pkidProperty": "successorPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "successor"
+      }
+    }
+  },
+  "checklist_dependencies": {
+    "entity": "ChecklistDependency",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "predecessor_id": {
+        "property": "predecessorId",
+        "pkidColumn": "predecessor_pkid",
+        "pkidProperty": "predecessorPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": false,
+        "relation": "predecessor"
+      },
+      "successor_id": {
+        "property": "successorId",
+        "pkidColumn": "successor_pkid",
+        "pkidProperty": "successorPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": false,
+        "relation": "successor"
+      }
+    }
+  },
+  "task_comments": {
+    "entity": "TaskComment",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "author_user_id": {
+        "property": "authorUserId",
+        "pkidColumn": "author_user_pkid",
+        "pkidProperty": "authorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "author"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      },
+      "parent_comment_id": {
+        "property": "parentCommentId",
+        "pkidColumn": "parent_comment_pkid",
+        "pkidProperty": "parentCommentPkid",
+        "targetTable": "task_comments",
+        "targetEntity": "TaskComment",
+        "nullable": true,
+        "relation": "parentComment"
+      }
+    }
+  },
+  "task_documents": {
+    "entity": "TaskDocument",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "created_by_user_id": {
+        "property": "createdByUserId",
+        "pkidColumn": "created_by_user_pkid",
+        "pkidProperty": "createdByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "createdBy"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      },
+      "checklist_entry_id": {
+        "property": "checklistEntryId",
+        "pkidColumn": "checklist_entry_pkid",
+        "pkidProperty": "checklistEntryPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": true,
+        "relation": "checklistEntry"
+      },
+      "source_document_id": {
+        "property": "sourceDocumentId",
+        "pkidColumn": "source_document_pkid",
+        "pkidProperty": "sourceDocumentPkid",
+        "targetTable": "task_documents",
+        "targetEntity": "TaskDocument",
+        "nullable": true,
+        "relation": "sourceDocument"
+      },
+      "current_revision_id": {
+        "property": "currentRevisionId",
+        "pkidColumn": "current_revision_pkid",
+        "pkidProperty": "currentRevisionPkid",
+        "targetTable": "task_document_revisions",
+        "targetEntity": "TaskDocumentRevision",
+        "nullable": true,
+        "relation": "currentRevision"
+      }
+    }
+  },
+  "task_document_revisions": {
+    "entity": "TaskDocumentRevision",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "author_user_id": {
+        "property": "authorUserId",
+        "pkidColumn": "author_user_pkid",
+        "pkidProperty": "authorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "author"
+      },
+      "document_id": {
+        "property": "documentId",
+        "pkidColumn": "document_pkid",
+        "pkidProperty": "documentPkid",
+        "targetTable": "task_documents",
+        "targetEntity": "TaskDocument",
+        "nullable": false,
+        "relation": "document"
+      }
+    }
+  },
+  "task_document_attachments": {
+    "entity": "TaskDocumentAttachment",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "uploaded_by_user_id": {
+        "property": "uploadedByUserId",
+        "pkidColumn": "uploaded_by_user_pkid",
+        "pkidProperty": "uploadedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "uploadedBy"
+      },
+      "document_id": {
+        "property": "documentId",
+        "pkidColumn": "document_pkid",
+        "pkidProperty": "documentPkid",
+        "targetTable": "task_documents",
+        "targetEntity": "TaskDocument",
+        "nullable": false,
+        "relation": "document"
+      },
+      "source_attachment_id": {
+        "property": "sourceAttachmentId",
+        "pkidColumn": "source_attachment_pkid",
+        "pkidProperty": "sourceAttachmentPkid",
+        "targetTable": "task_document_attachments",
+        "targetEntity": "TaskDocumentAttachment",
+        "nullable": true,
+        "relation": "sourceAttachment"
+      }
+    }
+  },
+  "checklist_submissions": {
+    "entity": "ChecklistSubmission",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "submitted_by_user_id": {
+        "property": "submittedByUserId",
+        "pkidColumn": "submitted_by_user_pkid",
+        "pkidProperty": "submittedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "submittedBy"
+      },
+      "decided_by_user_id": {
+        "property": "decidedByUserId",
+        "pkidColumn": "decided_by_user_pkid",
+        "pkidProperty": "decidedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "decidedBy"
+      },
+      "checklist_entry_id": {
+        "property": "checklistEntryId",
+        "pkidColumn": "checklist_entry_pkid",
+        "pkidProperty": "checklistEntryPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": false,
+        "relation": "checklistEntry"
+      }
+    }
+  },
+  "checklist_submission_evidence": {
+    "entity": "ChecklistSubmissionEvidence",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "submission_id": {
+        "property": "submissionId",
+        "pkidColumn": "submission_pkid",
+        "pkidProperty": "submissionPkid",
+        "targetTable": "checklist_submissions",
+        "targetEntity": "ChecklistSubmission",
+        "nullable": false,
+        "relation": "submission"
+      },
+      "document_id": {
+        "property": "documentId",
+        "pkidColumn": "document_pkid",
+        "pkidProperty": "documentPkid",
+        "targetTable": "task_documents",
+        "targetEntity": "TaskDocument",
+        "nullable": false,
+        "relation": "document"
+      },
+      "attachment_id": {
+        "property": "attachmentId",
+        "pkidColumn": "attachment_pkid",
+        "pkidProperty": "attachmentPkid",
+        "targetTable": "task_document_attachments",
+        "targetEntity": "TaskDocumentAttachment",
+        "nullable": true,
+        "relation": "attachment"
+      },
+      "definition_revision_id": {
+        "property": "definitionRevisionId",
+        "pkidColumn": "definition_revision_pkid",
+        "pkidProperty": "definitionRevisionPkid",
+        "targetTable": "task_document_revisions",
+        "targetEntity": "TaskDocumentRevision",
+        "nullable": false,
+        "relation": "definitionRevision"
+      }
+    }
+  },
+  "checklist_review_notes": {
+    "entity": "ChecklistReviewNote",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "author_user_id": {
+        "property": "authorUserId",
+        "pkidColumn": "author_user_pkid",
+        "pkidProperty": "authorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "author"
+      },
+      "submission_id": {
+        "property": "submissionId",
+        "pkidColumn": "submission_pkid",
+        "pkidProperty": "submissionPkid",
+        "targetTable": "checklist_submissions",
+        "targetEntity": "ChecklistSubmission",
+        "nullable": false,
+        "relation": "submission"
+      }
+    }
+  },
+  "change_requests": {
+    "entity": "ChangeRequest",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "created_by_user_id": {
+        "property": "createdByUserId",
+        "pkidColumn": "created_by_user_pkid",
+        "pkidProperty": "createdByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "createdBy"
+      },
+      "escalated_to_user_id": {
+        "property": "escalatedToUserId",
+        "pkidColumn": "escalated_to_user_pkid",
+        "pkidProperty": "escalatedToUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "escalatedTo"
+      },
+      "resolved_by_user_id": {
+        "property": "resolvedByUserId",
+        "pkidColumn": "resolved_by_user_pkid",
+        "pkidProperty": "resolvedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "resolvedBy"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": false,
+        "relation": "task"
+      },
+      "checklist_entry_id": {
+        "property": "checklistEntryId",
+        "pkidColumn": "checklist_entry_pkid",
+        "pkidProperty": "checklistEntryPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": true,
+        "relation": "checklistEntry"
+      }
+    }
+  },
+  "change_request_documents": {
+    "entity": "ChangeRequestDocument",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "change_request_id": {
+        "property": "changeRequestId",
+        "pkidColumn": "change_request_pkid",
+        "pkidProperty": "changeRequestPkid",
+        "targetTable": "change_requests",
+        "targetEntity": "ChangeRequest",
+        "nullable": false,
+        "relation": "changeRequest"
+      },
+      "document_id": {
+        "property": "documentId",
+        "pkidColumn": "document_pkid",
+        "pkidProperty": "documentPkid",
+        "targetTable": "task_documents",
+        "targetEntity": "TaskDocument",
+        "nullable": false,
+        "relation": "document"
+      }
+    }
+  },
+  "change_request_thread_messages": {
+    "entity": "ChangeRequestThreadMessage",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "author_user_id": {
+        "property": "authorUserId",
+        "pkidColumn": "author_user_pkid",
+        "pkidProperty": "authorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "author"
+      },
+      "change_request_id": {
+        "property": "changeRequestId",
+        "pkidColumn": "change_request_pkid",
+        "pkidProperty": "changeRequestPkid",
+        "targetTable": "change_requests",
+        "targetEntity": "ChangeRequest",
+        "nullable": false,
+        "relation": "changeRequest"
+      }
+    }
+  },
+  "change_request_message_attachments": {
+    "entity": "ChangeRequestMessageAttachment",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "uploaded_by_user_id": {
+        "property": "uploadedByUserId",
+        "pkidColumn": "uploaded_by_user_pkid",
+        "pkidProperty": "uploadedByUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "uploadedBy"
+      },
+      "message_id": {
+        "property": "messageId",
+        "pkidColumn": "message_pkid",
+        "pkidProperty": "messagePkid",
+        "targetTable": "change_request_thread_messages",
+        "targetEntity": "ChangeRequestThreadMessage",
+        "nullable": false,
+        "relation": "message"
+      }
+    }
+  },
+  "change_request_reviews": {
+    "entity": "ChangeRequestReview",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "reviewer_user_id": {
+        "property": "reviewerUserId",
+        "pkidColumn": "reviewer_user_pkid",
+        "pkidProperty": "reviewerUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "reviewer"
+      },
+      "change_request_id": {
+        "property": "changeRequestId",
+        "pkidColumn": "change_request_pkid",
+        "pkidProperty": "changeRequestPkid",
+        "targetTable": "change_requests",
+        "targetEntity": "ChangeRequest",
+        "nullable": false,
+        "relation": "changeRequest"
+      }
+    }
+  },
+  "project_calendars": {
+    "entity": "ProjectCalendar",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      }
+    }
+  },
+  "project_calendar_exceptions": {
+    "entity": "ProjectCalendarException",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "calendar_id": {
+        "property": "calendarId",
+        "pkidColumn": "calendar_pkid",
+        "pkidProperty": "calendarPkid",
+        "targetTable": "project_calendars",
+        "targetEntity": "ProjectCalendar",
+        "nullable": false,
+        "relation": "calendar"
+      }
+    }
+  },
+  "task_schedule_calculation_runs": {
+    "entity": "TaskScheduleCalculationRun",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "actor_user_id": {
+        "property": "actorUserId",
+        "pkidColumn": "actor_user_pkid",
+        "pkidProperty": "actorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "actor"
+      }
+    }
+  },
+  "schedule_results": {
+    "entity": "ScheduleResult",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "run_id": {
+        "property": "runId",
+        "pkidColumn": "run_pkid",
+        "pkidProperty": "runPkid",
+        "targetTable": "task_schedule_calculation_runs",
+        "targetEntity": "TaskScheduleCalculationRun",
+        "nullable": false,
+        "relation": "run"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "task"
+      },
+      "checklist_entry_id": {
+        "property": "checklistEntryId",
+        "pkidColumn": "checklist_entry_pkid",
+        "pkidProperty": "checklistEntryPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": true,
+        "relation": "checklistEntry"
+      }
+    }
+  },
+  "saved_request_results": {
+    "entity": "SavedRequestResult",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": false,
+        "relation": "project"
+      },
+      "actor_user_id": {
+        "property": "actorUserId",
+        "pkidColumn": "actor_user_pkid",
+        "pkidProperty": "actorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "actor"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "task"
+      },
+      "checklist_entry_id": {
+        "property": "checklistEntryId",
+        "pkidColumn": "checklist_entry_pkid",
+        "pkidProperty": "checklistEntryPkid",
+        "targetTable": "checklist_entries",
+        "targetEntity": "ChecklistEntry",
+        "nullable": true,
+        "relation": "checklistEntry"
+      }
+    }
+  },
+  "audit_events": {
+    "entity": "AuditEvent",
+    "columns": {
+      "workspace_id": {
+        "property": "workspaceId",
+        "pkidColumn": "workspace_pkid",
+        "pkidProperty": "workspacePkid",
+        "targetTable": "workspaces",
+        "targetEntity": "Workspace",
+        "nullable": true,
+        "relation": "workspace"
+      },
+      "actor_user_id": {
+        "property": "actorUserId",
+        "pkidColumn": "actor_user_pkid",
+        "pkidProperty": "actorUserPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": true,
+        "relation": "actor"
+      },
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": true,
+        "relation": "project"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "task"
+      }
+    }
+  },
+  "event_deliveries": {
+    "entity": "EventDelivery",
+    "columns": {
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": true,
+        "relation": "project"
+      }
+    }
+  },
+  "notifications": {
+    "entity": "Notification",
+    "columns": {
+      "user_id": {
+        "property": "userId",
+        "pkidColumn": "user_pkid",
+        "pkidProperty": "userPkid",
+        "targetTable": "users",
+        "targetEntity": "User",
+        "nullable": false,
+        "relation": "user"
+      },
+      "project_id": {
+        "property": "projectId",
+        "pkidColumn": "project_pkid",
+        "pkidProperty": "projectPkid",
+        "targetTable": "projects",
+        "targetEntity": "Project",
+        "nullable": true,
+        "relation": "project"
+      },
+      "task_id": {
+        "property": "taskId",
+        "pkidColumn": "task_pkid",
+        "pkidProperty": "taskPkid",
+        "targetTable": "tasks",
+        "targetEntity": "Task",
+        "nullable": true,
+        "relation": "task"
+      }
+    }
+  }
+}
