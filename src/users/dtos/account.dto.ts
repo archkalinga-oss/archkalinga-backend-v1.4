@@ -9,6 +9,7 @@ import {
   Length,
   Max,
   MaxLength,
+  Matches,
   Min,
 } from "class-validator";
 
@@ -39,8 +40,8 @@ export class SignupDto extends LoginDto {
   displayName!: string;
 }
 
-export class SecurityTokenDto {
-  @IsString() @Length(32, 512) token!: string;
+export class SecurityTokenDto extends EmailDto {
+  @IsString() @Length(6, 6) @Matches(/^[0-9]{6}$/) token!: string;
 }
 
 export class ResetPasswordDto extends SecurityTokenDto {

@@ -1,36 +1,34 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { argon2id, hash, verify } from "argon2";
-import { MoreThan } from "typeorm";
+import { checkAccountCode } from "../operations/check-account-code.js";
 import { Database } from "../../database/database.js";
 import { DomainError } from "../../common/errors/domain-error.js";
 import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
 import { User } from "../entities/user.entity.js";
 import { UserSession } from "../entities/user-session.entity.js";
-import { hashToken, newSecret } from "../security/token-crypto.js";
+import { hashToken, newVerificationCode } from "../security/token-crypto.js";
 import { queueSecurityEmail } from "../operations/security-email.js";
 import { lockActor } from "./session.service.js";
 import type { ActorContext } from "../interfaces/actor-context.js";
-
-export function hashPassword(password: string): Promise<string> {
-  return hash(password, {
-    type: argon2id,
-    memoryCost: 65536,
-    timeCost: 3,
-    parallelism: 1,
-  });
-}
+import { PASSWORD_HASHER } from "../constants/password-hasher.ts";
+import { PasswordHasher } from "../interfaces/password-hasher.interface.ts";
+import { INVALID_CREDENTIALS } from "../constants/error.ts";
+import { PASSWORD_CHANGED } from "../constants/success.ts";
 
 @Injectable()
 export class AccountService {
-  constructor(@Inject(Database) private readonly database: Database) {}
+  constructor(
+    @Inject(Database) private readonly database: Database,
+    @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher
+  ) {}
 
   async signup(input: {
     email: string;
     password: string;
     displayName: string;
   }) {
-    const passwordHash = await hashPassword(input.password);
-    const token = newSecret();
+    const passwordHash = await this.passwordHasher.hash(input.password);
+    const token = newVerificationCode();
     await this.database.transaction(async (manager) => {
       const result = await manager
         .createQueryBuilder()
@@ -41,7 +39,7 @@ export class AccountService {
           displayName: input.displayName,
           passwordHash,
           verificationTokenHash: hashToken(token),
-          verificationExpiresAt: new Date(Date.now() + 86400000),
+          verificationExpiresAt: new Date(Date.now() + 600000),
         })
         .orIgnore()
         .returning("id")
@@ -66,22 +64,22 @@ export class AccountService {
     return { accepted: true as const };
   }
 
-  async verifyEmail(token: string) {
-    await this.database.transaction(async (manager) => {
-      const user = await manager.findOne(User, {
-        where: {
-          verificationTokenHash: hashToken(token),
-          verificationExpiresAt: MoreThan(new Date()),
-        },
-        lock: { mode: "pessimistic_write" },
-      });
-      if (!user || user.disabledAt)
-        throw new DomainError("INVALID_SECURITY_TOKEN", 400);
+  async verifyEmail(token: string, email: string) {
+    const result = await this.database.transaction(async (manager) => {
+      const user = await checkAccountCode(
+        manager,
+        email,
+        token,
+        "verify-email",
+      );
+      if (user instanceof DomainError) return user;
       await manager.update(
         User,
         { id: user.id },
         {
           emailVerifiedAt: new Date(),
+          failedLoginCount: 0,
+          lockedUntil: null,
           verificationTokenHash: null,
           verificationExpiresAt: null,
         },
@@ -94,6 +92,7 @@ export class AccountService {
         visibility: "SECURITY",
       });
     });
+    if (result instanceof DomainError) throw result;
     return { verified: true as const };
   }
 
@@ -116,9 +115,14 @@ export class AccountService {
         kind === "verify-email"
           ? user.verificationExpiresAt
           : user.resetExpiresAt;
-      const lifetime = kind === "verify-email" ? 86400000 : 3600000;
-      if (expiry && expiry.getTime() - lifetime > Date.now() - 60000) return;
-      const token = newSecret();
+      const lifetime = 600000;
+      if (
+        expiry &&
+        expiry.getTime() <= Date.now() + lifetime &&
+        expiry.getTime() - lifetime > Date.now() - 60000
+      )
+        return;
+      const token = newVerificationCode();
       await manager.update(
         User,
         { id: user.id },
@@ -137,18 +141,20 @@ export class AccountService {
     return { accepted: true as const };
   }
 
-  async resetPassword(token: string, password: string): Promise<void> {
-    const passwordHash = await hashPassword(password);
-    await this.database.transaction(async (manager) => {
-      const user = await manager.findOne(User, {
-        where: {
-          resetTokenHash: hashToken(token),
-          resetExpiresAt: MoreThan(new Date()),
-        },
-        lock: { mode: "pessimistic_write" },
-      });
-      if (!user || user.disabledAt)
-        throw new DomainError("INVALID_SECURITY_TOKEN", 400);
+  async resetPassword(
+    token: string,
+    password: string,
+    email: string,
+  ): Promise<void> {
+    const passwordHash = await this.passwordHasher.hash(password);
+    const result = await this.database.transaction(async (manager) => {
+      const user = await checkAccountCode(
+        manager,
+        email,
+        token,
+        "reset-password",
+      );
+      if (user instanceof DomainError) return user;
       await manager.update(
         User,
         { id: user.id },
@@ -174,6 +180,7 @@ export class AccountService {
         visibility: "SECURITY",
       });
     });
+    if (result instanceof DomainError) throw result;
   }
 
   async changePassword(
@@ -181,11 +188,20 @@ export class AccountService {
     currentPassword: string,
     newPassword: string,
   ): Promise<void> {
-    const passwordHash = await hashPassword(newPassword);
+    const passwordHash = await this.passwordHasher.hash(newPassword);
+
     await this.database.transaction(async (manager) => {
       const user = await lockActor(manager, actor);
-      if (!(await verify(user.passwordHash, currentPassword)))
-        throw new DomainError("INVALID_CREDENTIALS", 401);
+
+      const valid = await this.passwordHasher.verify(
+        user.passwordHash,
+        currentPassword
+      );
+
+      if (!valid) {
+        throw new DomainError(INVALID_CREDENTIALS, 401);
+      }
+        
       await manager.update(
         User,
         { id: user.id },
@@ -196,14 +212,16 @@ export class AccountService {
           tokenGeneration: user.tokenGeneration + 1,
         },
       );
+
       await manager.update(
         UserSession,
         { user: { pkid: user.pkid } },
         { revokedAt: new Date() },
       );
+
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: user.id,
-        eventType: "PASSWORD_CHANGED",
+        eventType: PASSWORD_CHANGED,
         resourceType: "USER",
         resourceId: user.id,
         visibility: "SECURITY",

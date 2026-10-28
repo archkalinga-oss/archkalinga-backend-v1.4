@@ -15,6 +15,8 @@ import { assertSessionActive, loginFailure } from "../rules/session-rules.js";
 import { queueSecurityEmail } from "../operations/security-email.js";
 import type { ActorContext } from "../interfaces/actor-context.js";
 import type { SessionTokens } from "../interfaces/session-tokens.js";
+import { PASSWORD_HASHER } from "../constants/password-hasher.ts";
+import { PasswordHasher } from "../interfaces/password-hasher.interface.ts";
 
 export async function issueTokens(
   userId: string,
@@ -62,7 +64,10 @@ export async function lockActor(
 
 @Injectable()
 export class SessionService {
-  constructor(@Inject(Database) private readonly database: Database) {}
+  constructor(
+    @Inject(Database) private readonly database: Database,
+    @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher
+  ) {}
 
   async login(
     email: string,
@@ -79,7 +84,10 @@ export class SessionService {
         return new DomainError("INVALID_CREDENTIALS", 401);
       if (user.lockedUntil && user.lockedUntil > new Date())
         return new DomainError("LOGIN_LOCKED", 429);
-      if (!(await verify(user.passwordHash, password))) {
+
+      const valid = await this.passwordHasher.verify(user.passwordHash, password);
+
+      if (!valid) {
         await manager.update(
           User,
           { id: user.id },
@@ -256,7 +264,13 @@ export class SessionService {
       const user = await lockActor(manager, actor);
       if (user.lockedUntil && user.lockedUntil > new Date())
         return new DomainError("LOGIN_LOCKED", 429);
-      if (!(await verify(user.passwordHash, password))) {
+      
+      const valid = await this.passwordHasher.verify(
+        user.passwordHash,
+        password
+      )
+
+      if (!valid) {
         await manager.update(
           User,
           { id: user.id },
@@ -264,6 +278,7 @@ export class SessionService {
         );
         return new DomainError("INVALID_CREDENTIALS", 401);
       }
+      
       await manager.update(
         UserSession,
         { id: actor.sessionId },
