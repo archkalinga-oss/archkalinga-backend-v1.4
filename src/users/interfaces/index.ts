@@ -9,3 +9,5 @@ export type { TokenConfig } from "./token-config.js";
 export type { TokenClaims } from "./token-claims.js";
 
 export type { ThrottlePolicyOptions } from "./throttle-policy-options.interface.ts";
+
+export type { PasswordHasher } from "./password-hasher.interface.ts"

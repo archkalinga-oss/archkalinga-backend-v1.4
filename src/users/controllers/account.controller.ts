@@ -30,7 +30,7 @@ export class AccountController {
   @ApiOperation({ operationId: "AccountController_verifyEmail" })
   @Post("verify-email")
   verifyEmail(@Body() input: SecurityTokenDto) {
-    return this.service.verifyEmail(input.token);
+    return this.service.verifyEmail(input.token, input.email);
   }
 
   @ApiOperation({ operationId: "AccountController_resend" })
@@ -49,7 +49,7 @@ export class AccountController {
   @ApiOperation({ operationId: "AccountController_resetPassword" })
   @Post("reset-password")
   async reset(@Body() input: ResetPasswordDto) {
-    await this.service.resetPassword(input.token, input.password);
+    await this.service.resetPassword(input.token, input.password, input.email);
     return { changed: true };
   }
 

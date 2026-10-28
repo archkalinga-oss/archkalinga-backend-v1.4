@@ -3,6 +3,7 @@ import {
   createDecipheriv,
   createHash,
   randomBytes,
+  randomInt,
 } from "node:crypto";
 import { isUUID } from "class-validator";
 import { SignJWT, jwtVerify } from "jose";
@@ -14,6 +15,10 @@ export type { TokenConfig } from "../interfaces/token-config.js";
 
 export function hashToken(value: string): string {
   return createHash("sha256").update(value).digest("hex");
+}
+
+export function newVerificationCode(): string {
+  return randomInt(100000, 1000000).toString();
 }
 
 export function newSecret(): string {

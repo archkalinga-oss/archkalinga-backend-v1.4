@@ -70,7 +70,7 @@ async function verifiedAccount(email: string) {
     displayName: "Test person",
   });
   const token = await securityToken(email, "verify-email");
-  await accounts.verifyEmail(token);
+  await accounts.verifyEmail(token, email);
   return token;
 }
 
@@ -82,12 +82,16 @@ it("consumes account verification once across concurrent decisions and stores no
     displayName: "Test person",
   });
   const token = await securityToken(email, "verify-email");
+  expect(token).toMatch(/^[0-9]{6}$/);
+  await expect(
+    accounts.verifyEmail(token, "other@example.test"),
+  ).rejects.toMatchObject({ code: "INVALID_SECURITY_TOKEN" });
   const results = await Promise.allSettled([
-    accounts.verifyEmail(token),
-    accounts.verifyEmail(token),
+    accounts.verifyEmail(token, email),
+    accounts.verifyEmail(token, email),
   ]);
   expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-  await expect(accounts.verifyEmail(token)).rejects.toMatchObject({
+  await expect(accounts.verifyEmail(token, email)).rejects.toMatchObject({
     code: "INVALID_SECURITY_TOKEN",
   });
   const user = await isolated.source.manager.findOneByOrFail(User, { email });
@@ -135,8 +139,8 @@ it("concurrent password reset consumes once and revokes every existing device", 
   await accounts.requestSecurityEmail(email, "reset-password");
   const token = await securityToken(email, "reset-password");
   const results = await Promise.allSettled([
-    accounts.resetPassword(token, "replacement-password-123"),
-    accounts.resetPassword(token, "replacement-password-123"),
+    accounts.resetPassword(token, "replacement-password-123", email),
+    accounts.resetPassword(token, "replacement-password-123", email),
   ]);
   expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
   const user = await isolated.source.manager.findOneByOrFail(User, { email });
@@ -147,7 +151,7 @@ it("concurrent password reset consumes once and revokes every existing device", 
   expect(devices).toHaveLength(2);
   expect(devices.every((row) => row.revokedAt !== null)).toBe(true);
   await expect(
-    accounts.resetPassword(token, "replacement-password-123"),
+    accounts.resetPassword(token, "replacement-password-123", email),
   ).rejects.toMatchObject({ code: "INVALID_SECURITY_TOKEN" });
   await expect(
     sessions.login(email, "correct-password-123"),
@@ -254,4 +258,41 @@ it("session search filters only the current user devices before pagination and e
   expect(rows[0]?.deviceName).toBe("Work_%_Laptop");
   expect(rows[0]?.current).toBe(true);
   expect(rows[0]?.id).toBe(claims.sid);
+});
+
+it("expires codes and commits five-attempt invalidation despite failed verification", async () => {
+  const email = "limited-code@example.test";
+  await accounts.signup({
+    email,
+    password: "correct-password-123",
+    displayName: "Code attempts",
+  });
+  const token = await securityToken(email, "verify-email");
+  const wrong = token === "123456" ? "654321" : "123456";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await expect(accounts.verifyEmail(wrong, email)).rejects.toMatchObject({
+      code: "INVALID_SECURITY_TOKEN",
+    });
+  }
+  const user = await isolated.source.manager.findOneByOrFail(User, { email });
+  expect(user.failedLoginCount).toBe(5);
+  expect(user.verificationTokenHash).toBeNull();
+  await expect(accounts.verifyEmail(token, email)).rejects.toMatchObject({
+    code: "INVALID_SECURITY_TOKEN",
+  });
+  const expiredEmail = "expired-code@example.test";
+  await accounts.signup({
+    email: expiredEmail,
+    password: "correct-password-123",
+    displayName: "Expired",
+  });
+  const expired = await securityToken(expiredEmail, "verify-email");
+  await isolated.source.manager.update(
+    User,
+    { email: expiredEmail },
+    { verificationExpiresAt: new Date(Date.now() - 1) },
+  );
+  await expect(
+    accounts.verifyEmail(expired, expiredEmail),
+  ).rejects.toMatchObject({ code: "INVALID_SECURITY_TOKEN" });
 });

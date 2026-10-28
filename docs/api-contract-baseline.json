@@ -1765,11 +1765,17 @@
                 "properties": {
                   "token": {
                     "type": "string",
-                    "minLength": 32,
-                    "maxLength": 512
+                    "pattern": "^[0-9]{6}$",
+                    "minLength": 6,
+                    "maxLength": 6
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
                   }
                 },
-                "required": ["token"],
+                "required": ["token", "email"],
                 "additionalProperties": false
               }
             }
@@ -2181,16 +2187,22 @@
                 "properties": {
                   "token": {
                     "type": "string",
-                    "minLength": 32,
-                    "maxLength": 512
+                    "pattern": "^[0-9]{6}$",
+                    "minLength": 6,
+                    "maxLength": 6
                   },
                   "password": {
                     "type": "string",
                     "minLength": 12,
                     "maxLength": 128
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
                   }
                 },
-                "required": ["token", "password"],
+                "required": ["token", "password", "email"],
                 "additionalProperties": false
               }
             }
