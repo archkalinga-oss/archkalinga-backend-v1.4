@@ -1,31 +1,31 @@
-import { publicResponseSchema } from "./public-response-contract.js";
+import { publicResponseSchema } from './public-response-contract.js';
 import {
   Injectable,
   type CallHandler,
   type ExecutionContext,
   type NestInterceptor,
-} from "@nestjs/common";
-import type { Observable } from "rxjs";
-import { map } from "rxjs";
-import type { Response } from "express";
-import { DomainError } from "../errors/domain-error.js";
-import { serializeOperationResponse } from "./serialize-response.js";
+} from '@nestjs/common';
+import type { Observable } from 'rxjs';
+import { map } from 'rxjs';
+import type { Response } from 'express';
+import { DomainError } from '../errors/domain-error.js';
+import { serializeOperationResponse } from './serialize-response.js';
 
 @Injectable()
 export class PublicResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const operation: unknown = Reflect.getMetadata(
-      "swagger/apiOperation",
+      'swagger/apiOperation',
       context.getHandler(),
     );
     if (
       !operation ||
-      typeof operation !== "object" ||
-      !("operationId" in operation) ||
-      typeof operation.operationId !== "string" ||
+      typeof operation !== 'object' ||
+      !('operationId' in operation) ||
+      typeof operation.operationId !== 'string' ||
       publicResponseSchema(operation.operationId) === undefined
     )
-      throw new DomainError("RESPONSE_SERIALIZER_REQUIRED", 500);
+      throw new DomainError('RESPONSE_SERIALIZER_REQUIRED', 500);
     const operationId = operation.operationId;
     const schema = publicResponseSchema(operationId);
     return next.handle().pipe(

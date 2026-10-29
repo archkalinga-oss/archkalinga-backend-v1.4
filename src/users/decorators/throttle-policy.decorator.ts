@@ -1,7 +1,7 @@
-import { SetMetadata } from "@nestjs/common";
-import { INVALID_THROTTLE_POLICY } from "../constants/error.ts";
-import { ThrottlePolicyOptions } from "../interfaces/throttle-policy-options.interface.ts";
-import { THROTTLE_POLICY_KEY } from "../constants/keys.ts";
+import { SetMetadata } from '@nestjs/common';
+import { INVALID_THROTTLE_POLICY } from '../constants/error.ts';
+import { ThrottlePolicyOptions } from '../interfaces/throttle-policy-options.interface.ts';
+import { THROTTLE_POLICY_KEY } from '../constants/keys.ts';
 
 export function ThrottlePolicy(policy: ThrottlePolicyOptions) {
   if (

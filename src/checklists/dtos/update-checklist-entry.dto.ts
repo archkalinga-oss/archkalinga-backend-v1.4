@@ -8,7 +8,7 @@ import {
   Max,
   MaxLength,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class UpdateChecklistEntryDto {
   @IsInt() @Min(1) expectedRevision!: number;

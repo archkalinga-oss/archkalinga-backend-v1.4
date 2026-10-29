@@ -1,7 +1,7 @@
 // Explicit public allowlist for SchedulingController_gantt.anyOf.1; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { CalculatedGanttResponseItemsItemSerializer } from "./calculated-gantt-response-items-item-serializer.js";
-import { CalculatedGanttResponseDependenciesItemSerializer } from "./calculated-gantt-response-dependencies-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { CalculatedGanttResponseItemsItemSerializer } from './calculated-gantt-response-items-item-serializer.js';
+import { CalculatedGanttResponseDependenciesItemSerializer } from './calculated-gantt-response-dependencies-item-serializer.js';
 
 @Exclude()
 export class CalculatedGanttResponseSerializer {

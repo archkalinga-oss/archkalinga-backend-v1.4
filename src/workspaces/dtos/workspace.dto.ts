@@ -1,4 +1,4 @@
-import { Type, Transform } from "class-transformer";
+import { Type, Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -14,7 +14,7 @@ import {
   Max,
   MaxLength,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class ListFilterDto {
   @Type(() => Number) @IsInt() @Min(0) @Max(100000) offset = 0;
@@ -23,11 +23,11 @@ export class ListFilterDto {
   @MaxLength(200)
   search?: string;
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
-  @IsIn(["name", "createdAt"])
-  sort: "name" | "createdAt" = "name";
+  @IsIn(['name', 'createdAt'])
+  sort: 'name' | 'createdAt' = 'name';
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
-  @IsIn(["ASC", "DESC"])
-  direction: "ASC" | "DESC" = "ASC";
+  @IsIn(['ASC', 'DESC'])
+  direction: 'ASC' | 'DESC' = 'ASC';
 }
 
 export class PageDto extends ListFilterDto {
@@ -44,7 +44,7 @@ export class DefinitionPageDto extends ListFilterDto {
 
 export class CreateWorkspaceDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 160)
@@ -58,7 +58,7 @@ export class UpdateWorkspaceDto {
   @IsInt() @Min(1) expectedRevision!: number;
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 160)
@@ -83,7 +83,7 @@ export class MemberDto {
 
 export class RoleDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 80)
@@ -93,15 +93,15 @@ export class RoleDto {
   @ArrayUnique()
   @IsIn(
     [
-      "workspace.manage",
-      "projects.create",
-      "projects.manage",
-      "members.manage",
-      "roles.manage",
-      "tasks.read_all",
-      "tasks.create",
-      "configuration.manage",
-      "scheduling.manage",
+      'workspace.manage',
+      'projects.create',
+      'projects.manage',
+      'members.manage',
+      'roles.manage',
+      'tasks.read_all',
+      'tasks.create',
+      'configuration.manage',
+      'scheduling.manage',
     ],
     { each: true },
   )
@@ -118,7 +118,7 @@ export class RevisionDto {
 
 export class InvitationDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.toLowerCase() : value,
+    typeof value === 'string' ? value.toLowerCase() : value,
   )
   @IsEmail()
   @MaxLength(254)

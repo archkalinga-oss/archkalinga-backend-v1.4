@@ -1,10 +1,10 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import { resolve } from "node:path";
-import type { EntityManager } from "typeorm";
-import { Database } from "../database/database.js";
-import { Storage } from "./storage.js";
-import { queryRows } from "../database/query.js";
+import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import type { EntityManager } from 'typeorm';
+import { Database } from '../database/database.js';
+import { Storage } from './storage.js';
+import { queryRows } from '../database/query.js';
 
 export async function hasLiveFileReference(
   manager: EntityManager,
@@ -27,7 +27,7 @@ export async function compensateUpload(
   try {
     await db.transaction(async (manager) => {
       await manager.query(
-        "select pg_advisory_xact_lock(hashtextextended($1,0))",
+        'select pg_advisory_xact_lock(hashtextextended($1,0))',
         [`storage:${key}`],
       );
       if (!(await hasLiveFileReference(manager, key)))
@@ -38,17 +38,17 @@ export async function compensateUpload(
       await db.transaction(async (manager) => {
         await manager.query(
           "insert into event_deliveries(event_type,payload) values('STORAGE_CLEANUP',$1::jsonb)",
-          [JSON.stringify({ kind: "STORAGE_CLEANUP", storageKey: key })],
+          [JSON.stringify({ kind: 'STORAGE_CLEANUP', storageKey: key })],
         );
       });
     } catch {
       const folder = resolve(
-        process.env.PACKAGE_CLEANUP_DIRECTORY ?? ".data/package-cleanup",
+        process.env.PACKAGE_CLEANUP_DIRECTORY ?? '.data/package-cleanup',
       );
       await mkdir(folder, { recursive: true });
       await writeFile(
         resolve(folder, `${randomUUID()}.json`),
-        JSON.stringify({ kind: "STORAGE_CLEANUP", storageKey: key }),
+        JSON.stringify({ kind: 'STORAGE_CLEANUP', storageKey: key }),
         { mode: 0o600 },
       );
     }

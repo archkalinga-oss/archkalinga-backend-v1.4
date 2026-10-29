@@ -1,11 +1,11 @@
-import { In, type EntityManager } from "typeorm";
-import type { Task } from "../../entities/task.entity.js";
-import { TaskAssignee } from "../../entities/task-assignee.entity.js";
-import { User } from "../../../users/entities/user.entity.js";
-import { Project } from "../../../projects/entities/project.entity.js";
-import { queryRows } from "../../../database/query.js";
-import { requireFound } from "../../../common/errors/domain-error.js";
-import type { loadProjectProgress } from "../../queries/calculate-project-progress.js";
+import { In, type EntityManager } from 'typeorm';
+import type { Task } from '../../entities/task.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import { User } from '../../../users/entities/user.entity.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { queryRows } from '../../../database/query.js';
+import { requireFound } from '../../../common/errors/domain-error.js';
+import type { loadProjectProgress } from '../../queries/calculate-project-progress.js';
 
 export async function treeItems(
   manager: EntityManager,
@@ -75,6 +75,6 @@ export async function treeItems(
   });
 }
 
-function publicPerson(user: Pick<User, "id" | "displayName">) {
+function publicPerson(user: Pick<User, 'id' | 'displayName'>) {
   return { id: user.id, displayName: user.displayName };
 }

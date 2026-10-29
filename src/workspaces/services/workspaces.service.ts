@@ -1,24 +1,24 @@
-import { workspaceResponse } from "../queries/public-responses.js";
-import { workspaceRoleResponse } from "../queries/public-responses.js";
-import { workspaceMemberResponse } from "../queries/public-responses.js";
-import { workspaceRead } from "../queries/relation-reads.js";
-import { workspaceRoleRead } from "../queries/relation-reads.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockIdentity } from "../../database/locks.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Workspace } from "../entities/workspace.entity.js";
-import { WorkspaceRole } from "../entities/workspace-role.entity.js";
-import { WorkspaceMember } from "../entities/workspace-member.entity.js";
-import { workspaceAccess } from "../queries/access.js";
+import { workspaceResponse } from '../queries/public-responses.js';
+import { workspaceRoleResponse } from '../queries/public-responses.js';
+import { workspaceMemberResponse } from '../queries/public-responses.js';
+import { workspaceRead } from '../queries/relation-reads.js';
+import { workspaceRoleRead } from '../queries/relation-reads.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockIdentity } from '../../database/locks.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Workspace } from '../entities/workspace.entity.js';
+import { WorkspaceRole } from '../entities/workspace-role.entity.js';
+import { WorkspaceMember } from '../entities/workspace-member.entity.js';
+import { workspaceAccess } from '../queries/access.js';
 import type {
   CreateWorkspaceDto,
   UpdateWorkspaceDto,
   PageDto,
-} from "../dtos/workspace.dto.js";
+} from '../dtos/workspace.dto.js';
 
 @Injectable()
 export class WorkspacesService {
@@ -33,7 +33,7 @@ export class WorkspacesService {
           select: { id: true, pkid: true, disabledAt: true },
         }),
       );
-      if (user.disabledAt) throw new DomainError("ACCOUNT_UNAVAILABLE", 401);
+      if (user.disabledAt) throw new DomainError('ACCOUNT_UNAVAILABLE', 401);
       const workspace = await manager.save(
         Workspace,
         manager.create(Workspace, { ...input, createdBy: { pkid: user.pkid } }),
@@ -42,15 +42,15 @@ export class WorkspacesService {
         WorkspaceRole,
         manager.create(WorkspaceRole, {
           workspace: { pkid: workspace.pkid },
-          name: "Owner",
-          permissions: ["*"],
+          name: 'Owner',
+          permissions: ['*'],
           protected: true,
         }),
       );
       await manager.insert(WorkspaceRole, {
         workspace: { pkid: workspace.pkid },
-        name: "Member",
-        permissions: ["projects.create"],
+        name: 'Member',
+        permissions: ['projects.create'],
         protected: true,
       });
       await manager.insert(WorkspaceMember, {
@@ -61,10 +61,10 @@ export class WorkspacesService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         workspaceId: workspace.id,
-        eventType: "WORKSPACE_CREATED",
-        resourceType: "WORKSPACE",
+        eventType: 'WORKSPACE_CREATED',
+        resourceType: 'WORKSPACE',
         resourceId: workspace.id,
-        visibility: "WORKSPACE",
+        visibility: 'WORKSPACE',
       });
       return manager
         .findOneOrFail(Workspace, {
@@ -84,20 +84,20 @@ export class WorkspacesService {
         }),
       );
       return manager
-        .createQueryBuilder(Workspace, "workspace")
+        .createQueryBuilder(Workspace, 'workspace')
         .setFindOptions(workspaceRead)
         .innerJoin(
           WorkspaceMember,
-          "membership",
-          "membership.workspace_pkid=workspace.pkid AND membership.user_pkid=:userPkid AND membership.active=true",
+          'membership',
+          'membership.workspace_pkid=workspace.pkid AND membership.user_pkid=:userPkid AND membership.active=true',
           { userPkid: user.pkid },
         )
-        .where("workspace.archivedAt IS NULL")
-        .andWhere(query.search ? "workspace.name ILIKE :search" : "TRUE", {
-          search: `%${query.search ?? ""}%`,
+        .where('workspace.archivedAt IS NULL')
+        .andWhere(query.search ? 'workspace.name ILIKE :search' : 'TRUE', {
+          search: `%${query.search ?? ''}%`,
         })
         .orderBy(`workspace.${query.sort}`, query.direction)
-        .addOrderBy("workspace.id", "ASC")
+        .addOrderBy('workspace.id', 'ASC')
         .skip(query.offset)
         .take(query.limit)
         .getMany()
@@ -132,7 +132,7 @@ export class WorkspacesService {
         manager,
         id,
         userId,
-        "workspace.manage",
+        'workspace.manage',
         input.archived === false,
       );
       assertRevision(workspace.revision, input.expectedRevision);
@@ -142,7 +142,7 @@ export class WorkspacesService {
           input.name !== undefined ||
           input.discoveryEnabled !== undefined)
       )
-        throw new DomainError("RESTORE_WITHOUT_OTHER_EDITS");
+        throw new DomainError('RESTORE_WITHOUT_OTHER_EDITS');
       const updated = await manager.update(
         Workspace,
         { id, revision: input.expectedRevision },
@@ -159,11 +159,11 @@ export class WorkspacesService {
           updatedAt: new Date(),
         },
       );
-      if (!updated.affected) throw new DomainError("STALE_REVISION");
+      if (!updated.affected) throw new DomainError('STALE_REVISION');
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         workspaceId: id,
-        eventType: "WORKSPACE_UPDATED",
+        eventType: 'WORKSPACE_UPDATED',
         before: workspaceResponse(workspace),
         after: workspaceResponse(
           await manager.findOneOrFail(Workspace, {
@@ -171,9 +171,9 @@ export class WorkspacesService {
             where: { id },
           }),
         ),
-        resourceType: "WORKSPACE",
+        resourceType: 'WORKSPACE',
         resourceId: id,
-        visibility: "WORKSPACE",
+        visibility: 'WORKSPACE',
       });
       return manager
         .findOneOrFail(Workspace, {

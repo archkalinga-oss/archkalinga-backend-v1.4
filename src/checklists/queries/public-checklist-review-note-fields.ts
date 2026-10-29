@@ -1,5 +1,5 @@
-import type { ChecklistReviewNote } from "../entities/checklist-review-note.entity.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+import type { ChecklistReviewNote } from '../entities/checklist-review-note.entity.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 
 /** Explicit UUID response projection; relations must be selected by the owning query. */
 export function publicChecklistReviewNoteFields(row: ChecklistReviewNote) {

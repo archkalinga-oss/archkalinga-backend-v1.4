@@ -1,7 +1,7 @@
 // Explicit public allowlist for ChangeRequestsController_messages.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
-import { MessagesChangeRequestResponseItemAttachmentsItemSerializer } from "./messages-change-request-response-item-attachments-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import { MessagesChangeRequestResponseItemAttachmentsItemSerializer } from './messages-change-request-response-item-attachments-item-serializer.js';
 
 @Exclude()
 export class MessagesChangeRequestResponseItemSerializer extends PublicIdentitySerializer {

@@ -1,8 +1,8 @@
 // Explicit public allowlist for CollaborationController_view.anyOf.0.properties.items.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../../common/serializers/public-identity.serializer.js";
-import { BoardViewResponseItemsItemTaskSerializer } from "./board-view-response-items-item-task-serializer.js";
-import { BoardViewResponseItemsItemCapabilitiesItemSerializer } from "./board-view-response-items-item-capabilities-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
+import { BoardViewResponseItemsItemTaskSerializer } from './board-view-response-items-item-task-serializer.js';
+import { BoardViewResponseItemsItemCapabilitiesItemSerializer } from './board-view-response-items-item-capabilities-item-serializer.js';
 
 @Exclude()
 export class BoardViewResponseItemsItemSerializer extends PublicIdentitySerializer {
@@ -15,10 +15,10 @@ export class BoardViewResponseItemsItemSerializer extends PublicIdentitySerializ
 
   @Expose()
   advisories!: Array<
-    | "UNFINISHED_PREDECESSOR"
-    | "BEFORE_PLANNED_START"
-    | "PLANNED_FINISH_PASSED"
-    | "DEADLINE_RISK"
+    | 'UNFINISHED_PREDECESSOR'
+    | 'BEFORE_PLANNED_START'
+    | 'PLANNED_FINISH_PASSED'
+    | 'DEADLINE_RISK'
   >;
 
   @Expose()

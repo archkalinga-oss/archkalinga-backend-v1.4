@@ -1,4 +1,4 @@
-import { IsInt, IsString, IsUUID, Length, Min } from "class-validator";
+import { IsInt, IsString, IsUUID, Length, Min } from 'class-validator';
 
 export class OwnershipDto {
   @IsUUID() successorUserId!: string;

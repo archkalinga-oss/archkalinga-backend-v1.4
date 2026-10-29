@@ -1,18 +1,18 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { DomainError } from "../../common/errors/domain-error.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { DomainError } from '../../common/errors/domain-error.js';
 import {
   requireProjectAccess,
   requireTaskAccess,
-} from "../../tasks/queries/access.js";
-import type { DeliveryEvent } from "../interfaces/delivery-event.js";
+} from '../../tasks/queries/access.js';
+import type { DeliveryEvent } from '../interfaces/delivery-event.js';
 
 export async function invitationRecipient(
   manager: EntityManager,
-  event: Pick<DeliveryEvent, "resource_type" | "resource_id">,
+  event: Pick<DeliveryEvent, 'resource_type' | 'resource_id'>,
 ): Promise<string | undefined> {
-  const project = event.resource_type === "PROJECT_INVITE";
-  if (!project && event.resource_type !== "WORKSPACE_INVITE") return;
+  const project = event.resource_type === 'PROJECT_INVITE';
+  if (!project && event.resource_type !== 'WORKSPACE_INVITE') return;
   const sql = project
     ? `select u.id from project_invites_uuid_rows i join projects_uuid_rows p on p.id=i.project_id and p.archived_at is null join workspaces_uuid_rows w on w.id=p.workspace_id and w.archived_at is null
  join users_uuid_rows u on u.email=lower(i.email) and u.disabled_at is null and u.email_verified_at is not null
@@ -33,19 +33,19 @@ export async function canReadEvent(
     !(
       await queryRows(
         manager,
-        "select id from users_uuid_rows where id=$1 and disabled_at is null",
+        'select id from users_uuid_rows where id=$1 and disabled_at is null',
         [userId],
       )
     ).length
   )
     return false;
-  if (event.resource_type.endsWith("_INVITE"))
+  if (event.resource_type.endsWith('_INVITE'))
     return (await invitationRecipient(manager, event)) === userId;
-  if (event.visibility === "SECURITY") return event.actor_user_id === userId;
+  if (event.visibility === 'SECURITY') return event.actor_user_id === userId;
   try {
     if (event.project_id)
       await requireProjectAccess(manager, event.project_id, userId);
-    if (event.event_type.startsWith("CHANGE_REQUEST_")) {
+    if (event.event_type.startsWith('CHANGE_REQUEST_')) {
       const allowed = await queryRows(
         manager,
         `select cr.id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id and t.deleted_at is null
@@ -59,7 +59,7 @@ export async function canReadEvent(
       return allowed.length > 0;
     }
     if (event.task_id && event.project_id) {
-      if (event.event_type === "TASK_DELETED") {
+      if (event.event_type === 'TASK_DELETED') {
         const allowed = await queryRows(
           manager,
           `with recursive ancestors as (select id,parent_task_id,reportee_user_id,array[id] path from tasks_uuid_rows where id=$1 and project_id=$2

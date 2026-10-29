@@ -1,27 +1,27 @@
-import { taskUserReferences } from "../queries/task-user-references.js";
-import { findTaskByPublicId } from "../queries/task-entities.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Project } from "../../projects/entities/project.entity.js";
-import type { EntityManager } from "typeorm";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { Task } from "../entities/task.entity.js";
-import { TaskAssignee } from "../entities/task-assignee.entity.js";
-import { ProjectStatus } from "../../projects/entities/project-status.entity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import { taskUserReferences } from '../queries/task-user-references.js';
+import { findTaskByPublicId } from '../queries/task-entities.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Project } from '../../projects/entities/project.entity.js';
+import type { EntityManager } from 'typeorm';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { Task } from '../entities/task.entity.js';
+import { TaskAssignee } from '../entities/task-assignee.entity.js';
+import { ProjectStatus } from '../../projects/entities/project-status.entity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   requireTaskAccess,
   hasPermission,
   validateAssignees,
-} from "../queries/access.js";
-import { assertOpenParent, resolveMemberships } from "./create-task.js";
-import { recalculateProject } from "../../scheduling/services/recalculate-project.js";
+} from '../queries/access.js';
+import { assertOpenParent, resolveMemberships } from './create-task.js';
+import { recalculateProject } from '../../scheduling/services/recalculate-project.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import type { BranchChecklistEntryDto } from "../dtos/task-structure.dto.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import type { BranchChecklistEntryDto } from '../dtos/task-structure.dto.js';
 
 export async function branchChecklistEntry(
   manager: EntityManager,
@@ -51,35 +51,35 @@ export async function branchChecklistEntry(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "BRANCH",
-    scope: "CHECKLIST" as const,
+    operationName: 'BRANCH',
+    scope: 'CHECKLIST' as const,
     checklistEntryId: entryId,
     idempotencyKey: input.idempotencyKey,
   };
   const saved = await findSavedRequestResult(manager, scope, input);
   if (saved !== undefined) {
     if (
-      typeof saved !== "object" ||
+      typeof saved !== 'object' ||
       !saved ||
-      !("childTaskId" in saved) ||
-      typeof saved.childTaskId !== "string"
+      !('childTaskId' in saved) ||
+      typeof saved.childTaskId !== 'string'
     )
-      throw new Error("Invalid saved branch");
+      throw new Error('Invalid saved branch');
     await requireTaskAccess(manager, projectId, saved.childTaskId, userId);
     return { ...saved, replayed: true };
   }
   assertRevision(entry.revision, input.expectedRevision);
   if (
     !access.isAssignee ||
-    !hasPermission(access.project.permissions, "tasks.create")
+    !hasPermission(access.project.permissions, 'tasks.create')
   )
-    throw new DomainError("BRANCH_FORBIDDEN", 403);
+    throw new DomainError('BRANCH_FORBIDDEN', 403);
   if (
     (entry.linkedChildTask?.id ?? null) ||
-    entry.effectiveStage === "DONE" ||
-    entry.effectiveStage === "IN_REVIEW"
+    entry.effectiveStage === 'DONE' ||
+    entry.effectiveStage === 'IN_REVIEW'
   )
-    throw new DomainError("BRANCH_REQUIRES_UNFINISHED_ACTIVE_WORK");
+    throw new DomainError('BRANCH_REQUIRES_UNFINISHED_ACTIVE_WORK');
   await assertOpenParent(manager, projectId, entry.task!.id);
   const users = await resolveMemberships(
     manager,
@@ -123,7 +123,7 @@ export async function branchChecklistEntry(
     await manager.findOneBy(ProjectStatus, {
       project: { id: projectId },
       canonical: true,
-      stage: "TODO",
+      stage: 'TODO',
     }),
   );
   for (const [rank, item] of input.checklist.entries())
@@ -133,7 +133,7 @@ export async function branchChecklistEntry(
       title: item.title,
       rank,
       status: { pkid: todo.pkid },
-      effectiveStage: "TODO",
+      effectiveStage: 'TODO',
     });
   await manager.update(
     ChecklistEntry,
@@ -156,14 +156,14 @@ export async function branchChecklistEntry(
           manager,
           projectId,
           userId,
-          "CHECKLIST_BRANCHED",
+          'CHECKLIST_BRANCHED',
         );
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
     taskId: entry.task!.id,
-    eventType: "CHECKLIST_BRANCHED",
-    resourceType: "CHECKLIST",
+    eventType: 'CHECKLIST_BRANCHED',
+    resourceType: 'CHECKLIST',
     resourceId: entryId,
     metadata: { childTaskId: child.id, ...run },
   });

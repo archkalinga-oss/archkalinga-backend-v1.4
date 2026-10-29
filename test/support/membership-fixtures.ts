@@ -1,11 +1,11 @@
-import type { EntityManager } from "typeorm";
-import { User } from "../../src/users/entities/user.entity.js";
-import { Workspace } from "../../src/workspaces/entities/workspace.entity.js";
-import { WorkspaceRole } from "../../src/workspaces/entities/workspace-role.entity.js";
-import { WorkspaceMember } from "../../src/workspaces/entities/workspace-member.entity.js";
-import { Project } from "../../src/projects/entities/project.entity.js";
-import { ProjectRole } from "../../src/projects/entities/project-role.entity.js";
-import { ProjectMembership } from "../../src/projects/entities/project-membership.entity.js";
+import type { EntityManager } from 'typeorm';
+import { User } from '../../src/users/entities/user.entity.js';
+import { Workspace } from '../../src/workspaces/entities/workspace.entity.js';
+import { WorkspaceRole } from '../../src/workspaces/entities/workspace-role.entity.js';
+import { WorkspaceMember } from '../../src/workspaces/entities/workspace-member.entity.js';
+import { Project } from '../../src/projects/entities/project.entity.js';
+import { ProjectRole } from '../../src/projects/entities/project-role.entity.js';
+import { ProjectMembership } from '../../src/projects/entities/project-membership.entity.js';
 
 /** Test-only setup uses real UUID resolution and the same scoped relations as application writes. */
 export async function addWorkspaceMember(

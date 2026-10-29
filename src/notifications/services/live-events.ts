@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
-import type { LiveEvent } from "../interfaces/live-event.js";
-import { catchError, exhaustMap, Observable, of, takeWhile, timer } from "rxjs";
-import { DomainError } from "../../common/errors/domain-error.js";
+import { randomUUID } from 'node:crypto';
+import type { LiveEvent } from '../interfaces/live-event.js';
+import { catchError, exhaustMap, Observable, of, takeWhile, timer } from 'rxjs';
+import { DomainError } from '../../common/errors/domain-error.js';
 
 /** Bounded reconciliation intentionally carries no resource identifiers or audit payloads. */
 export function liveEvents(
@@ -14,17 +14,17 @@ export function liveEvents(
   return timer(0, intervalMs).pipe(
     exhaustMap(async (): Promise<LiveEvent> => {
       const current = await snapshot();
-      if (current === previous) return { comment: "heartbeat" };
+      if (current === previous) return { comment: 'heartbeat' };
       previous = current;
       const id = `${streamId}:${++sequence}`;
       return {
         id,
-        type: "refresh",
+        type: 'refresh',
         data: {
           version: 1,
           eventId: id,
-          kind: "RECONCILE",
-          scope: "AUTHORIZED_VIEWS_AND_INBOX",
+          kind: 'RECONCILE',
+          scope: 'AUTHORIZED_VIEWS_AND_INBOX',
           clearUnauthorizedViews: true,
           refetchOnReconnect: true,
         },
@@ -35,16 +35,16 @@ export function liveEvents(
       const id = `${streamId}:${++sequence}`;
       return of({
         id,
-        type: revoked ? "session-ended" : "stream-reset",
+        type: revoked ? 'session-ended' : 'stream-reset',
         data: {
           version: 1,
           eventId: id,
-          kind: revoked ? "SESSION_ENDED" : "RECONNECT_REQUIRED",
-          scope: "ALL_CACHED_VIEWS",
+          kind: revoked ? 'SESSION_ENDED' : 'RECONNECT_REQUIRED',
+          scope: 'ALL_CACHED_VIEWS',
           clear: true,
         },
       });
     }),
-    takeWhile((event) => event.type !== "session-ended", true),
+    takeWhile((event) => event.type !== 'session-ended', true),
   );
 }

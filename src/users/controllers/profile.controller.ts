@@ -1,7 +1,7 @@
-import { ApiOperation } from "@nestjs/swagger";
-import { AdminService } from "../services/admin.service.js";
-import { ListUsersDto, OffboardingListDto } from "../dtos/account.dto.js";
-import { ProfileSearchDto, DisabledDto } from "../dtos/profile-search.dto.js";
+import { ApiOperation } from '@nestjs/swagger';
+import { AdminService } from '../services/admin.service.js';
+import { ListUsersDto, OffboardingListDto } from '../dtos/account.dto.js';
+import { ProfileSearchDto, DisabledDto } from '../dtos/profile-search.dto.js';
 import {
   Body,
   Controller,
@@ -13,13 +13,13 @@ import {
   Query,
   Req,
   UseGuards,
-} from "@nestjs/common";
-import { SessionGuard } from "../guards/session.guard.js";
-import { ProfileService } from "../services/profile.service.js";
-import { ProfileDto } from "../dtos/account.dto.js";
-import type { AuthenticatedRequest } from "../interfaces/authenticated-request.js";
+} from '@nestjs/common';
+import { SessionGuard } from '../guards/session.guard.js';
+import { ProfileService } from '../services/profile.service.js';
+import { ProfileDto } from '../dtos/account.dto.js';
+import type { AuthenticatedRequest } from '../interfaces/authenticated-request.js';
 
-@Controller("identity")
+@Controller('identity')
 @UseGuards(SessionGuard)
 export class ProfileController {
   constructor(
@@ -27,23 +27,23 @@ export class ProfileController {
     @Inject(AdminService) private readonly admin: AdminService,
   ) {}
 
-  @ApiOperation({ operationId: "ProfileController_me" })
-  @Get("me")
+  @ApiOperation({ operationId: 'ProfileController_me' })
+  @Get('me')
   me(@Req() request: AuthenticatedRequest) {
     return this.service.me(request.actor);
   }
 
-  @ApiOperation({ operationId: "ProfileController_update" })
-  @Patch("me")
+  @ApiOperation({ operationId: 'ProfileController_update' })
+  @Patch('me')
   update(@Req() request: AuthenticatedRequest, @Body() input: ProfileDto) {
     return this.service.update(request.actor, input);
   }
 
-  @ApiOperation({ operationId: "ProfileController_discovery" })
-  @Get("discovery/:workspaceId")
+  @ApiOperation({ operationId: 'ProfileController_discovery' })
+  @Get('discovery/:workspaceId')
   discover(
     @Req() request: AuthenticatedRequest,
-    @Param("workspaceId", ParseUUIDPipe) workspaceId: string,
+    @Param('workspaceId', ParseUUIDPipe) workspaceId: string,
     @Query() query: ProfileSearchDto,
   ) {
     return this.service.discover(
@@ -55,8 +55,8 @@ export class ProfileController {
     );
   }
 
-  @ApiOperation({ operationId: "ProfileController_users" })
-  @Get("admin/users")
+  @ApiOperation({ operationId: 'ProfileController_users' })
+  @Get('admin/users')
   users(@Req() request: AuthenticatedRequest, @Query() query: ListUsersDto) {
     return this.admin.list(
       request.actor,
@@ -66,11 +66,11 @@ export class ProfileController {
     );
   }
 
-  @ApiOperation({ operationId: "ProfileController_offboarding" })
-  @Get("admin/users/:userId/offboarding")
+  @ApiOperation({ operationId: 'ProfileController_offboarding' })
+  @Get('admin/users/:userId/offboarding')
   offboarding(
     @Req() request: AuthenticatedRequest,
-    @Param("userId", ParseUUIDPipe) userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Query() query: OffboardingListDto,
   ) {
     return this.admin.preflight(
@@ -81,11 +81,11 @@ export class ProfileController {
     );
   }
 
-  @ApiOperation({ operationId: "ProfileController_setDisabled" })
-  @Patch("admin/users/:userId")
+  @ApiOperation({ operationId: 'ProfileController_setDisabled' })
+  @Patch('admin/users/:userId')
   async disabled(
     @Req() request: AuthenticatedRequest,
-    @Param("userId", ParseUUIDPipe) userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Body() input: DisabledDto,
   ) {
     await this.admin.setDisabled(request.actor, userId, input.disabled);

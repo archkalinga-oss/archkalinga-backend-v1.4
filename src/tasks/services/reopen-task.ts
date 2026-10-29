@@ -1,13 +1,13 @@
-import type { EntityManager } from "typeorm";
-import { requireTaskAccess } from "../queries/access.js";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import type { EntityManager } from 'typeorm';
+import { requireTaskAccess } from '../queries/access.js';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { applyChecklistAction } from "../../checklists/workflows/apply-checklist-action.js";
-import type { ReopenTaskDto } from "../dtos/task-structure.dto.js";
+} from '../../request-retries/saved-request-results.js';
+import { applyChecklistAction } from '../../checklists/workflows/apply-checklist-action.js';
+import type { ReopenTaskDto } from '../dtos/task-structure.dto.js';
 
 export async function reopenTask(
   manager: EntityManager,
@@ -21,8 +21,8 @@ export async function reopenTask(
     projectId,
     taskId,
     actorUserId: userId,
-    operationName: "REOPEN_TASK",
-    scope: "TASK" as const,
+    operationName: 'REOPEN_TASK',
+    scope: 'TASK' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const replay = await findSavedRequestResult(manager, scope, input);
@@ -30,13 +30,13 @@ export async function reopenTask(
   if (
     new Set(input.items.map((item) => item.itemId)).size !== input.items.length
   )
-    throw new DomainError("DUPLICATE_ITEM", 400);
+    throw new DomainError('DUPLICATE_ITEM', 400);
   for (const item of input.items) {
     const entry = requireFound(
       (
         await queryRows<{ task_id: string }>(
           manager,
-          "select task_id from checklist_entries_uuid_rows where id=$1 and project_id=$2",
+          'select task_id from checklist_entries_uuid_rows where id=$1 and project_id=$2',
           [item.itemId, projectId],
         )
       )[0],
@@ -48,9 +48,9 @@ export async function reopenTask(
       [entry.task_id, projectId],
     );
     if (!ancestors.some((parent) => parent.id === taskId))
-      throw new DomainError("ITEM_OUTSIDE_TASK", 400);
+      throw new DomainError('ITEM_OUTSIDE_TASK', 400);
     await applyChecklistAction(manager, projectId, item.itemId, userId, {
-      action: "REOPEN",
+      action: 'REOPEN',
       expectedRevision: item.expectedRevision,
       idempotencyKey: `${input.idempotencyKey}:${item.itemId}`,
     });

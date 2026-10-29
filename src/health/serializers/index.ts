@@ -1,1 +1,1 @@
-export { LiveHealthResponseSerializer } from "./live-health-response-serializer.js";
+export { LiveHealthResponseSerializer } from './live-health-response-serializer.js';

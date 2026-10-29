@@ -1,7 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const inventory = JSON.parse(
-  readFileSync("docs/key-conversion-inventory.json", "utf8"),
+  readFileSync('docs/key-conversion-inventory.json', 'utf8'),
 );
 
 const tables = Object.keys(inventory).sort();
@@ -177,10 +177,10 @@ END $$;
 `;
 
 writeFileSync(
-  "src/database/migrations/sql/0010_internal_numeric_identity.sql",
+  'src/database/migrations/sql/0010_internal_numeric_identity.sql',
   sql,
 );
 
 console.log(
-  "Prepared ordered numeric identity migration and41read-only UUID query projections.",
+  'Prepared ordered numeric identity migration and41read-only UUID query projections.',
 );

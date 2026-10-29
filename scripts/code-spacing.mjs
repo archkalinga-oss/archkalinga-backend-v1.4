@@ -1,6 +1,6 @@
-import ts from "typescript";
+import ts from 'typescript';
 
-export function addCodeSpacing(text, fileName = "source.ts") {
+export function addCodeSpacing(text, fileName = 'source.ts') {
   const source = ts.createSourceFile(
     fileName,
     text,
@@ -22,7 +22,7 @@ export function addCodeSpacing(text, fileName = "source.ts") {
       const current = nodes[index];
       if (!shouldSeparate(previous, current)) continue;
       const between = text.slice(previous.end, current.getStart(source));
-      const newline = between.indexOf("\n");
+      const newline = between.indexOf('\n');
       if (newline < 0 || /\n[ \t]*\r?\n/.test(between)) continue;
       positions.add(previous.end + newline + 1);
     }
@@ -43,7 +43,7 @@ export function addCodeSpacing(text, fileName = "source.ts") {
   }
   visit(source);
   for (const position of [...positions].sort((left, right) => right - left)) {
-    text = text.slice(0, position) + "\n" + text.slice(position);
+    text = text.slice(0, position) + '\n' + text.slice(position);
   }
   return text;
 }

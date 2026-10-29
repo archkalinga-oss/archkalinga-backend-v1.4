@@ -1,5 +1,5 @@
-import { Type } from "class-transformer";
-import { IsInt, Max, Min } from "class-validator";
+import { Type } from 'class-transformer';
+import { IsInt, Max, Min } from 'class-validator';
 
 export class ChecklistSubmissionListDto {
   @Type(() => Number) @IsInt() @Min(0) offset = 0;

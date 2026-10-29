@@ -2,9 +2,9 @@ import {
   Injectable,
   type OnModuleDestroy,
   type OnModuleInit,
-} from "@nestjs/common";
-import { type EntityManager } from "typeorm";
-import { createDataSource } from "./data-source.js";
+} from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
+import { createDataSource } from './data-source.js';
 
 @Injectable()
 export class Database implements OnModuleInit, OnModuleDestroy {

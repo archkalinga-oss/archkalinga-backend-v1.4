@@ -1,22 +1,22 @@
-import { PublicResponseInterceptor } from "./common/serializers/public-response.interceptor.js";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
-import { SwaggerModule, type OpenAPIObject } from "@nestjs/swagger";
-import "reflect-metadata";
-import "dotenv/config";
-import { NestFactory } from "@nestjs/core";
-import { ValidationPipe } from "@nestjs/common";
-import type { NestExpressApplication } from "@nestjs/platform-express";
-import cookieParser from "cookie-parser";
-import helmet from "helmet";
-import { randomUUID } from "node:crypto";
-import type { NextFunction, Request, Response } from "express";
-import { AppModule } from "./app.module.js";
-import { readEnvironment } from "./configuration/environment.js";
-import { DomainError } from "./common/errors/domain-error.js";
-import { validationIssues } from "./common/http/validation-errors.js";
-import { ErrorFilter } from "./common/http/filters/error-filter.js";
+import { PublicResponseInterceptor } from './common/serializers/public-response.interceptor.js';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
+import 'reflect-metadata';
+import 'dotenv/config';
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { randomUUID } from 'node:crypto';
+import type { NextFunction, Request, Response } from 'express';
+import { AppModule } from './app.module.js';
+import { readEnvironment } from './configuration/environment.js';
+import { DomainError } from './common/errors/domain-error.js';
+import { validationIssues } from './common/http/validation-errors.js';
+import { ErrorFilter } from './common/http/filters/error-filter.js';
 
 export async function createApplication(): Promise<NestExpressApplication> {
   const config = readEnvironment();
@@ -30,12 +30,12 @@ export async function createApplication(): Promise<NestExpressApplication> {
   app.enableCors({
     origin: config.webOrigin,
     credentials: true,
-    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
   app.useGlobalPipes(
     new ValidationPipe({
       exceptionFactory: (errors) =>
-        new DomainError("VALIDATION_FAILED", 400, {
+        new DomainError('VALIDATION_FAILED', 400, {
           issues: validationIssues(errors),
         }),
       transform: true,
@@ -49,11 +49,11 @@ export async function createApplication(): Promise<NestExpressApplication> {
   app.useGlobalFilters(new ErrorFilter());
   const contract: unknown = JSON.parse(
     readFileSync(
-      new URL("./common/http/contracts/openapi.json", import.meta.url),
-      "utf8",
+      new URL('./common/http/contracts/openapi.json', import.meta.url),
+      'utf8',
     ),
   );
-  SwaggerModule.setup("api/docs", app, contract as OpenAPIObject);
+  SwaggerModule.setup('api/docs', app, contract as OpenAPIObject);
   app.enableShutdownHooks();
   return app;
 }

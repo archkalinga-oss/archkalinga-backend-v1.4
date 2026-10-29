@@ -1,23 +1,23 @@
 import {
   publicChecklistReviewNoteFields,
   checklistReviewNoteResponseRelations,
-} from "../queries/public-checklist-review-note-fields.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Project } from "../../projects/entities/project.entity.js";
-import { randomUUID } from "node:crypto";
-import type { EntityManager } from "typeorm";
-import { ChecklistEntry } from "../entities/checklist-entry.entity.js";
-import { ChecklistSubmission } from "../entities/checklist-submission.entity.js";
-import { ChecklistReviewNote } from "../entities/checklist-review-note.entity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
+} from '../queries/public-checklist-review-note-fields.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Project } from '../../projects/entities/project.entity.js';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import { ChecklistEntry } from '../entities/checklist-entry.entity.js';
+import { ChecklistSubmission } from '../entities/checklist-submission.entity.js';
+import { ChecklistReviewNote } from '../entities/checklist-review-note.entity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import type { ReviewNoteDto } from "../dtos/update-checklist-entry.dto.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import type { ReviewNoteDto } from '../dtos/update-checklist-entry.dto.js';
 
 export async function saveReviewNote(
   manager: EntityManager,
@@ -36,7 +36,7 @@ export async function saveReviewNote(
       where: { id: entryId, project: { id: projectId } },
     }),
   );
-  if (entry.deletedAt) throw new DomainError("NOT_FOUND", 404);
+  if (entry.deletedAt) throw new DomainError('NOT_FOUND', 404);
   const access = await requireTaskAccess(
     manager,
     projectId,
@@ -46,25 +46,25 @@ export async function saveReviewNote(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "REVIEW_NOTE",
-    scope: "CHECKLIST" as const,
+    operationName: 'REVIEW_NOTE',
+    scope: 'CHECKLIST' as const,
     checklistEntryId: entryId,
     idempotencyKey: input.idempotencyKey,
   };
   const replay = await findSavedRequestResult(manager, scope, input);
   if (replay !== undefined) return replay;
   if (!access.isReportee)
-    throw new DomainError("CURRENT_REPORTEE_REQUIRED", 403);
+    throw new DomainError('CURRENT_REPORTEE_REQUIRED', 403);
   assertRevision(entry.revision, input.expectedRevision);
   if (
-    entry.effectiveStage !== "IN_REVIEW" ||
+    entry.effectiveStage !== 'IN_REVIEW' ||
     (entry.linkedChildTask?.id ?? null)
   )
-    throw new DomainError("ACTIVE_REVIEW_REQUIRED");
+    throw new DomainError('ACTIVE_REVIEW_REQUIRED');
   const attempt = requireFound(
     await manager.findOneBy(ChecklistSubmission, {
       checklistEntry: { id: entryId },
-      outcome: "PENDING",
+      outcome: 'PENDING',
     }),
   );
   const noteId = input.noteId ?? randomUUID();
@@ -79,7 +79,7 @@ export async function saveReviewNote(
         },
         relations: { project: true, submission: true, author: true },
         where: { noteId, submission: { id: attempt.id } },
-        order: { revisionNumber: "DESC" },
+        order: { revisionNumber: 'DESC' },
       }),
     );
     revisionNumber = prior.revisionNumber + 1;
@@ -131,8 +131,8 @@ export async function saveReviewNote(
     projectId,
     actorUserId: userId,
     taskId: entry.task!.id,
-    eventType: "REVIEW_NOTE_REVISED",
-    resourceType: "CHECKLIST",
+    eventType: 'REVIEW_NOTE_REVISED',
+    resourceType: 'CHECKLIST',
     resourceId: entryId,
     metadata: { noteRevisionId: note.id },
   });

@@ -1,12 +1,12 @@
-import { taskDocumentRead } from "./relation-reads.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import type { EntityManager } from "typeorm";
-import { TaskDocument } from "../entities/task-document.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
-import { loadProjectProgress } from "../../tasks/queries/calculate-project-progress.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import { taskDocumentRead } from './relation-reads.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import type { EntityManager } from 'typeorm';
+import { TaskDocument } from '../entities/task-document.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
+import { loadProjectProgress } from '../../tasks/queries/calculate-project-progress.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 
 export async function documentAccess(
   manager: EntityManager,
@@ -28,13 +28,13 @@ export async function documentAccess(
     userId,
   );
   if (document.deletedAt && !allowDeleted)
-    throw new DomainError("DOCUMENT_UNAVAILABLE", 410);
+    throw new DomainError('DOCUMENT_UNAVAILABLE', 410);
   return { ...access, document };
 }
 
 export async function requireExecutableDocument(
   manager: EntityManager,
-  document: Pick<TaskDocument, "project" | "task" | "checklistEntry">,
+  document: Pick<TaskDocument, 'project' | 'task' | 'checklistEntry'>,
 ): Promise<void> {
   const progress = await loadProjectProgress(
     manager,
@@ -46,14 +46,14 @@ export async function requireExecutableDocument(
   );
   let taskId: string | null = requireFound(document.task).id;
   while (taskId) {
-    if (progress.tasks.get(taskId)?.stage === "DONE")
-      throw new DomainError("REOPEN_BEFORE_STRUCTURE_CHANGE");
+    if (progress.tasks.get(taskId)?.stage === 'DONE')
+      throw new DomainError('REOPEN_BEFORE_STRUCTURE_CHANGE');
     const task: Task = requireFound(
       await manager
-        .createQueryBuilder(Task, "task")
-        .leftJoin("task.parentTask", "parentTask")
-        .addSelect(["parentTask.id", "parentTask.pkid"])
-        .where("task.id=:taskId and task.project_pkid=:projectPkid", {
+        .createQueryBuilder(Task, 'task')
+        .leftJoin('task.parentTask', 'parentTask')
+        .addSelect(['parentTask.id', 'parentTask.pkid'])
+        .where('task.id=:taskId and task.project_pkid=:projectPkid', {
           taskId,
           projectPkid: project.pkid,
         })
@@ -82,9 +82,9 @@ export async function requireExecutableDocument(
     if (
       entry.deletedAt ||
       (entry.linkedChildTask?.id ?? null) ||
-      entry.effectiveStage === "DONE"
+      entry.effectiveStage === 'DONE'
     )
-      throw new DomainError("DOCUMENT_WORK_NOT_EXECUTABLE");
+      throw new DomainError('DOCUMENT_WORK_NOT_EXECUTABLE');
   }
 }
 
@@ -109,5 +109,5 @@ export async function lockDocumentActor(
   manager: EntityManager,
   userId: string,
 ): Promise<void> {
-  await manager.query("select id from users where id=$1 for update", [userId]);
+  await manager.query('select id from users where id=$1 for update', [userId]);
 }

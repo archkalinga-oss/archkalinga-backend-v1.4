@@ -1,35 +1,35 @@
-import { projectMembershipResponse } from "../queries/public-responses.js";
-import { projectRoleResponse } from "../queries/public-responses.js";
-import { projectMembershipRead } from "../queries/relation-reads.js";
-import { projectRoleRead } from "../queries/relation-reads.js";
-import { projectRead } from "../queries/relation-reads.js";
-import { resolveProject } from "../queries/resolve-project.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { queryRows } from "../../database/query.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { IsNull, type EntityManager } from "typeorm";
-import { Database } from "../../database/database.js";
-import { lockIdentity, lockProject } from "../../database/locks.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { workspaceAccess } from "../../workspaces/queries/access.js";
+import { projectMembershipResponse } from '../queries/public-responses.js';
+import { projectRoleResponse } from '../queries/public-responses.js';
+import { projectMembershipRead } from '../queries/relation-reads.js';
+import { projectRoleRead } from '../queries/relation-reads.js';
+import { projectRead } from '../queries/relation-reads.js';
+import { resolveProject } from '../queries/resolve-project.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { queryRows } from '../../database/query.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { IsNull, type EntityManager } from 'typeorm';
+import { Database } from '../../database/database.js';
+import { lockIdentity, lockProject } from '../../database/locks.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { workspaceAccess } from '../../workspaces/queries/access.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { Project } from "../../projects/entities/project.entity.js";
-import { ProjectMembership } from "../../projects/entities/project-membership.entity.js";
-import { ProjectRole } from "../entities/project-role.entity.js";
+} from '../../tasks/queries/access.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { Project } from '../../projects/entities/project.entity.js';
+import { ProjectMembership } from '../../projects/entities/project-membership.entity.js';
+import { ProjectRole } from '../entities/project-role.entity.js';
 
 import type {
   MemberDto,
   MemberPageDto,
   RoleDto,
   UpdateRoleDto,
-} from "../../workspaces/dtos/workspace.dto.js";
+} from '../../workspaces/dtos/workspace.dto.js';
 
 async function accessScope(
   manager: EntityManager,
@@ -39,7 +39,7 @@ async function accessScope(
 ): Promise<void> {
   const access = await requireProjectAccess(manager, id, userId);
   if (!hasPermission(access.permissions, permission))
-    throw new DomainError("FORBIDDEN", 403);
+    throw new DomainError('FORBIDDEN', 403);
 }
 
 @Injectable()
@@ -48,27 +48,27 @@ export class ProjectMembersService {
 
   list(userId: string, id: string, query: MemberPageDto) {
     return this.database.transaction(async (manager) => {
-      await accessScope(manager, id, userId, "members.manage");
+      await accessScope(manager, id, userId, 'members.manage');
       const project = await resolveProject(manager, id);
       const rows = await manager
-        .createQueryBuilder(ProjectMembership, "membership")
-        .innerJoin("membership.user", "user")
-        .addSelect(["user.pkid", "user.id", "user.displayName", "user.email"])
-        .innerJoin("membership.project", "memberScope")
-        .addSelect(["memberScope.pkid", "memberScope.id"])
-        .innerJoin("membership.role", "memberRole")
-        .addSelect(["memberRole.pkid", "memberRole.id"])
-        .where("membership.project_pkid=:projectPkid", {
+        .createQueryBuilder(ProjectMembership, 'membership')
+        .innerJoin('membership.user', 'user')
+        .addSelect(['user.pkid', 'user.id', 'user.displayName', 'user.email'])
+        .innerJoin('membership.project', 'memberScope')
+        .addSelect(['memberScope.pkid', 'memberScope.id'])
+        .innerJoin('membership.role', 'memberRole')
+        .addSelect(['memberRole.pkid', 'memberRole.id'])
+        .where('membership.project_pkid=:projectPkid', {
           projectPkid: project.pkid,
         })
-        .andWhere(query.search ? "user.displayName ILIKE :search" : "TRUE", {
-          search: `%${query.search ?? ""}%`,
+        .andWhere(query.search ? 'user.displayName ILIKE :search' : 'TRUE', {
+          search: `%${query.search ?? ''}%`,
         })
         .orderBy(
-          query.sort === "name" ? "user.displayName" : "membership.createdAt",
+          query.sort === 'name' ? 'user.displayName' : 'membership.createdAt',
           query.direction,
         )
-        .addOrderBy("membership.id", "ASC")
+        .addOrderBy('membership.id', 'ASC')
         .skip(query.offset)
         .take(query.limit)
         .getMany();
@@ -114,15 +114,15 @@ export class ProjectMembersService {
       for (const value of [...new Set([userId, memberUserId])].sort())
         await lockIdentity(manager, value);
       await lockProject(manager, id);
-      await accessScope(manager, id, userId, "members.manage");
+      await accessScope(manager, id, userId, 'members.manage');
       const membership = requireFound(
         await manager.findOne(ProjectMembership, {
           ...projectMembershipRead,
 
           where: { project: { id: id }, user: { id: memberUserId } },
           lock: {
-            mode: "pessimistic_write",
-            tables: ["project_memberships"],
+            mode: 'pessimistic_write',
+            tables: ['project_memberships'],
           },
         }),
       );
@@ -133,8 +133,8 @@ export class ProjectMembersService {
           where: { id: requireFound(membership.role).id, project: { id: id } },
         }),
       );
-      if (role.protected && role.name === "Owner")
-        throw new DomainError("PROTECTED_OWNER");
+      if (role.protected && role.name === 'Owner')
+        throw new DomainError('PROTECTED_OWNER');
       const next = input.roleId
         ? requireFound(
             await manager.findOne(ProjectRole, {
@@ -143,8 +143,8 @@ export class ProjectMembersService {
             }),
           )
         : undefined;
-      if (next?.protected && next.name === "Owner")
-        throw new DomainError("PROTECTED_OWNER");
+      if (next?.protected && next.name === 'Owner')
+        throw new DomainError('PROTECTED_OWNER');
       const memberUser = await resolveUser(manager, memberUserId);
       const project = await resolveProject(manager, id);
       if (input.active === true)
@@ -156,16 +156,16 @@ export class ProjectMembersService {
         );
       if (input.active === false) {
         const duties = await manager
-          .createQueryBuilder(Task, "task")
+          .createQueryBuilder(Task, 'task')
           .where(
-            "task.reportee_user_pkid=:memberUserPkid AND task.deletedAt IS NULL",
+            'task.reportee_user_pkid=:memberUserPkid AND task.deletedAt IS NULL',
             { memberUserPkid: memberUser.pkid },
           )
-          .andWhere("task.project_pkid=:projectPkid", {
+          .andWhere('task.project_pkid=:projectPkid', {
             projectPkid: project.pkid,
           })
           .getExists();
-        if (duties) throw new DomainError("UNRESOLVED_REPORTEE_DUTIES");
+        if (duties) throw new DomainError('UNRESOLVED_REPORTEE_DUTIES');
       }
       if (input.active === true) {
         const project = await manager.findOneOrFail(Project, {
@@ -191,7 +191,7 @@ export class ProjectMembersService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_MEMBER_CHANGED",
+        eventType: 'PROJECT_MEMBER_CHANGED',
         before: projectMembershipResponse(membership),
         after: projectMembershipResponse(
           await manager.findOneOrFail(ProjectMembership, {
@@ -199,9 +199,9 @@ export class ProjectMembersService {
             where: { id: membership.id },
           }),
         ),
-        resourceType: "PROJECT_MEMBER",
+        resourceType: 'PROJECT_MEMBER',
         resourceId: membership.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(ProjectMembership, {
@@ -221,7 +221,7 @@ export class ProjectRolesService {
     return this.database.transaction(async (manager) => {
       await lockIdentity(manager, userId);
       await lockProject(manager, id);
-      await accessScope(manager, id, userId, "roles.manage");
+      await accessScope(manager, id, userId, 'roles.manage');
       const role = await manager.save(
         ProjectRole,
         manager.create(ProjectRole, {
@@ -232,10 +232,10 @@ export class ProjectRolesService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_ROLE_CREATED",
-        resourceType: "PROJECT_ROLE",
+        eventType: 'PROJECT_ROLE_CREATED',
+        resourceType: 'PROJECT_ROLE',
         resourceId: role.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(ProjectRole, {
@@ -250,19 +250,19 @@ export class ProjectRolesService {
     return this.database.transaction(async (manager) => {
       await lockIdentity(manager, userId);
       await lockProject(manager, id);
-      await accessScope(manager, id, userId, "roles.manage");
+      await accessScope(manager, id, userId, 'roles.manage');
       const role = requireFound(
         await manager.findOne(ProjectRole, {
           ...projectRoleRead,
 
           where: { id: roleId, project: { id: id } },
           lock: {
-            mode: "pessimistic_write",
-            tables: ["project_roles"],
+            mode: 'pessimistic_write',
+            tables: ['project_roles'],
           },
         }),
       );
-      if (role.protected) throw new DomainError("PROTECTED_ROLE");
+      if (role.protected) throw new DomainError('PROTECTED_ROLE');
       assertRevision(role.revision, input.expectedRevision);
       await manager.update(
         ProjectRole,
@@ -277,7 +277,7 @@ export class ProjectRolesService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_ROLE_UPDATED",
+        eventType: 'PROJECT_ROLE_UPDATED',
         before: projectRoleResponse(role),
         after: projectRoleResponse(
           await manager.findOneOrFail(ProjectRole, {
@@ -285,9 +285,9 @@ export class ProjectRolesService {
             where: { id: roleId },
           }),
         ),
-        resourceType: "PROJECT_ROLE",
+        resourceType: 'PROJECT_ROLE',
         resourceId: roleId,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(ProjectRole, {
@@ -302,29 +302,29 @@ export class ProjectRolesService {
     return this.database.transaction(async (manager) => {
       await lockIdentity(manager, userId);
       await lockProject(manager, id);
-      await accessScope(manager, id, userId, "roles.manage");
+      await accessScope(manager, id, userId, 'roles.manage');
       const role = requireFound(
         await manager.findOne(ProjectRole, {
           ...projectRoleRead,
 
           where: { id: roleId, project: { id: id } },
           lock: {
-            mode: "pessimistic_write",
-            tables: ["project_roles"],
+            mode: 'pessimistic_write',
+            tables: ['project_roles'],
           },
         }),
       );
-      if (role.protected) throw new DomainError("PROTECTED_ROLE");
+      if (role.protected) throw new DomainError('PROTECTED_ROLE');
       assertRevision(role.revision, revision);
       await manager.delete(ProjectRole, { id: roleId });
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_ROLE_DELETED",
+        eventType: 'PROJECT_ROLE_DELETED',
         before: projectRoleResponse(role),
-        resourceType: "PROJECT_ROLE",
+        resourceType: 'PROJECT_ROLE',
         resourceId: roleId,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return { id: roleId, deleted: true };
     });

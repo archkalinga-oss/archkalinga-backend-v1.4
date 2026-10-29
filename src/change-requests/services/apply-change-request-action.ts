@@ -1,38 +1,38 @@
-import { changeRequestRead } from "../queries/relation-reads.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import type { EntityManager } from "typeorm";
-import { ChangeRequest } from "../entities/change-request.entity.js";
-import { ChangeRequestReview } from "../entities/change-request-review.entity.js";
-import { ChangeRequestThreadMessage } from "../entities/change-request-thread-message.entity.js";
-import { getChangeRequestAccess, requestResponse } from "../queries/access.js";
+import { changeRequestRead } from '../queries/relation-reads.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import type { EntityManager } from 'typeorm';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
+import { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
+import { getChangeRequestAccess, requestResponse } from '../queries/access.js';
 import {
   transitionChangeRequest,
   type RequestStatus,
-} from "../workflows/change-request.workflow.js";
+} from '../workflows/change-request.workflow.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { requireProjectAccess } from "../../tasks/queries/access.js";
-import { assignReviewer, copyActiveReviewers } from "./review-assignments.js";
-import type { ChangeRequestActionDto } from "../dtos/change-request.dto.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { assignReviewer, copyActiveReviewers } from './review-assignments.js';
+import type { ChangeRequestActionDto } from '../dtos/change-request.dto.js';
 
 function validateAction(input: ChangeRequestActionDto): void {
-  if (input.action === "REVIEW" && input.decision === "CANCELLED")
-    throw new DomainError("INVALID_REQUEST_DECISION", 400);
-  if (input.reviewerUserId !== undefined && input.action !== "ASSIGN_REVIEWER")
-    throw new DomainError("UNEXPECTED_REVIEWER", 400);
+  if (input.action === 'REVIEW' && input.decision === 'CANCELLED')
+    throw new DomainError('INVALID_REQUEST_DECISION', 400);
+  if (input.reviewerUserId !== undefined && input.action !== 'ASSIGN_REVIEWER')
+    throw new DomainError('UNEXPECTED_REVIEWER', 400);
   if (
     input.decision !== undefined &&
-    !["REVIEW", "RESOLVE"].includes(input.action)
+    !['REVIEW', 'RESOLVE'].includes(input.action)
   )
-    throw new DomainError("UNEXPECTED_DECISION", 400);
-  if (input.proposedChanges !== undefined && input.action !== "SUBMIT_REVISION")
-    throw new DomainError("UNEXPECTED_PROPOSED_CHANGES", 400);
+    throw new DomainError('UNEXPECTED_DECISION', 400);
+  if (input.proposedChanges !== undefined && input.action !== 'SUBMIT_REVISION')
+    throw new DomainError('UNEXPECTED_PROPOSED_CHANGES', 400);
 }
 
 export async function applyChangeRequestAction(
@@ -55,7 +55,7 @@ export async function applyChangeRequestAction(
     actorUserId: userId,
     taskId: requireFound(before.task).id,
     operationName: `CHANGE_REQUEST_${input.action}`,
-    scope: "TASK" as const,
+    scope: 'TASK' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const payload = { requestId, ...input };
@@ -83,7 +83,7 @@ export async function applyChangeRequestAction(
     revision: before.revision + 1,
     updatedAt: new Date(),
   };
-  if (input.action === "ASSIGN_REVIEWER")
+  if (input.action === 'ASSIGN_REVIEWER')
     await assignReviewer(
       manager,
       projectId,
@@ -91,17 +91,17 @@ export async function applyChangeRequestAction(
       before.reviewRound,
       requireFound(input.reviewerUserId),
     );
-  if (input.action === "REVIEW") {
+  if (input.action === 'REVIEW') {
     const review = requireFound(access.review);
-    if (review.decision) throw new DomainError("REVIEW_ALREADY_DECIDED");
+    if (review.decision) throw new DomainError('REVIEW_ALREADY_DECIDED');
     await manager.update(
       ChangeRequestReview,
       { id: review.id },
       { decision: input.decision, reason: input.reason, decidedAt: new Date() },
     );
   }
-  if (input.action === "ESCALATE") {
-    if (!access.parent) throw new DomainError("ROOT_REQUEST_CANNOT_ESCALATE");
+  if (input.action === 'ESCALATE') {
+    if (!access.parent) throw new DomainError('ROOT_REQUEST_CANNOT_ESCALATE');
     await requireProjectAccess(
       manager,
       projectId,
@@ -113,12 +113,12 @@ export async function applyChangeRequestAction(
       ).pkid,
     };
   }
-  if (input.action === "RESOLVE") {
+  if (input.action === 'RESOLVE') {
     updates.resolution = input.reason;
     updates.resolvedBy = { pkid: (await resolveUser(manager, userId)).pkid };
     updates.resolvedAt = new Date();
   }
-  if (input.action === "REOPEN" || input.action === "SUBMIT_REVISION") {
+  if (input.action === 'REOPEN' || input.action === 'SUBMIT_REVISION') {
     updates.resolution = null;
     updates.resolvedBy = null;
     updates.resolvedAt = null;
@@ -129,7 +129,7 @@ export async function applyChangeRequestAction(
       requestId,
       before.reviewRound,
     );
-    if (input.action === "SUBMIT_REVISION")
+    if (input.action === 'SUBMIT_REVISION')
       updates.proposedChanges = requireFound(input.proposedChanges);
   }
   await manager.update(ChangeRequest, { id: requestId }, updates);
@@ -151,7 +151,7 @@ export async function applyChangeRequestAction(
     projectId,
     taskId: requireFound(before.task).id,
     eventType: `CHANGE_REQUEST_${input.action}`,
-    resourceType: "CHANGE_REQUEST",
+    resourceType: 'CHANGE_REQUEST',
     resourceId: requestId,
     before: requestResponse(before),
     after: requestResponse(after),

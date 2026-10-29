@@ -1,6 +1,6 @@
 // Explicit public allowlist for SchedulePlanningController_currentCalendar; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { CurrentCalendarProjectPlanningResponseExceptionsItemSerializer } from "./current-calendar-project-planning-response-exceptions-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { CurrentCalendarProjectPlanningResponseExceptionsItemSerializer } from './current-calendar-project-planning-response-exceptions-item-serializer.js';
 
 @Exclude()
 export class CurrentCalendarProjectPlanningResponseSerializer {

@@ -1,19 +1,19 @@
-import "reflect-metadata";
-import { randomUUID } from "node:crypto";
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
-import { DataSource } from "typeorm";
-import { afterAll, beforeAll, expect, it } from "vitest";
-import { applicationEntities } from "../src/database/entities.js";
-import { applicationMigrations } from "../src/database/migrations/index.js";
-import { User } from "../src/users/entities/user.entity.js";
-import { UserSession } from "../src/users/entities/user-session.entity.js";
-import { Workspace } from "../src/workspaces/entities/workspace.entity.js";
-import { WorkspaceRole } from "../src/workspaces/entities/workspace-role.entity.js";
-import { populateUuidSchema } from "./support/populate-uuid-schema.js";
-import { WorkspaceMember } from "../src/workspaces/entities/workspace-member.entity.js";
+} from '@testcontainers/postgresql';
+import { DataSource } from 'typeorm';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { applicationEntities } from '../src/database/entities.js';
+import { applicationMigrations } from '../src/database/migrations/index.js';
+import { User } from '../src/users/entities/user.entity.js';
+import { UserSession } from '../src/users/entities/user-session.entity.js';
+import { Workspace } from '../src/workspaces/entities/workspace.entity.js';
+import { WorkspaceRole } from '../src/workspaces/entities/workspace-role.entity.js';
+import { populateUuidSchema } from './support/populate-uuid-schema.js';
+import { WorkspaceMember } from '../src/workspaces/entities/workspace-member.entity.js';
 
 let container: StartedPostgreSqlContainer;
 
@@ -27,20 +27,20 @@ const userId = randomUUID(),
 const snapshots = new Map<string, unknown[]>();
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer("postgres:18-alpine")
-    .withDatabase("archkalinga_v14_identity_test")
+  container = await new PostgreSqlContainer('postgres:18-alpine')
+    .withDatabase('archkalinga_v14_identity_test')
     .start();
   source = new DataSource({
-    type: "postgres",
+    type: 'postgres',
     url: container.getConnectionUri(),
     entities: [...applicationEntities],
     migrations: applicationMigrations.slice(0, 9),
     synchronize: false,
     migrationsRun: false,
-    migrationsTableName: "typeorm_migrations",
+    migrationsTableName: 'typeorm_migrations',
   });
   await source.initialize();
-  await source.runMigrations({ transaction: "all" });
+  await source.runMigrations({ transaction: 'all' });
   await source.transaction((manager) =>
     populateUuidSchema(manager, userId, workspaceId, roleId, sessionId),
   );
@@ -56,16 +56,16 @@ beforeAll(async () => {
     );
   await source.destroy();
   source = new DataSource({
-    type: "postgres",
+    type: 'postgres',
     url: container.getConnectionUri(),
     entities: [...applicationEntities],
     migrations: [...applicationMigrations],
     synchronize: false,
     migrationsRun: false,
-    migrationsTableName: "typeorm_migrations",
+    migrationsTableName: 'typeorm_migrations',
   });
   await source.initialize();
-  await source.runMigrations({ transaction: "all" });
+  await source.runMigrations({ transaction: 'all' });
 });
 
 afterAll(async () => {
@@ -73,7 +73,7 @@ afterAll(async () => {
   await container?.stop();
 });
 
-it("preserves every original UUID row, relationship and stored JSON through explicit read-only projections", async () => {
+it('preserves every original UUID row, relationship and stored JSON through explicit read-only projections', async () => {
   expect(snapshots.size).toBe(41);
   expect([...snapshots.values()].every((rows) => rows.length > 0)).toBe(true);
   expect(source.entityMetadatas).toHaveLength(41);
@@ -93,7 +93,7 @@ it("preserves every original UUID row, relationship and stored JSON through expl
   expect(uuidForeign[0]?.count).toBe(0);
 });
 
-it("resolves public UUID conditions and persists a relation using the internal primary key", async () => {
+it('resolves public UUID conditions and persists a relation using the internal primary key', async () => {
   const user = await source.manager.findOneByOrFail(User, { id: userId });
   expect(user.pkid).toEqual(expect.any(Number));
   const current = await source.manager.findOneOrFail(UserSession, {
@@ -106,7 +106,7 @@ it("resolves public UUID conditions and persists a relation using the internal p
   const session = new UserSession();
   Object.assign(session, {
     user,
-    refreshTokenHash: "new-private-refresh",
+    refreshTokenHash: 'new-private-refresh',
     expiresAt: new Date(Date.now() + 60000),
   });
   await source.manager.save(session);
@@ -125,70 +125,70 @@ it("resolves public UUID conditions and persists a relation using the internal p
   const member = new WorkspaceMember();
   Object.assign(member, { workspace, user, role });
   await expect(source.manager.save(member)).rejects.toMatchObject({
-    code: "23505",
+    code: '23505',
   });
 });
 
-it("keeps UUID projections read only and allows row locks to target their physical owners", async () => {
+it('keeps UUID projections read only and allows row locks to target their physical owners', async () => {
   await expect(
     source.query(
       `update users_uuid_rows set display_name='Should not change' where id=$1`,
       [userId],
     ),
-  ).rejects.toMatchObject({ code: "55000" });
+  ).rejects.toMatchObject({ code: '55000' });
   await source.transaction((manager) =>
-    manager.query("select id from users_uuid_rows where id=$1 for share", [
+    manager.query('select id from users_uuid_rows where id=$1 for share', [
       userId,
     ]),
   );
   await expect(
-    source.query("update users set id=$1 where id=$2", [randomUUID(), userId]),
-  ).rejects.toMatchObject({ code: "23514" });
+    source.query('update users set id=$1 where id=$2', [randomUUID(), userId]),
+  ).rejects.toMatchObject({ code: '23514' });
 });
 
-it("retains accepted evidence, immutable results and deferred workflow guards after conversion", async () => {
+it('retains accepted evidence, immutable results and deferred workflow guards after conversion', async () => {
   for (const [table, field] of [
-    ["task_document_revisions", "name"],
-    ["checklist_submission_evidence", "display_name"],
-    ["checklist_review_notes", "body"],
+    ['task_document_revisions', 'name'],
+    ['checklist_submission_evidence', 'display_name'],
+    ['checklist_review_notes', 'body'],
   ]) {
     await expect(
       source.query(`update ${table} set ${field}='Must fail'`),
-    ).rejects.toMatchObject({ code: "23514" });
+    ).rejects.toMatchObject({ code: '23514' });
   }
   await expect(
     source.query("update saved_request_results set result='{}'::jsonb"),
-  ).rejects.toMatchObject({ code: "23514" });
+  ).rejects.toMatchObject({ code: '23514' });
   await expect(
     source.query(
       "update task_schedule_calculation_runs set input_snapshot='{}'::jsonb",
     ),
-  ).rejects.toMatchObject({ code: "23514" });
+  ).rejects.toMatchObject({ code: '23514' });
   await expect(
     source.query(
       "update checklist_submissions set decision_reason='Must fail'",
     ),
-  ).rejects.toMatchObject({ code: "23514" });
+  ).rejects.toMatchObject({ code: '23514' });
   await expect(
     source.transaction(async (manager) => {
       await manager.query(
         "update checklist_entries set effective_stage='DONE',status_pkid=(select pkid from project_statuses where stage='DONE' and project_pkid=checklist_entries.project_pkid) where effective_stage='TODO'",
       );
     }),
-  ).rejects.toMatchObject({ code: "23514" });
+  ).rejects.toMatchObject({ code: '23514' });
   const unchanged = (await source.query(
     "select effective_stage from checklist_entries where effective_stage='TODO'",
   )) as object[];
   expect(unchanged).toHaveLength(1);
 });
 
-it("keeps tenant relationship isolation and sequence-backed identities without changing public UUIDs", async () => {
+it('keeps tenant relationship isolation and sequence-backed identities without changing public UUIDs', async () => {
   const user = await source.manager.findOneByOrFail(User, { id: userId });
   const workspace = new Workspace();
-  Object.assign(workspace, { name: "Foreign workspace", createdBy: user });
+  Object.assign(workspace, { name: 'Foreign workspace', createdBy: user });
   await source.manager.save(workspace);
   const role = new WorkspaceRole();
-  Object.assign(role, { name: "Foreign role", workspace });
+  Object.assign(role, { name: 'Foreign role', workspace });
   await source.manager.save(role);
   const member = await source.manager.findOneByOrFail(WorkspaceMember, {
     workspace: { id: workspaceId },
@@ -196,7 +196,7 @@ it("keeps tenant relationship isolation and sequence-backed identities without c
   });
   await expect(
     source.manager.update(WorkspaceMember, { id: member.id }, { role }),
-  ).rejects.toMatchObject({ code: "23503" });
+  ).rejects.toMatchObject({ code: '23503' });
   expect(
     (
       await source.manager.findOneOrFail(WorkspaceMember, {
@@ -208,37 +208,37 @@ it("keeps tenant relationship isolation and sequence-backed identities without c
   ).toBe(roleId);
   const later = new User();
   Object.assign(later, {
-    email: "later@example.test",
-    displayName: "Later",
-    passwordHash: "test-only-private-hash",
+    email: 'later@example.test',
+    displayName: 'Later',
+    passwordHash: 'test-only-private-hash',
   });
   await source.manager.save(later);
   expect(later.pkid).toBeGreaterThan(user.pkid);
   expect(later.id).not.toBe(userId);
   await expect(
     source.query(
-      "insert into users(id,email,display_name,password_hash) values($1,$2,$3,$4)",
-      [userId, "duplicate@example.test", "Duplicate", "fixture"],
+      'insert into users(id,email,display_name,password_hash) values($1,$2,$3,$4)',
+      [userId, 'duplicate@example.test', 'Duplicate', 'fixture'],
     ),
-  ).rejects.toMatchObject({ code: "23505" });
+  ).rejects.toMatchObject({ code: '23505' });
 });
 
-it("rolls a late populated conversion failure back without changing any original row or UUID relationship", async () => {
-  const disposable = await new PostgreSqlContainer("postgres:18-alpine")
-    .withDatabase("archkalinga_v14_identity_rollback")
+it('rolls a late populated conversion failure back without changing any original row or UUID relationship', async () => {
+  const disposable = await new PostgreSqlContainer('postgres:18-alpine')
+    .withDatabase('archkalinga_v14_identity_rollback')
     .start();
   let connection = new DataSource({
-    type: "postgres",
+    type: 'postgres',
     url: disposable.getConnectionUri(),
     entities: [...applicationEntities],
     migrations: applicationMigrations.slice(0, 9),
     synchronize: false,
     migrationsRun: false,
-    migrationsTableName: "typeorm_migrations",
+    migrationsTableName: 'typeorm_migrations',
   });
   try {
     await connection.initialize();
-    await connection.runMigrations({ transaction: "all" });
+    await connection.runMigrations({ transaction: 'all' });
     await connection.transaction((manager) =>
       populateUuidSchema(manager, userId, workspaceId, roleId, sessionId),
     );
@@ -251,22 +251,22 @@ it("rolls a late populated conversion failure back without changing any original
         ),
       );
     await connection.query(
-      "create view users_uuid_rows as select id from users",
+      'create view users_uuid_rows as select id from users',
     );
     await connection.destroy();
     connection = new DataSource({
-      type: "postgres",
+      type: 'postgres',
       url: disposable.getConnectionUri(),
       entities: [...applicationEntities],
       migrations: [...applicationMigrations],
       synchronize: false,
       migrationsRun: false,
-      migrationsTableName: "typeorm_migrations",
+      migrationsTableName: 'typeorm_migrations',
     });
     await connection.initialize();
     await expect(
-      connection.runMigrations({ transaction: "all" }),
-    ).rejects.toMatchObject({ code: "42P07" });
+      connection.runMigrations({ transaction: 'all' }),
+    ).rejects.toMatchObject({ code: '42P07' });
     for (const [table, rows] of before)
       expect(
         await connection.query(
@@ -279,12 +279,12 @@ it("rolls a late populated conversion failure back without changing any original
       ),
     ).toHaveLength(0);
     expect(
-      await connection.query("select * from typeorm_migrations"),
+      await connection.query('select * from typeorm_migrations'),
     ).toHaveLength(9);
     const states = (await connection.query(
-      "select tgenabled from pg_trigger where not tgisinternal",
+      'select tgenabled from pg_trigger where not tgisinternal',
     )) as { tgenabled: string }[];
-    expect(states.every((trigger) => trigger.tgenabled === "O")).toBe(true);
+    expect(states.every((trigger) => trigger.tgenabled === 'O')).toBe(true);
   } finally {
     if (connection.isInitialized) await connection.destroy();
     await disposable.stop();

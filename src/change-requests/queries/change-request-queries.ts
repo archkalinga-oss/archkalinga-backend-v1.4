@@ -1,23 +1,23 @@
-import { changeRequestRead } from "./relation-reads.js";
-import { changeRequestDocumentRead } from "./relation-reads.js";
-import { changeRequestReviewRead } from "./relation-reads.js";
-import { changeRequestThreadMessageRead } from "./relation-reads.js";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { In, type EntityManager } from "typeorm";
-import { ChangeRequest } from "../entities/change-request.entity.js";
-import { ChangeRequestDocument } from "../entities/change-request-document.entity.js";
-import { ChangeRequestReview } from "../entities/change-request-review.entity.js";
-import { ChangeRequestThreadMessage } from "../entities/change-request-thread-message.entity.js";
-import { ChangeRequestMessageAttachment } from "../entities/change-request-message-attachment.entity.js";
-import { getChangeRequestAccess, requestResponse } from "./access.js";
-import { requireProjectAccess } from "../../tasks/queries/access.js";
+import { changeRequestRead } from './relation-reads.js';
+import { changeRequestDocumentRead } from './relation-reads.js';
+import { changeRequestReviewRead } from './relation-reads.js';
+import { changeRequestThreadMessageRead } from './relation-reads.js';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { In, type EntityManager } from 'typeorm';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { ChangeRequestDocument } from '../entities/change-request-document.entity.js';
+import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
+import { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
+import { ChangeRequestMessageAttachment } from '../entities/change-request-message-attachment.entity.js';
+import { getChangeRequestAccess, requestResponse } from './access.js';
+import { requireProjectAccess } from '../../tasks/queries/access.js';
 import {
   canApplyRequestAction,
   type RequestStatus,
-} from "../workflows/change-request.workflow.js";
-import type { ChangeRequestListDto } from "../dtos/change-request.dto.js";
+} from '../workflows/change-request.workflow.js';
+import type { ChangeRequestListDto } from '../dtos/change-request.dto.js';
 
 export async function getChangeRequest(
   manager: EntityManager,
@@ -35,7 +35,7 @@ export async function getChangeRequest(
     ...changeRequestReviewRead,
 
     where: { changeRequest: { id: id } },
-    order: { reviewRound: "ASC", createdAt: "ASC" },
+    order: { reviewRound: 'ASC', createdAt: 'ASC' },
   });
   const status = access.request.status as RequestStatus;
   const actor = access.relationships;
@@ -56,12 +56,12 @@ export async function getChangeRequest(
       createdAt: review.createdAt,
     })),
     capabilities: {
-      resolve: canApplyRequestAction(status, "RESOLVE", actor, "APPROVED"),
-      reopen: canApplyRequestAction(status, "REOPEN", actor),
-      review: canApplyRequestAction(status, "REVIEW", actor),
+      resolve: canApplyRequestAction(status, 'RESOLVE', actor, 'APPROVED'),
+      reopen: canApplyRequestAction(status, 'REOPEN', actor),
+      review: canApplyRequestAction(status, 'REVIEW', actor),
       escalate:
         Boolean(access.parent) &&
-        canApplyRequestAction(status, "ESCALATE", actor),
+        canApplyRequestAction(status, 'ESCALATE', actor),
     },
   };
 }
@@ -76,9 +76,9 @@ export async function listChangeRequests(
   const project = await resolveProject(manager, projectId);
   const user = await resolveUser(manager, userId);
   const query = manager
-    .createQueryBuilder(ChangeRequest, "request")
+    .createQueryBuilder(ChangeRequest, 'request')
     .setFindOptions(changeRequestRead)
-    .where("request.project_pkid=:projectPkid", { projectPkid: project.pkid })
+    .where('request.project_pkid=:projectPkid', { projectPkid: project.pkid })
     .andWhere(
       `exists(select 1 from tasks task where task.pkid=request.task_pkid and task.deleted_at is null and(
  task.reportee_user_pkid=:userPkid or exists(select 1 from task_assignees a where a.task_pkid=task.pkid and a.user_pkid=:userPkid)
@@ -88,23 +88,23 @@ export async function listChangeRequests(
     );
   if (input.taskId)
     query.andWhere(
-      "request.task_pkid=(select pkid from tasks where id=:taskId and project_pkid=:projectPkid)",
+      'request.task_pkid=(select pkid from tasks where id=:taskId and project_pkid=:projectPkid)',
       { taskId: input.taskId, projectPkid: project.pkid },
     );
   if (input.status)
-    query.andWhere("request.status=:status", { status: input.status });
+    query.andWhere('request.status=:status', { status: input.status });
   if (input.search)
     query.andWhere("request.title ilike :search escape '\\'", {
-      search: `%${input.search.replace(/[\\%_]/g, "\\$&")}%`,
+      search: `%${input.search.replace(/[\\%_]/g, '\\$&')}%`,
     });
   const sort = {
-    createdAt: "request.createdAt",
-    updatedAt: "request.updatedAt",
-    title: "request.title",
+    createdAt: 'request.createdAt',
+    updatedAt: 'request.updatedAt',
+    title: 'request.title',
   }[input.sortBy];
   const rows = await query
-    .orderBy(sort, input.sortOrder === "asc" ? "ASC" : "DESC")
-    .addOrderBy("request.id", "ASC")
+    .orderBy(sort, input.sortOrder === 'asc' ? 'ASC' : 'DESC')
+    .addOrderBy('request.id', 'ASC')
     .skip(input.offset)
     .take(input.limit + 1)
     .getMany();
@@ -126,7 +126,7 @@ export async function listChangeRequestMessages(
     ...changeRequestThreadMessageRead,
 
     where: { changeRequest: { id: id } },
-    order: { createdAt: "ASC", id: "ASC" },
+    order: { createdAt: 'ASC', id: 'ASC' },
     skip: input.offset,
     take: input.limit,
   });
@@ -182,15 +182,15 @@ export async function getChangeRequestImpactMap(
 ) {
   const request = await getChangeRequest(manager, projectId, id, userId);
   const nodes = [
-    { id: request.id, kind: "change_request", title: request.title },
-    { id: request.taskId, kind: "task", title: null },
+    { id: request.id, kind: 'change_request', title: request.title },
+    { id: request.taskId, kind: 'task', title: null },
     ...request.documents.map((document) => ({
       id: document.documentId,
-      kind: "document",
+      kind: 'document',
       title: null,
     })),
     ...(request.checklistItemId
-      ? [{ id: request.checklistItemId, kind: "checklist", title: null }]
+      ? [{ id: request.checklistItemId, kind: 'checklist', title: null }]
       : []),
   ];
   return {
@@ -200,7 +200,7 @@ export async function getChangeRequestImpactMap(
       .map((node) => ({
         from: id,
         to: node.id,
-        relationship: node.kind === "task" ? "BELONGS_TO" : "AFFECTS",
+        relationship: node.kind === 'task' ? 'BELONGS_TO' : 'AFFECTS',
       })),
     impact: {
       type: request.impactType,

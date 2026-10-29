@@ -1,30 +1,30 @@
-import { taskWithPublicRelations } from "./task-entities.js";
+import { taskWithPublicRelations } from './task-entities.js';
 import {
   publicTaskFields,
   taskResponseRelations,
-} from "./public-task-fields.js";
+} from './public-task-fields.js';
 import {
   publicChecklistEntryFields,
   checklistEntryResponseRelations,
-} from "../../checklists/queries/public-checklist-entry-fields.js";
-import type { EntityManager } from "typeorm";
-import { IsNull } from "typeorm";
-import { Task } from "../entities/task.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { TaskAssignee } from "../entities/task-assignee.entity.js";
-import { queryRows } from "../../database/query.js";
+} from '../../checklists/queries/public-checklist-entry-fields.js';
+import type { EntityManager } from 'typeorm';
+import { IsNull } from 'typeorm';
+import { Task } from '../entities/task.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { TaskAssignee } from '../entities/task-assignee.entity.js';
+import { queryRows } from '../../database/query.js';
 import {
   requireProjectAccess,
   requireTaskAccess,
   hasPermission,
-} from "./access.js";
-import { loadProjectProgress } from "./calculate-project-progress.js";
-import { executionAdvisories } from "../../scheduling/queries/execution-advisories.js";
-import { boardCapabilities } from "../rules/board-capabilities.js";
-import type { Stage } from "../rules/checklist-transitions.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import type { TaskListDto } from "../dtos/task-list.dto.js";
-import { filterVisibleTasks } from "../collaboration/queries/view-filters.js";
+} from './access.js';
+import { loadProjectProgress } from './calculate-project-progress.js';
+import { executionAdvisories } from '../../scheduling/queries/execution-advisories.js';
+import { boardCapabilities } from '../rules/board-capabilities.js';
+import type { Stage } from '../rules/checklist-transitions.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import type { TaskListDto } from '../dtos/task-list.dto.js';
+import { filterVisibleTasks } from '../collaboration/queries/view-filters.js';
 
 export async function visibleTasks(
   manager: EntityManager,
@@ -35,10 +35,10 @@ export async function visibleTasks(
   const tasks = await manager.find(Task, {
     ...taskResponseRelations,
     where: { project: { id: projectId }, deletedAt: IsNull() },
-    order: { rank: "ASC", id: "ASC" },
+    order: { rank: 'ASC', id: 'ASC' },
   });
-  if (tasks.length > 2000) throw new DomainError("WORK_GRAPH_LIMIT", 422);
-  if (hasPermission(access.permissions, "tasks.read_all")) return tasks;
+  if (tasks.length > 2000) throw new DomainError('WORK_GRAPH_LIMIT', 422);
+  if (hasPermission(access.permissions, 'tasks.read_all')) return tasks;
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
@@ -49,7 +49,7 @@ export async function visibleTasks(
     let current: Task | undefined = task;
     const seen = new Set<string>();
     while (current) {
-      if (seen.has(current.id)) throw new DomainError("HIERARCHY_CYCLE");
+      if (seen.has(current.id)) throw new DomainError('HIERARCHY_CYCLE');
       seen.add(current.id);
       if (current.reportee!.id === userId) {
         visible.add(task.id);
@@ -91,7 +91,7 @@ export async function listTasks(
       ...progress.tasks.get(task.id),
     })),
     total: tasks.length,
-    ...(hasPermission(access.permissions, "tasks.read_all")
+    ...(hasPermission(access.permissions, 'tasks.read_all')
       ? { projectPercent: progress.projectPercent }
       : {}),
   };
@@ -107,7 +107,7 @@ export async function readTask(
   const task = requireFound(
     await taskWithPublicRelations(manager)
       .where(
-        "task.id=:taskId and task.project_pkid=(select pkid from projects where id=:projectId) and task.deletedAt is null",
+        'task.id=:taskId and task.project_pkid=(select pkid from projects where id=:projectId) and task.deletedAt is null',
         { taskId, projectId },
       )
       .getOne(),
@@ -117,7 +117,7 @@ export async function readTask(
   const entries = await manager.find(ChecklistEntry, {
     ...checklistEntryResponseRelations,
     where: { task: { id: taskId }, deletedAt: IsNull() },
-    order: { rank: "ASC", id: "ASC" },
+    order: { rank: 'ASC', id: 'ASC' },
   });
   const attempts = await queryRows<{
     checklist_entry_id: string;
@@ -129,7 +129,7 @@ export async function readTask(
   );
   const memberships = await queryRows<{ id: string; user_id: string }>(
     manager,
-    "select id,user_id from project_memberships_uuid_rows where project_id=$1",
+    'select id,user_id from project_memberships_uuid_rows where project_id=$1',
     [projectId],
   );
   const assignments = await manager.find(TaskAssignee, {
@@ -140,8 +140,8 @@ export async function readTask(
   const advisories = await executionAdvisories(manager, projectId, progress);
   const checklist = entries.map((entry) => {
     const stage = (entry.effectiveStage ??
-      progress.tasks.get(entry.linkedChildTask?.id ?? "")?.stage ??
-      "TODO") as Stage;
+      progress.tasks.get(entry.linkedChildTask?.id ?? '')?.stage ??
+      'TODO') as Stage;
     const linkedChildTaskId = visible.some(
       (child) => child.id === (entry.linkedChildTask?.id ?? null),
     )
@@ -149,21 +149,21 @@ export async function readTask(
       : null;
     const state = {
       stage,
-      statusId: entry.status?.id ?? "",
+      statusId: entry.status?.id ?? '',
       branchedTaskId: entry.linkedChildTask?.id ?? null,
       pendingAttemptId: attempts.some(
         (attempt) =>
           attempt.checklist_entry_id === entry.id &&
-          attempt.outcome === "PENDING",
+          attempt.outcome === 'PENDING',
       )
-        ? "pending"
+        ? 'pending'
         : null,
       acceptedAttemptId: attempts.some(
         (attempt) =>
           attempt.checklist_entry_id === entry.id &&
-          attempt.outcome === "ACCEPTED",
+          attempt.outcome === 'ACCEPTED',
       )
-        ? "accepted"
+        ? 'accepted'
         : null,
     };
     return {
@@ -183,7 +183,7 @@ export async function readTask(
   const labelIds = (
     await queryRows<{ label_id: string }>(
       manager,
-      "select label_id from task_labels_uuid_rows where task_id=$1",
+      'select label_id from task_labels_uuid_rows where task_id=$1',
       [taskId],
     )
   ).map((row) => row.label_id);

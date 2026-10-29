@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
-} from "@aws-sdk/client-s3";
-import { readEnvironment } from "../configuration/environment.js";
+} from '@aws-sdk/client-s3';
+import { readEnvironment } from '../configuration/environment.js';
 
 @Injectable()
 export class Storage {
@@ -23,7 +23,7 @@ export class Storage {
         Key: key,
         Body: bytes,
         ContentType: contentType,
-        IfNoneMatch: "*",
+        IfNoneMatch: '*',
       }),
     );
   }

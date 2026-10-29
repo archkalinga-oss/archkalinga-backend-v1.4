@@ -1,29 +1,29 @@
-import { lockIdentity } from "../../database/locks.js";
-import { actionLockTargets } from "../queries/action-lock-targets.js";
-import { DomainError } from "../../common/errors/domain-error.js";
-import { Injectable } from "@nestjs/common";
-import type { EntityManager } from "typeorm";
-import { Database } from "../../database/database.js";
-import { lockProject } from "../../database/query.js";
-import { createChangeRequest } from "./create-change-request.js";
-import { applyChangeRequestAction } from "./apply-change-request-action.js";
+import { lockIdentity } from '../../database/locks.js';
+import { actionLockTargets } from '../queries/action-lock-targets.js';
+import { DomainError } from '../../common/errors/domain-error.js';
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import { Database } from '../../database/database.js';
+import { lockProject } from '../../database/query.js';
+import { createChangeRequest } from './create-change-request.js';
+import { applyChangeRequestAction } from './apply-change-request-action.js';
 import {
   addChangeRequestMessage,
   updateChangeRequestMessage,
-} from "./request-messages.js";
+} from './request-messages.js';
 import {
   getChangeRequest,
   listChangeRequests,
   listChangeRequestMessages,
   getChangeRequestImpactMap,
-} from "../queries/change-request-queries.js";
+} from '../queries/change-request-queries.js';
 import type {
   CreateChangeRequestDto,
   ChangeRequestActionDto,
   AddRequestMessageDto,
   EditRequestMessageDto,
   ChangeRequestListDto,
-} from "../dtos/change-request.dto.js";
+} from '../dtos/change-request.dto.js';
 
 @Injectable()
 export class ChangeRequestsService {
@@ -75,7 +75,7 @@ export class ChangeRequestsService {
         input,
       );
       if (currentTargets.some((target) => !targets.has(target)))
-        throw new DomainError("AUTHORIZATION_CHANGED_RETRY");
+        throw new DomainError('AUTHORIZATION_CHANGED_RETRY');
       return applyChangeRequestAction(manager, projectId, id, userId, input);
     });
   }

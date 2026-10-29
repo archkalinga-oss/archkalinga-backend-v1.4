@@ -1,39 +1,39 @@
-import { projectLabelResponse } from "../queries/public-responses.js";
-import { projectLabelRead } from "../queries/relation-reads.js";
-import { resolveProject } from "../queries/resolve-project.js";
-import { Inject, Injectable } from "@nestjs/common";
-import type { EntityTarget } from "typeorm";
-import { Database } from "../../database/database.js";
-import { lockIdentity, lockProject } from "../../database/locks.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import { projectLabelResponse } from '../queries/public-responses.js';
+import { projectLabelRead } from '../queries/relation-reads.js';
+import { resolveProject } from '../queries/resolve-project.js';
+import { Inject, Injectable } from '@nestjs/common';
+import type { EntityTarget } from 'typeorm';
+import { Database } from '../../database/database.js';
+import { lockIdentity, lockProject } from '../../database/locks.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { ProjectLabel } from "../entities/project-label.entity.js";
-import { ProjectPriority } from "../entities/project-priority.entity.js";
-import { ProjectSeverity } from "../entities/project-severity.entity.js";
-import { ProjectTaskType } from "../entities/project-task-type.entity.js";
+} from '../../tasks/queries/access.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { ProjectLabel } from '../entities/project-label.entity.js';
+import { ProjectPriority } from '../entities/project-priority.entity.js';
+import { ProjectSeverity } from '../entities/project-severity.entity.js';
+import { ProjectTaskType } from '../entities/project-task-type.entity.js';
 import type {
   DefinitionDto,
   UpdateDefinitionDto,
-} from "../dtos/configuration.dto.js";
-import type { DefinitionPageDto } from "../../workspaces/dtos/workspace.dto.js";
+} from '../dtos/configuration.dto.js';
+import type { DefinitionPageDto } from '../../workspaces/dtos/workspace.dto.js';
 
 function classification(kind: string): EntityTarget<ProjectLabel> {
   switch (kind) {
-    case "labels":
+    case 'labels':
       return ProjectLabel;
-    case "priorities":
+    case 'priorities':
       return ProjectPriority;
-    case "severities":
+    case 'severities':
       return ProjectSeverity;
-    case "task-types":
+    case 'task-types':
       return ProjectTaskType;
     default:
-      throw new DomainError("INVALID_CLASSIFICATION_KIND", 400);
+      throw new DomainError('INVALID_CLASSIFICATION_KIND', 400);
   }
 }
 
@@ -51,16 +51,16 @@ export class ClassificationsService {
       await requireProjectAccess(manager, projectId, userId);
       const project = await resolveProject(manager, projectId);
       return manager
-        .createQueryBuilder(classification(kind), "definition")
+        .createQueryBuilder(classification(kind), 'definition')
         .setFindOptions(projectLabelRead)
-        .where("definition.project_pkid=:projectPkid", {
+        .where('definition.project_pkid=:projectPkid', {
           projectPkid: project.pkid,
         })
-        .andWhere(query.search ? "definition.name ILIKE :search" : "TRUE", {
-          search: `%${query.search ?? ""}%`,
+        .andWhere(query.search ? 'definition.name ILIKE :search' : 'TRUE', {
+          search: `%${query.search ?? ''}%`,
         })
-        .orderBy("definition.rank", "ASC")
-        .addOrderBy("definition.id", "ASC")
+        .orderBy('definition.rank', 'ASC')
+        .addOrderBy('definition.id', 'ASC')
         .skip(query.offset)
         .take(query.limit)
         .getMany()
@@ -78,8 +78,8 @@ export class ClassificationsService {
       await lockIdentity(manager, userId);
       await lockProject(manager, projectId);
       const access = await requireProjectAccess(manager, projectId, userId);
-      if (!hasPermission(access.permissions, "configuration.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(access.permissions, 'configuration.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       const target = classification(kind);
       const result = await manager.save(
         target,
@@ -91,10 +91,10 @@ export class ClassificationsService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId,
-        eventType: "CLASSIFICATION_CREATED",
+        eventType: 'CLASSIFICATION_CREATED',
         resourceType: kind,
         resourceId: result.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(target, {
@@ -116,8 +116,8 @@ export class ClassificationsService {
       await lockIdentity(manager, userId);
       await lockProject(manager, projectId);
       const access = await requireProjectAccess(manager, projectId, userId);
-      if (!hasPermission(access.permissions, "configuration.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(access.permissions, 'configuration.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       const target = classification(kind);
       const old = requireFound(
         await manager.findOne(target, {
@@ -139,7 +139,7 @@ export class ClassificationsService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId,
-        eventType: "CLASSIFICATION_UPDATED",
+        eventType: 'CLASSIFICATION_UPDATED',
         before: projectLabelResponse(old),
         after: projectLabelResponse(
           await manager.findOneOrFail(target, {
@@ -149,7 +149,7 @@ export class ClassificationsService {
         ),
         resourceType: kind,
         resourceId: id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(target, { ...projectLabelRead, where: { id } })
@@ -168,8 +168,8 @@ export class ClassificationsService {
       await lockIdentity(manager, userId);
       await lockProject(manager, projectId);
       const access = await requireProjectAccess(manager, projectId, userId);
-      if (!hasPermission(access.permissions, "configuration.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(access.permissions, 'configuration.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       const target = classification(kind);
       const old = requireFound(
         await manager.findOne(target, {
@@ -182,11 +182,11 @@ export class ClassificationsService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId,
-        eventType: "CLASSIFICATION_DELETED",
+        eventType: 'CLASSIFICATION_DELETED',
         before: projectLabelResponse(old),
         resourceType: kind,
         resourceId: id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return { id, deleted: true };
     });

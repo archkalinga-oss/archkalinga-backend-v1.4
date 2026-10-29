@@ -1,33 +1,33 @@
-import { projectResponse } from "../queries/public-responses.js";
-import { projectMembershipResponse } from "../queries/public-responses.js";
-import { projectStatusResponse } from "../queries/public-responses.js";
-import { projectRoleResponse } from "../queries/public-responses.js";
-import { projectRead } from "../queries/relation-reads.js";
-import { projectMembershipRead } from "../queries/relation-reads.js";
-import { projectStatusRead } from "../queries/relation-reads.js";
-import { projectRoleRead } from "../queries/relation-reads.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockIdentity, lockProject } from "../../database/locks.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { workspaceAccess } from "../../workspaces/queries/access.js";
+import { projectResponse } from '../queries/public-responses.js';
+import { projectMembershipResponse } from '../queries/public-responses.js';
+import { projectStatusResponse } from '../queries/public-responses.js';
+import { projectRoleResponse } from '../queries/public-responses.js';
+import { projectRead } from '../queries/relation-reads.js';
+import { projectMembershipRead } from '../queries/relation-reads.js';
+import { projectStatusRead } from '../queries/relation-reads.js';
+import { projectRoleRead } from '../queries/relation-reads.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockIdentity, lockProject } from '../../database/locks.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { workspaceAccess } from '../../workspaces/queries/access.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import { Project } from "../entities/project.entity.js";
-import { ProjectRole } from "../entities/project-role.entity.js";
-import { ProjectMembership } from "../entities/project-membership.entity.js";
-import { ProjectStatus } from "../entities/project-status.entity.js";
-import { ProjectCalendar } from "../../scheduling/entities/project-calendar.entity.js";
+} from '../../tasks/queries/access.js';
+import { Project } from '../entities/project.entity.js';
+import { ProjectRole } from '../entities/project-role.entity.js';
+import { ProjectMembership } from '../entities/project-membership.entity.js';
+import { ProjectStatus } from '../entities/project-status.entity.js';
+import { ProjectCalendar } from '../../scheduling/entities/project-calendar.entity.js';
 import type {
   CreateProjectDto,
   UpdateProjectDto,
-} from "../dtos/project.dto.js";
-import type { PageDto } from "../../workspaces/dtos/workspace.dto.js";
+} from '../dtos/project.dto.js';
+import type { PageDto } from '../../workspaces/dtos/workspace.dto.js';
 
 @Injectable()
 export class ProjectsService {
@@ -40,7 +40,7 @@ export class ProjectsService {
         manager,
         workspaceId,
         userId,
-        "projects.create",
+        'projects.create',
       );
       const user = await resolveUser(manager, userId);
       const project = await manager.save(
@@ -58,15 +58,15 @@ export class ProjectsService {
         ProjectRole,
         manager.create(ProjectRole, {
           project: { pkid: project.pkid },
-          name: "Owner",
-          permissions: ["*"],
+          name: 'Owner',
+          permissions: ['*'],
           protected: true,
         }),
       );
       await manager.insert(ProjectRole, {
         project: { pkid: project.pkid },
-        name: "Member",
-        permissions: ["tasks.create"],
+        name: 'Member',
+        permissions: ['tasks.create'],
         protected: true,
       });
       await manager.insert(ProjectMembership, {
@@ -76,7 +76,7 @@ export class ProjectsService {
       });
       await manager.insert(
         ProjectStatus,
-        ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"].map((stage, rank) => ({
+        ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'].map((stage, rank) => ({
           project: { pkid: project.pkid },
           name: stage,
           stage,
@@ -92,10 +92,10 @@ export class ProjectsService {
         actorUserId: userId,
         workspaceId,
         projectId: project.id,
-        eventType: "PROJECT_CREATED",
-        resourceType: "PROJECT",
+        eventType: 'PROJECT_CREATED',
+        resourceType: 'PROJECT',
         resourceId: project.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(Project, {
@@ -111,23 +111,23 @@ export class ProjectsService {
       const { workspace } = await workspaceAccess(manager, workspaceId, userId);
       const user = await resolveUser(manager, userId);
       return manager
-        .createQueryBuilder(Project, "project")
+        .createQueryBuilder(Project, 'project')
         .setFindOptions(projectRead)
         .innerJoin(
           ProjectMembership,
-          "membership",
-          "membership.project_pkid=project.pkid AND membership.user_pkid=:userPkid AND membership.active=true",
+          'membership',
+          'membership.project_pkid=project.pkid AND membership.user_pkid=:userPkid AND membership.active=true',
           { userPkid: user.pkid },
         )
         .where(
-          "project.workspace_pkid=:workspacePkid AND project.archivedAt IS NULL",
+          'project.workspace_pkid=:workspacePkid AND project.archivedAt IS NULL',
           { workspacePkid: workspace.pkid },
         )
-        .andWhere(query.search ? "project.name ILIKE :search" : "TRUE", {
-          search: `%${query.search ?? ""}%`,
+        .andWhere(query.search ? 'project.name ILIKE :search' : 'TRUE', {
+          search: `%${query.search ?? ''}%`,
         })
         .orderBy(`project.${query.sort}`, query.direction)
-        .addOrderBy("project.id", "ASC")
+        .addOrderBy('project.id', 'ASC')
         .skip(query.offset)
         .take(query.limit)
         .getMany()
@@ -156,7 +156,7 @@ export class ProjectsService {
           .find(ProjectStatus, {
             ...projectStatusRead,
             where: { project: { id: id } },
-            order: { rank: "ASC" },
+            order: { rank: 'ASC' },
           })
           .then((rows) => rows.map(projectStatusResponse)),
         roles: await manager
@@ -193,15 +193,15 @@ export class ProjectsService {
           where: { id: requireFound(membership.role).id, project: { id: id } },
         }),
       );
-      if (!hasPermission(role.permissions, "projects.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(role.permissions, 'projects.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       if (
         project.archivedAt &&
         (input.archived !== false ||
           input.name !== undefined ||
           input.description !== undefined)
       )
-        throw new DomainError("RESTORE_WITHOUT_OTHER_EDITS");
+        throw new DomainError('RESTORE_WITHOUT_OTHER_EDITS');
       assertRevision(project.revision, input.expectedRevision);
       await manager.update(
         Project,
@@ -223,7 +223,7 @@ export class ProjectsService {
         actorUserId: userId,
         workspaceId: requireFound(project.workspace).id,
         projectId: id,
-        eventType: "PROJECT_UPDATED",
+        eventType: 'PROJECT_UPDATED',
         before: projectResponse(project),
         after: projectResponse(
           await manager.findOneOrFail(Project, {
@@ -231,9 +231,9 @@ export class ProjectsService {
             where: { id },
           }),
         ),
-        resourceType: "PROJECT",
+        resourceType: 'PROJECT',
         resourceId: id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return manager
         .findOneOrFail(Project, { ...projectRead, where: { id } })

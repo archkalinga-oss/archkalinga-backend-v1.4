@@ -1,35 +1,35 @@
-import { lockIdentity } from "../../database/locks.js";
-import { Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockProject, queryRows } from "../../database/query.js";
+import { lockIdentity } from '../../database/locks.js';
+import { Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockProject, queryRows } from '../../database/query.js';
 import {
   requireTaskAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+} from '../../tasks/queries/access.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 import {
   requireScheduleAdmin,
   scheduleTargetAccess,
   type TargetKind,
-} from "../queries/schedule-access.js";
-import { recalculateProject } from "./recalculate-project.js";
+} from '../queries/schedule-access.js';
+import { recalculateProject } from './recalculate-project.js';
 import {
   changeScheduleInputs,
   addDependency,
   deleteDependency,
-} from "./schedule-inputs.js";
+} from './schedule-inputs.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import type {
   ScheduleOverrideDto,
   AddDependencyDto,
   ScheduleRevisionDto,
-} from "../dtos/scheduling.dto.js";
-import type { ListQueryDto } from "../../common/http/dtos/list-query.dto.js";
+} from '../dtos/scheduling.dto.js';
+import type { ListQueryDto } from '../../common/http/dtos/list-query.dto.js';
 
 @Injectable()
 export class SchedulingService {
@@ -88,8 +88,8 @@ export class SchedulingService {
       const scope = {
         projectId,
         actorUserId: userId,
-        operationName: "RECALCULATE_SCHEDULE",
-        scope: "PROJECT" as const,
+        operationName: 'RECALCULATE_SCHEDULE',
+        scope: 'PROJECT' as const,
         idempotencyKey: input.idempotencyKey,
       };
       const replay = await findSavedRequestResult(manager, scope, input);
@@ -98,7 +98,7 @@ export class SchedulingService {
         (
           await queryRows<{ schedule_input_revision: number }>(
             manager,
-            "select schedule_input_revision from projects_uuid_rows where id=$1",
+            'select schedule_input_revision from projects_uuid_rows where id=$1',
             [projectId],
           )
         )[0],
@@ -108,15 +108,15 @@ export class SchedulingService {
         manager,
         projectId,
         userId,
-        "EXPLICIT_RECALCULATION",
+        'EXPLICIT_RECALCULATION',
       );
       await recordActivityAndQueueDelivery(manager, {
         projectId,
         actorUserId: userId,
-        eventType: "SCHEDULE_RECALCULATED",
-        resourceType: "PROJECT",
+        eventType: 'SCHEDULE_RECALCULATED',
+        resourceType: 'PROJECT',
         resourceId: projectId,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
         metadata: result,
       });
       await saveRequestResult(manager, scope, input, result);
@@ -144,7 +144,7 @@ export class SchedulingService {
   ) {
     return this.database.transaction(async (manager) => {
       const access =
-        runId && kind === "task"
+        runId && kind === 'task'
           ? await requireTaskAccess(manager, projectId, id, userId, {
               includeDeletedTask: true,
             })
@@ -152,7 +152,7 @@ export class SchedulingService {
       const row = (
         await queryRows<Record<string, unknown>>(
           manager,
-          `select r.*,r.early_start_date::text as early_start_date,r.early_finish_date::text as early_finish_date,r.late_start_date::text as late_start_date,r.late_finish_date::text as late_finish_date from schedule_results_uuid_rows r join projects_uuid_rows p on p.id=r.project_id where r.project_id=$1 and r.${kind === "task" ? "task_id" : "checklist_entry_id"}=$2 and r.run_id=coalesce($3::uuid,p.current_schedule_run_id)`,
+          `select r.*,r.early_start_date::text as early_start_date,r.early_finish_date::text as early_finish_date,r.late_start_date::text as late_start_date,r.late_finish_date::text as late_finish_date from schedule_results_uuid_rows r join projects_uuid_rows p on p.id=r.project_id where r.project_id=$1 and r.${kind === 'task' ? 'task_id' : 'checklist_entry_id'}=$2 and r.run_id=coalesce($3::uuid,p.current_schedule_run_id)`,
           [projectId, id, runId ?? null],
         )
       )[0];
@@ -168,7 +168,7 @@ export class SchedulingService {
           ]),
         ),
         checklistItemId: checklist_entry_id,
-        explanation: hasPermission(access.project.permissions, "tasks.read_all")
+        explanation: hasPermission(access.project.permissions, 'tasks.read_all')
           ? explanation
           : { drivingDependenciesRestricted: true },
       };

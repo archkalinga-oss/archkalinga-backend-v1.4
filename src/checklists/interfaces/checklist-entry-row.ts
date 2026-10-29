@@ -1,4 +1,4 @@
-import type { Stage } from "../../tasks/rules/checklist-transitions.js";
+import type { Stage } from '../../tasks/rules/checklist-transitions.js';
 
 export interface ChecklistEntryRow {
   id: string;

@@ -1,6 +1,6 @@
 // Explicit public allowlist for WorkspacesController_detail.properties.membership; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class DetailWorkspaceResponseMembershipSerializer extends PublicIdentitySerializer {

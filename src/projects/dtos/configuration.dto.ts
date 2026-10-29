@@ -1,5 +1,5 @@
-import { PartialType } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
+import { PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
@@ -10,11 +10,11 @@ import {
   Matches,
   MaxLength,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class DefinitionDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 80)
@@ -43,7 +43,7 @@ export class UpdateDefinitionDto extends PartialType(DefinitionDto, {
 
 export class StatusDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 80)
@@ -59,8 +59,8 @@ export class StatusDto {
   @IsBoolean()
   active?: boolean;
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
-  @IsIn(["TODO", "IN_PROGRESS"])
-  stage?: "TODO" | "IN_PROGRESS";
+  @IsIn(['TODO', 'IN_PROGRESS'])
+  stage?: 'TODO' | 'IN_PROGRESS';
 }
 
 export class UpdateStatusDto extends StatusDto {

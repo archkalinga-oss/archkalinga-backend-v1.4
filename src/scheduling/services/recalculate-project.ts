@@ -1,10 +1,10 @@
-import type { EntityManager } from "typeorm";
-import { Project } from "../../projects/entities/project.entity.js";
-import { DomainError } from "../../common/errors/domain-error.js";
-import { lockProject, queryRows } from "../../database/query.js";
-import { loadScheduleInput } from "../queries/load-schedule-input.js";
-import { calculateSchedule } from "../rules/calculate-schedule.js";
-import { createWorkingCalendar } from "../rules/calendar.js";
+import type { EntityManager } from 'typeorm';
+import { Project } from '../../projects/entities/project.entity.js';
+import { DomainError } from '../../common/errors/domain-error.js';
+import { lockProject, queryRows } from '../../database/query.js';
+import { loadScheduleInput } from '../queries/load-schedule-input.js';
+import { calculateSchedule } from '../rules/calculate-schedule.js';
+import { createWorkingCalendar } from '../rules/calendar.js';
 
 /** Input mutations and successful immutable results use the caller's single transaction. */
 export async function recalculateProject(
@@ -25,7 +25,7 @@ export async function recalculateProject(
     throw error;
   }
   if (performance.now() - started > 2000)
-    throw new DomainError("SCHEDULE_CALCULATION_TIME_LIMIT", 422);
+    throw new DomainError('SCHEDULE_CALCULATION_TIME_LIMIT', 422);
   const calendar = createWorkingCalendar(input.calendar, input.startDate);
   const [run] = await queryRows<{ id: string; pkid: number }>(
     manager,
@@ -54,15 +54,15 @@ export async function recalculateProject(
       }),
     ],
   );
-  if (!run) throw new Error("Schedule run insert failed");
+  if (!run) throw new Error('Schedule run insert failed');
   for (const item of result.items)
     await manager.query(
       `insert into schedule_results(project_pkid,run_pkid,task_pkid,checklist_entry_pkid,early_start_date,early_finish_date,late_start_date,late_finish_date,early_start_offset,early_finish_offset,late_start_offset,late_finish_offset,total_float,free_float,critical,explanation) values((select pkid from projects where id=$1),(select pkid from task_schedule_calculation_runs where id=$2),(select pkid from tasks where id=$3),(select pkid from checklist_entries where id=$4),$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb)`,
       [
         projectId,
         run.id,
-        item.kind === "task" ? item.id : null,
-        item.kind === "checklist" ? item.id : null,
+        item.kind === 'task' ? item.id : null,
+        item.kind === 'checklist' ? item.id : null,
         item.earlyStart,
         item.earlyFinish,
         item.lateStart,
@@ -86,7 +86,7 @@ export async function recalculateProject(
     {
       scheduleInputRevision: revision + 1,
       currentScheduleRun: { pkid: run.pkid },
-      revision: () => "revision + 1",
+      revision: () => 'revision + 1',
       updatedAt: new Date(),
     },
   );

@@ -1,4 +1,4 @@
-import { ApiOperation } from "@nestjs/swagger";
+import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,25 +11,25 @@ import {
   UseGuards,
   UseInterceptors,
   ValidationPipe,
-} from "@nestjs/common";
-import { AnyFilesInterceptor } from "@nestjs/platform-express";
-import { plainToInstance } from "class-transformer";
-import { validate } from "class-validator";
-import { SessionGuard } from "../../../users/guards/session.guard.js";
-import type { AuthenticatedRequest } from "../../../users/interfaces/authenticated-request.js";
-import { DomainError } from "../../../common/errors/domain-error.js";
-import { PackageDto } from "../dtos/package.dto.js";
-import { PackagesService } from "../services/packages.service.js";
-import { packageLimits } from "../services/package-limits.js";
+} from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { SessionGuard } from '../../../users/guards/session.guard.js';
+import type { AuthenticatedRequest } from '../../../users/interfaces/authenticated-request.js';
+import { DomainError } from '../../../common/errors/domain-error.js';
+import { PackageDto } from '../dtos/package.dto.js';
+import { PackagesService } from '../services/packages.service.js';
+import { packageLimits } from '../services/package-limits.js';
 
-@Controller("projects/:projectId/task-packages")
+@Controller('projects/:projectId/task-packages')
 @UseGuards(SessionGuard)
 export class PackageController {
   constructor(
     @Inject(PackagesService) private readonly service: PackagesService,
   ) {}
 
-  @ApiOperation({ operationId: "PackageController_create" })
+  @ApiOperation({ operationId: 'PackageController_create' })
   @Post()
   @UseInterceptors(
     AnyFilesInterceptor({
@@ -42,7 +42,7 @@ export class PackageController {
     }),
   )
   async create(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: AuthenticatedRequest,
     @Body(
       new ValidationPipe({ validateCustomDecorators: false, transform: false }),
@@ -57,39 +57,39 @@ export class PackageController {
     }[] = [],
   ) {
     let payload: unknown = body;
-    if (request.is("multipart/form-data")) {
+    if (request.is('multipart/form-data')) {
       if (
-        typeof body !== "object" ||
+        typeof body !== 'object' ||
         body === null ||
         Array.isArray(body) ||
-        !("payload" in body) ||
-        typeof body.payload !== "string" ||
+        !('payload' in body) ||
+        typeof body.payload !== 'string' ||
         Object.keys(body).length !== 1
       )
-        throw new DomainError("INVALID_PACKAGE_PART", 400);
+        throw new DomainError('INVALID_PACKAGE_PART', 400);
       if (
         Buffer.byteLength(body.payload) > packageLimits().PACKAGE_MAX_JSON_BYTES
       )
-        throw new DomainError("PACKAGE_TOO_LARGE", 413);
+        throw new DomainError('PACKAGE_TOO_LARGE', 413);
       try {
         payload = JSON.parse(body.payload);
       } catch {
-        throw new DomainError("INVALID_PACKAGE_JSON", 400);
+        throw new DomainError('INVALID_PACKAGE_JSON', 400);
       }
     }
     if (
-      typeof payload !== "object" ||
+      typeof payload !== 'object' ||
       payload === null ||
       Array.isArray(payload)
     )
-      throw new DomainError("VALIDATION_FAILED", 400);
+      throw new DomainError('VALIDATION_FAILED', 400);
     const input = plainToInstance(PackageDto, payload);
     const errors = await validate(input, {
       whitelist: true,
       forbidNonWhitelisted: true,
       forbidUnknownValues: true,
     });
-    if (errors.length) throw new DomainError("VALIDATION_FAILED", 400);
+    if (errors.length) throw new DomainError('VALIDATION_FAILED', 400);
     return this.service.create(
       projectId,
       request.userId,

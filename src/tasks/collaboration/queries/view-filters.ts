@@ -1,11 +1,11 @@
-import type { EntityManager } from "typeorm";
-import type { Task } from "../../entities/task.entity.js";
-import { TaskAssignee } from "../../entities/task-assignee.entity.js";
-import { TaskLabel } from "../../entities/task-label.entity.js";
-import { ProjectMembership } from "../../../projects/entities/project-membership.entity.js";
-import { ChecklistEntry } from "../../../checklists/entities/checklist-entry.entity.js";
-import type { ProjectViewDto } from "../dtos/collaboration.dto.js";
-import type { loadProjectProgress } from "../../queries/calculate-project-progress.js";
+import type { EntityManager } from 'typeorm';
+import type { Task } from '../../entities/task.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import { TaskLabel } from '../../entities/task-label.entity.js';
+import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
+import { ChecklistEntry } from '../../../checklists/entities/checklist-entry.entity.js';
+import type { ProjectViewDto } from '../dtos/collaboration.dto.js';
+import type { loadProjectProgress } from '../../queries/calculate-project-progress.js';
 
 export async function filterVisibleTasks(
   manager: EntityManager,
@@ -85,13 +85,13 @@ export async function filterVisibleTasks(
         !input.search ||
         task.title.toLowerCase().includes(input.search.toLowerCase())),
   );
-  const direction = input.sortOrder === "asc" ? 1 : -1;
+  const direction = input.sortOrder === 'asc' ? 1 : -1;
   return filtered.sort(
     (a, b) =>
       direction *
-        (input.sortBy === "title"
+        (input.sortBy === 'title'
           ? a.title.localeCompare(b.title)
-          : input.sortBy === "createdAt"
+          : input.sortBy === 'createdAt'
             ? a.createdAt.getTime() - b.createdAt.getTime()
             : a.rank - b.rank) || a.id.localeCompare(b.id),
   );

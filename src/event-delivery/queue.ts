@@ -1,16 +1,16 @@
-import { Queue, type ConnectionOptions } from "bullmq";
+import { Queue, type ConnectionOptions } from 'bullmq';
 
-export const deliveryQueueName = "archkalinga-v14-delivery";
+export const deliveryQueueName = 'archkalinga-v14-delivery';
 
 export function redisConnection(worker = false): ConnectionOptions {
-  const url = new URL(process.env.REDIS_URL ?? "redis://127.0.0.1:6384/0");
+  const url = new URL(process.env.REDIS_URL ?? 'redis://127.0.0.1:6384/0');
   return {
     host: url.hostname,
     port: Number(url.port || 6379),
     username: url.username || undefined,
     password: url.password || undefined,
     db: Number(url.pathname.slice(1) || 0),
-    ...(url.protocol === "rediss:" ? { tls: {} } : {}),
+    ...(url.protocol === 'rediss:' ? { tls: {} } : {}),
     connectTimeout: 3000,
     maxRetriesPerRequest: worker ? null : 1,
     enableOfflineQueue: true,
@@ -23,7 +23,7 @@ export class DeliveryQueue {
   });
 
   constructor() {
-    this.queue.on("error", () => {
+    this.queue.on('error', () => {
       /* Durable delivery state preserves retries. */
     });
   }
@@ -36,12 +36,12 @@ export class DeliveryQueue {
     )
       await existing.remove();
     await this.queue.add(
-      "deliver",
+      'deliver',
       { eventId },
       {
         jobId: eventId,
         attempts: 8,
-        backoff: { type: "exponential", delay: 1000 },
+        backoff: { type: 'exponential', delay: 1000 },
         removeOnComplete: { count: 1000 },
         removeOnFail: { count: 1000 },
       },

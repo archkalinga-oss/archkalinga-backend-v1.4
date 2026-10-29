@@ -1,17 +1,17 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { requireScheduleAdmin } from "../queries/schedule-access.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { requireScheduleAdmin } from '../queries/schedule-access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { parseCalendarDate } from "../rules/calendar.js";
-import { recalculateProject } from "./recalculate-project.js";
-import type { ChangePlanningDto } from "../dtos/schedule-planning.dto.js";
-import type { PlanningProject } from "../interfaces/planning-project.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { parseCalendarDate } from '../rules/calendar.js';
+import { recalculateProject } from './recalculate-project.js';
+import type { ChangePlanningDto } from '../dtos/schedule-planning.dto.js';
+import type { PlanningProject } from '../interfaces/planning-project.js';
 
 export async function changeProjectPlanning(
   manager: EntityManager,
@@ -23,8 +23,8 @@ export async function changeProjectPlanning(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "CHANGE_PROJECT_PLANNING",
-    scope: "PROJECT" as const,
+    operationName: 'CHANGE_PROJECT_PLANNING',
+    scope: 'PROJECT' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const replay = await findSavedRequestResult(manager, scope, input);
@@ -33,7 +33,7 @@ export async function changeProjectPlanning(
     (
       await queryRows<PlanningProject>(
         manager,
-        "select *,planned_start_date::text as planned_start_date,required_finish_date::text as required_finish_date from projects_uuid_rows where id=$1",
+        'select *,planned_start_date::text as planned_start_date,required_finish_date::text as required_finish_date from projects_uuid_rows where id=$1',
         [projectId],
       )
     )[0],
@@ -50,7 +50,7 @@ export async function changeProjectPlanning(
     requiredFinishDate: input.requiredFinishDate,
   };
   await manager.query(
-    "update projects set planned_start_date=$2,required_finish_date=$3 where id=$1",
+    'update projects set planned_start_date=$2,required_finish_date=$3 where id=$1',
     [projectId, input.plannedStartDate, input.requiredFinishDate],
   );
   const result = {
@@ -58,16 +58,16 @@ export async function changeProjectPlanning(
       manager,
       projectId,
       userId,
-      "PROJECT_PLANNING_CHANGED",
+      'PROJECT_PLANNING_CHANGED',
     )),
     projectRevision: project.revision + 1,
   };
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
-    visibility: "PROJECT",
-    eventType: "PROJECT_PLANNING_CHANGED",
-    resourceType: "PROJECT",
+    visibility: 'PROJECT',
+    eventType: 'PROJECT_PLANNING_CHANGED',
+    resourceType: 'PROJECT',
     resourceId: projectId,
     before,
     after,

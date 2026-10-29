@@ -1,9 +1,9 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../../database/database.js";
-import { Storage } from "../../../file-storage/storage.js";
-import { createPackage } from "./create-package.js";
-import type { PackageDto } from "../dtos/package.dto.js";
-import type { PackageFile } from "../interfaces/package-file.js";
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../../database/database.js';
+import { Storage } from '../../../file-storage/storage.js';
+import { createPackage } from './create-package.js';
+import type { PackageDto } from '../dtos/package.dto.js';
+import type { PackageFile } from '../interfaces/package-file.js';
 
 @Injectable()
 export class PackagesService {

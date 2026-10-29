@@ -1,22 +1,22 @@
 import {
   publicChecklistSubmissionFields,
   checklistSubmissionResponseRelations,
-} from "./public-checklist-submission-fields.js";
+} from './public-checklist-submission-fields.js';
 import {
   publicChecklistReviewNoteFields,
   checklistReviewNoteResponseRelations,
-} from "./public-checklist-review-note-fields.js";
-import type { EntityManager } from "typeorm";
-import { ChecklistEntry } from "../entities/checklist-entry.entity.js";
-import { ChecklistSubmission } from "../entities/checklist-submission.entity.js";
-import { ChecklistReviewNote } from "../entities/checklist-review-note.entity.js";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
+} from './public-checklist-review-note-fields.js';
+import type { EntityManager } from 'typeorm';
+import { ChecklistEntry } from '../entities/checklist-entry.entity.js';
+import { ChecklistSubmission } from '../entities/checklist-submission.entity.js';
+import { ChecklistReviewNote } from '../entities/checklist-review-note.entity.js';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
 import type {
   ChecklistSubmissionListDto,
   SubmissionHistoryListDto,
-} from "../dtos/checklist-history.dto.js";
+} from '../dtos/checklist-history.dto.js';
 
 async function authorizeHistory(
   manager: EntityManager,
@@ -74,7 +74,7 @@ async function notePage(
   const notes = await manager.find(ChecklistReviewNote, {
     ...checklistReviewNoteResponseRelations,
     where: { submission: { id: id } },
-    order: { createdAt: "ASC", id: "ASC" },
+    order: { createdAt: 'ASC', id: 'ASC' },
     skip: page.offset,
     take: page.limit,
   });
@@ -90,10 +90,10 @@ export async function submissionHistory(
   userId: string,
   page: SubmissionHistoryListDto,
 ) {
-  if (kind !== "evidence" && kind !== "notes")
-    throw new DomainError("INVALID_HISTORY_KIND", 400);
+  if (kind !== 'evidence' && kind !== 'notes')
+    throw new DomainError('INVALID_HISTORY_KIND', 400);
   await authorizeHistory(manager, projectId, entryId, userId, submissionId);
-  return kind === "evidence"
+  return kind === 'evidence'
     ? evidencePage(manager, submissionId, page)
     : notePage(manager, submissionId, page);
 }
@@ -109,7 +109,7 @@ export async function listChecklistSubmissions(
   const submissions = await manager.find(ChecklistSubmission, {
     ...checklistSubmissionResponseRelations,
     where: { project: { id: projectId }, checklistEntry: { id: entryId } },
-    order: { attemptNumber: "DESC" },
+    order: { attemptNumber: 'DESC' },
     skip: page.offset,
     take: page.limit,
   });

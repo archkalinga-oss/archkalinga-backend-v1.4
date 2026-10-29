@@ -1,10 +1,10 @@
-import { Module } from "@nestjs/common";
-import { UsersModule } from "../users/users.module.js";
-import { Storage } from "../file-storage/storage.js";
-import { ChangeRequestsService } from "./services/change-requests.service.js";
-import { ChangeRequestFilesService } from "./services/change-request-files.service.js";
-import { ChangeRequestsController } from "./controllers/change-requests.controller.js";
-import { ChangeRequestFilesController } from "./controllers/change-request-files.controller.js";
+import { Module } from '@nestjs/common';
+import { UsersModule } from '../users/users.module.js';
+import { Storage } from '../file-storage/storage.js';
+import { ChangeRequestsService } from './services/change-requests.service.js';
+import { ChangeRequestFilesService } from './services/change-request-files.service.js';
+import { ChangeRequestsController } from './controllers/change-requests.controller.js';
+import { ChangeRequestFilesController } from './controllers/change-request-files.controller.js';
 
 @Module({
   imports: [UsersModule],

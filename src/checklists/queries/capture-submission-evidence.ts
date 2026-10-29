@@ -1,4 +1,4 @@
-import type { EntityManager } from "typeorm";
+import type { EntityManager } from 'typeorm';
 
 /** Freeze exact current definition and latest available file; fileless attempts remain legitimate. */
 export async function captureSubmissionEvidence(

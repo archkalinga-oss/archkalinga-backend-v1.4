@@ -1,13 +1,13 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import type { ScheduleInput } from "../interfaces/schedule-input.js";
-import type { GanttResultRow } from "../interfaces/gantt-result-row.js";
-import type { ScheduleGanttDto } from "../dtos/schedule-planning.dto.js";
+} from '../../tasks/queries/access.js';
+import type { ScheduleInput } from '../interfaces/schedule-input.js';
+import type { GanttResultRow } from '../interfaces/gantt-result-row.js';
+import type { ScheduleGanttDto } from '../dtos/schedule-planning.dto.js';
 
 export async function readGantt(
   manager: EntityManager,
@@ -20,7 +20,7 @@ export async function readGantt(
     (
       await queryRows<{ current_schedule_run_id: string | null }>(
         manager,
-        "select current_schedule_run_id from projects_uuid_rows where id=$1",
+        'select current_schedule_run_id from projects_uuid_rows where id=$1',
         [projectId],
       )
     )[0],
@@ -35,7 +35,7 @@ export async function readGantt(
         input_snapshot: ScheduleInput;
       }>(
         manager,
-        "select algorithm_version,input_snapshot from task_schedule_calculation_runs_uuid_rows where id=$1 and project_id=$2",
+        'select algorithm_version,input_snapshot from task_schedule_calculation_runs_uuid_rows where id=$1 and project_id=$2',
         [runId, projectId],
       )
     )[0],
@@ -54,14 +54,14 @@ export async function readGantt(
       projectId,
       runId,
       userId,
-      hasPermission(access.permissions, "tasks.read_all"),
+      hasPermission(access.permissions, 'tasks.read_all'),
     ],
   );
-  if (rows.length > 2000) throw new DomainError("WORK_GRAPH_LIMIT", 422);
+  if (rows.length > 2000) throw new DomainError('WORK_GRAPH_LIMIT', 422);
   const filtered = rows.filter((row) =>
-    query.kind === "task"
+    query.kind === 'task'
       ? row.task_id !== null
-      : query.kind === "checklist"
+      : query.kind === 'checklist'
         ? row.checklist_entry_id !== null
         : true,
   );
@@ -73,7 +73,7 @@ export async function readGantt(
     !Array.isArray(run.input_snapshot.items) ||
     !Array.isArray(run.input_snapshot.dependencies)
   )
-    throw new DomainError("INVALID_SCHEDULE_SNAPSHOT");
+    throw new DomainError('INVALID_SCHEDULE_SNAPSHOT');
   const inputs = new Map(
     run.input_snapshot.items.map((item) => [item.id, item]),
   );

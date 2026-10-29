@@ -1,1 +1,1 @@
-export { Notification } from "./notification.entity.js";
+export { Notification } from './notification.entity.js';

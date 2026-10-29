@@ -1,28 +1,28 @@
 import {
   publicTaskCommentFields,
   taskCommentResponseRelations,
-} from "../../queries/public-task-comment-fields.js";
-import { findTaskByPublicId } from "../../queries/task-entities.js";
-import { User } from "../../../users/entities/user.entity.js";
-import { Project } from "../../../projects/entities/project.entity.js";
-import { IsNull, type EntityManager } from "typeorm";
-import { TaskComment } from "../../entities/task-comment.entity.js";
-import { requireTaskAccess } from "../../queries/access.js";
+} from '../../queries/public-task-comment-fields.js';
+import { findTaskByPublicId } from '../../queries/task-entities.js';
+import { User } from '../../../users/entities/user.entity.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { IsNull, type EntityManager } from 'typeorm';
+import { TaskComment } from '../../entities/task-comment.entity.js';
+import { requireTaskAccess } from '../../queries/access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../../request-retries/saved-request-results.js";
+} from '../../../request-retries/saved-request-results.js';
 import {
   DomainError,
   requireFound,
-} from "../../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../../activity/record-activity.js";
+} from '../../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import type {
   AddTaskCommentDto,
   UpdateTaskCommentDto,
   CollaborationPageDto,
-} from "../dtos/collaboration.dto.js";
+} from '../dtos/collaboration.dto.js';
 
 export async function addTaskComment(
   manager: EntityManager,
@@ -36,19 +36,19 @@ export async function addTaskComment(
     projectId,
     actorUserId: userId,
     taskId,
-    scope: "TASK" as const,
-    operationName: "COMMENT_CREATE",
+    scope: 'TASK' as const,
+    operationName: 'COMMENT_CREATE',
     idempotencyKey: input.idempotencyKey,
   };
   const previous = await findSavedRequestResult(manager, scope, input);
   if (previous !== undefined) {
     if (
-      typeof previous !== "object" ||
+      typeof previous !== 'object' ||
       previous === null ||
-      !("id" in previous) ||
-      typeof previous.id !== "string"
+      !('id' in previous) ||
+      typeof previous.id !== 'string'
     )
-      throw new Error("INVALID_SAVED_REQUEST_RESULT");
+      throw new Error('INVALID_SAVED_REQUEST_RESULT');
     const current = await manager.findOne(TaskComment, {
       ...taskCommentResponseRelations,
       where: {
@@ -127,8 +127,8 @@ export async function addTaskComment(
     projectId,
     actorUserId: userId,
     taskId,
-    eventType: "COMMENT_CREATED",
-    resourceType: "COMMENT",
+    eventType: 'COMMENT_CREATED',
+    resourceType: 'COMMENT',
     resourceId: comment.id,
   });
   await saveRequestResult(manager, scope, input, { id: comment.id });
@@ -161,7 +161,7 @@ export async function updateTaskComment(
     }),
   );
   if (comment.author!.id !== userId && !(input.deleted && access.canManage))
-    throw new DomainError("COMMENT_AUTHOR_REQUIRED", 403);
+    throw new DomainError('COMMENT_AUTHOR_REQUIRED', 403);
   assertRevision(comment.revision, input.expectedRevision);
   await manager.update(
     TaskComment,
@@ -183,8 +183,8 @@ export async function updateTaskComment(
     projectId,
     actorUserId: userId,
     taskId,
-    eventType: input.deleted ? "COMMENT_DELETED" : "COMMENT_EDITED",
-    resourceType: "COMMENT",
+    eventType: input.deleted ? 'COMMENT_DELETED' : 'COMMENT_EDITED',
+    resourceType: 'COMMENT',
     resourceId: id,
     before: { body: comment.body },
     after: { body: result.body },
@@ -207,7 +207,7 @@ export async function listTaskComments(
       task: { id: taskId },
       deletedAt: IsNull(),
     },
-    order: { createdAt: "ASC", id: "ASC" },
+    order: { createdAt: 'ASC', id: 'ASC' },
     skip: input.offset,
     take: input.limit,
   });

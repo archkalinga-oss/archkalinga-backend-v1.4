@@ -1,23 +1,23 @@
-import "reflect-metadata";
-import type { EntityManager } from "typeorm";
-import { afterAll, beforeAll, expect, it } from "vitest";
-import { randomUUID } from "node:crypto";
-import { isolatedDatabase } from "./support/isolated-database.js";
-import { processDeliveryEvent } from "../src/event-delivery/process-event.js";
+import 'reflect-metadata';
+import type { EntityManager } from 'typeorm';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { randomUUID } from 'node:crypto';
+import { isolatedDatabase } from './support/isolated-database.js';
+import { processDeliveryEvent } from '../src/event-delivery/process-event.js';
 import {
   encryptDeliverySecret,
   hashToken,
-} from "../src/users/security/token-crypto.js";
-import { TestEmailAdapter } from "../src/event-delivery/email.js";
-import { DeliveryFailure } from "../src/event-delivery/failure.js";
+} from '../src/users/security/token-crypto.js';
+import { TestEmailAdapter } from '../src/event-delivery/email.js';
+import { DeliveryFailure } from '../src/event-delivery/failure.js';
 
 let database: Awaited<ReturnType<typeof isolatedDatabase>>;
 
-const secret = "disposable-test-signing-secret-at-least32";
+const secret = 'disposable-test-signing-secret-at-least32';
 
 beforeAll(async () => {
   process.env.SECRET_KEY = secret;
-  process.env.NODE_ENV = "test";
+  process.env.NODE_ENV = 'test';
   database = await isolatedDatabase();
 });
 
@@ -27,7 +27,7 @@ afterAll(async () => {
 
 const storage = {
   remove: async () => {
-    throw new Error("No storage calls expected");
+    throw new Error('No storage calls expected');
   },
 };
 
@@ -41,9 +41,9 @@ async function fixture(
     [
       userId,
       `${userId}@example.test`,
-      "Fixture",
-      "fixture",
-      hashToken(tokenCurrent ? "code" : "another-code"),
+      'Fixture',
+      'fixture',
+      hashToken(tokenCurrent ? 'code' : 'another-code'),
     ],
   );
   await database.source.query(
@@ -51,10 +51,10 @@ async function fixture(
     [
       eventId,
       JSON.stringify({
-        kind: "EMAIL",
+        kind: 'EMAIL',
         to: `${userId}@example.test`,
-        template: "verify-email",
-        encryptedToken: encryptDeliverySecret("code", secret),
+        template: 'verify-email',
+        encryptedToken: encryptDeliverySecret('code', secret),
         userId,
       }),
     ],
@@ -69,7 +69,7 @@ function db() {
   };
 }
 
-it("serializes concurrent duplicate security deliveries and remembers one successful outcome", async () => {
+it('serializes concurrent duplicate security deliveries and remembers one successful outcome', async () => {
   const { eventId } = await fixture();
   const email = new TestEmailAdapter();
   let calls = 0;
@@ -87,52 +87,52 @@ it("serializes concurrent duplicate security deliveries and remembers one succes
   expect(email.sent.size).toBe(1);
   expect(
     await database.source.query(
-      "select status,attempts from event_deliveries where id=$1",
+      'select status,attempts from event_deliveries where id=$1',
       [eventId],
     ),
-  ).toEqual([{ status: "DELIVERED", attempts: 1 }]);
+  ).toEqual([{ status: 'DELIVERED', attempts: 1 }]);
 });
 
-it("suppresses obsolete verification credentials after a newer token is issued", async () => {
+it('suppresses obsolete verification credentials after a newer token is issued', async () => {
   const { eventId } = await fixture(false);
   const email = new TestEmailAdapter();
   await processDeliveryEvent(db(), eventId, email, storage);
   expect(email.sent.size).toBe(0);
   expect(
     await database.source.query(
-      "select status from event_deliveries where id=$1",
+      'select status from event_deliveries where id=$1',
       [eventId],
     ),
-  ).toEqual([{ status: "DELIVERED" }]);
+  ).toEqual([{ status: 'DELIVERED' }]);
 });
 
-it("persists safe retry state when provider fails without leaking its error text", async () => {
+it('persists safe retry state when provider fails without leaking its error text', async () => {
   const { eventId } = await fixture();
   await processDeliveryEvent(
     db(),
     eventId,
     {
       send: async () => {
-        throw new Error("provider secret or SQL text must never persist");
+        throw new Error('provider secret or SQL text must never persist');
       },
     },
     storage,
   );
   expect(
     await database.source.query(
-      "select status,attempts,last_error from event_deliveries where id=$1",
+      'select status,attempts,last_error from event_deliveries where id=$1',
       [eventId],
     ),
-  ).toEqual([{ status: "FAILED", attempts: 1, last_error: "DELIVERY_FAILED" }]);
+  ).toEqual([{ status: 'FAILED', attempts: 1, last_error: 'DELIVERY_FAILED' }]);
 });
 
-it("parks permanent provider failures and prevents further sends", async () => {
+it('parks permanent provider failures and prevents further sends', async () => {
   const { eventId } = await fixture();
   let calls = 0;
   const email = {
     send: async () => {
       calls++;
-      throw new DeliveryFailure("EMAIL_PROVIDER_REJECTED", true);
+      throw new DeliveryFailure('EMAIL_PROVIDER_REJECTED', true);
     },
   };
   await processDeliveryEvent(db(), eventId, email, storage);
@@ -140,8 +140,8 @@ it("parks permanent provider failures and prevents further sends", async () => {
   expect(calls).toBe(1);
   expect(
     await database.source.query(
-      "select status,last_error from event_deliveries where id=$1",
+      'select status,last_error from event_deliveries where id=$1',
       [eventId],
     ),
-  ).toEqual([{ status: "PARKED", last_error: "EMAIL_PROVIDER_REJECTED" }]);
+  ).toEqual([{ status: 'PARKED', last_error: 'EMAIL_PROVIDER_REJECTED' }]);
 });

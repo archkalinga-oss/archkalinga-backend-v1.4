@@ -1,12 +1,12 @@
-import { requireFound } from "../../common/errors/domain-error.js";
-import type { Project } from "../entities/project.entity.js";
-import type { ProjectRole } from "../entities/project-role.entity.js";
-import type { ProjectMembership } from "../entities/project-membership.entity.js";
-import type { ProjectStatus } from "../entities/project-status.entity.js";
-import type { ProjectTaskType } from "../entities/project-task-type.entity.js";
-import type { ProjectPriority } from "../entities/project-priority.entity.js";
-import type { ProjectSeverity } from "../entities/project-severity.entity.js";
-import type { ProjectLabel } from "../entities/project-label.entity.js";
+import { requireFound } from '../../common/errors/domain-error.js';
+import type { Project } from '../entities/project.entity.js';
+import type { ProjectRole } from '../entities/project-role.entity.js';
+import type { ProjectMembership } from '../entities/project-membership.entity.js';
+import type { ProjectStatus } from '../entities/project-status.entity.js';
+import type { ProjectTaskType } from '../entities/project-task-type.entity.js';
+import type { ProjectPriority } from '../entities/project-priority.entity.js';
+import type { ProjectSeverity } from '../entities/project-severity.entity.js';
+import type { ProjectLabel } from '../entities/project-label.entity.js';
 
 /** Established UUID public fields; relation objects and internal keys stay private. */
 export function projectResponse(row: Project) {

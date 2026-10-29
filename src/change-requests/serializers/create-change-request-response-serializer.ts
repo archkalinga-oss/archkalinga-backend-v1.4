@@ -1,5 +1,5 @@
 // Explicit public allowlist for ChangeRequestsController_create; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
+import { Exclude, Expose } from 'class-transformer';
 
 @Exclude()
 export class CreateChangeRequestResponseSerializer {

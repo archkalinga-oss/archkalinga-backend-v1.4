@@ -1,9 +1,9 @@
-import { Transform } from "class-transformer";
+import { Transform } from 'class-transformer';
 import {
   TaskDescriptionValidator,
   normalizeTaskDescription,
-} from "./task-description.js";
-import type { JsonValue } from "../../database/interfaces/json-value.js";
+} from './task-description.js';
+import type { JsonValue } from '../../database/interfaces/json-value.js';
 import {
   ValidateIf,
   Validate,
@@ -15,7 +15,7 @@ import {
   Length,
   MaxLength,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class TaskMutationDto {
   @IsInt() @Min(1) expectedRevision!: number;
@@ -46,5 +46,5 @@ export class UpdateTaskDto extends TaskMutationDto {
 
 export class AddChecklistEntryDto extends TaskMutationDto {
   @IsString() @Length(1, 1000) title!: string;
-  @IsString() @MaxLength(10000) description = "";
+  @IsString() @MaxLength(10000) description = '';
 }

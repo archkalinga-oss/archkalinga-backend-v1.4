@@ -1,6 +1,6 @@
 export interface ScheduleTarget {
   id: string;
-  kind: "task" | "checklist";
+  kind: 'task' | 'checklist';
   projectId: string;
   parentTaskId?: string;
   branchedToTaskId?: string;

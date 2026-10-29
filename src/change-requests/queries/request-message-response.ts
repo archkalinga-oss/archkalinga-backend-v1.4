@@ -1,5 +1,5 @@
-import { requireFound } from "../../common/errors/domain-error.js";
-import type { ChangeRequestThreadMessage } from "../entities/change-request-thread-message.entity.js";
+import { requireFound } from '../../common/errors/domain-error.js';
+import type { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
 
 export function requestMessageResponse(message: ChangeRequestThreadMessage) {
   return {

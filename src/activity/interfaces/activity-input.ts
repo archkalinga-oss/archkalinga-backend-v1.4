@@ -6,7 +6,7 @@ export interface ActivityInput {
   workspaceId?: string;
   projectId?: string;
   taskId?: string;
-  visibility?: "SECURITY" | "WORKSPACE" | "PROJECT" | "TASK";
+  visibility?: 'SECURITY' | 'WORKSPACE' | 'PROJECT' | 'TASK';
   before?: unknown;
   after?: unknown;
   metadata?: Record<string, unknown>;

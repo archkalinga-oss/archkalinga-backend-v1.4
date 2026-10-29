@@ -1,1 +1,1 @@
-export { AuditActorSerializer } from "./audit-actor.serializer.js";
+export { AuditActorSerializer } from './audit-actor.serializer.js';

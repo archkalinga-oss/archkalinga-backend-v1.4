@@ -1,4 +1,4 @@
-import { Exclude, Expose } from "class-transformer";
+import { Exclude, Expose } from 'class-transformer';
 
 /** Activity history has a narrower user view than an account/profile endpoint. */
 @Exclude()

@@ -1,4 +1,4 @@
-import type { Stage } from "./checklist-stage.js";
+import type { Stage } from './checklist-stage.js';
 
 export interface ProgressChecklistEntry {
   id: string;

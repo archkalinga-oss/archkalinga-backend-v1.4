@@ -1,1 +1,1 @@
-export { SavedRequestResult } from "./saved-request-result.entity.js";
+export { SavedRequestResult } from './saved-request-result.entity.js';

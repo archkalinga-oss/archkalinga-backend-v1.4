@@ -1,8 +1,8 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../database/query.js";
-import { DomainError } from "../common/errors/domain-error.js";
-import { requestHash } from "./request-hash.js";
-import type { RequestResultScope } from "./interfaces/request-result-scope.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../database/query.js';
+import { DomainError } from '../common/errors/domain-error.js';
+import { requestHash } from './request-hash.js';
+import type { RequestResultScope } from './interfaces/request-result-scope.js';
 
 export async function findSavedRequestResult(
   manager: EntityManager,
@@ -25,7 +25,7 @@ export async function findSavedRequestResult(
   );
   if (!saved) return undefined;
   if (saved.request_hash !== requestHash(input))
-    throw new DomainError("IDEMPOTENCY_KEY_REUSED");
+    throw new DomainError('IDEMPOTENCY_KEY_REUSED');
   return saved.result;
 }
 
@@ -53,5 +53,5 @@ export async function saveRequestResult(
 }
 
 export function assertRevision(actual: number, expected: number): void {
-  if (actual !== expected) throw new DomainError("STALE_REVISION");
+  if (actual !== expected) throw new DomainError('STALE_REVISION');
 }

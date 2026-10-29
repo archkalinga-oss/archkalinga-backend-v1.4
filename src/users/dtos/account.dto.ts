@@ -1,4 +1,4 @@
-import { Transform, Type } from "class-transformer";
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEmail,
@@ -11,11 +11,11 @@ import {
   MaxLength,
   Matches,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class EmailDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.toLowerCase().trim() : value,
+    typeof value === 'string' ? value.toLowerCase().trim() : value,
   )
   @IsEmail()
   @MaxLength(254)
@@ -33,7 +33,7 @@ export class LoginDto extends EmailDto {
 export class SignupDto extends LoginDto {
   @IsString() @Length(12, 128) declare password: string;
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 120)
@@ -69,7 +69,7 @@ export class ListUsersDto {
 export class ProfileDto {
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 120)

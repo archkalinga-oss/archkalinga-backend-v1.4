@@ -1,15 +1,15 @@
-import { readFileSync } from "node:fs";
-import type { ResponseSchema } from "./interfaces/response-schema.js";
+import { readFileSync } from 'node:fs';
+import type { ResponseSchema } from './interfaces/response-schema.js';
 
 const document: unknown = JSON.parse(
   readFileSync(
-    new URL("../http/contracts/openapi.json", import.meta.url),
-    "utf8",
+    new URL('../http/contracts/openapi.json', import.meta.url),
+    'utf8',
   ),
 );
 
 function object(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 if (
@@ -18,7 +18,7 @@ if (
   !object(document.components.schemas) ||
   !object(document.paths)
 )
-  throw new Error("Invalid public response contract");
+  throw new Error('Invalid public response contract');
 
 export const responseSchemas = document.components.schemas as Record<
   string,
@@ -32,7 +32,7 @@ for (const path of Object.values(document.paths)) {
   for (const operation of Object.values(path)) {
     if (
       !object(operation) ||
-      typeof operation.operationId !== "string" ||
+      typeof operation.operationId !== 'string' ||
       !object(operation.responses)
     )
       continue;
@@ -45,7 +45,7 @@ for (const path of Object.values(document.paths)) {
         !object(response.content)
       )
         continue;
-      const json = response.content["application/json"];
+      const json = response.content['application/json'];
       if (object(json) && object(json.schema)) {
         selected = json.schema as ResponseSchema;
         break;

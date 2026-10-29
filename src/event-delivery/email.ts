@@ -1,10 +1,10 @@
-import { DeliveryFailure } from "./failure.js";
-import { Resend } from "resend";
-import { readEnvironment } from "../configuration/environment.js";
-import type { EmailMessage } from "./interfaces/email-message.js";
-import type { EmailAdapter } from "./interfaces/email-adapter.js";
+import { DeliveryFailure } from './failure.js';
+import { Resend } from 'resend';
+import { readEnvironment } from '../configuration/environment.js';
+import type { EmailMessage } from './interfaces/email-message.js';
+import type { EmailAdapter } from './interfaces/email-adapter.js';
 
-export type { EmailAdapter } from "./interfaces/email-adapter.js";
+export type { EmailAdapter } from './interfaces/email-adapter.js';
 
 export class TestEmailAdapter implements EmailAdapter {
   readonly sent = new Map<string, EmailMessage>();
@@ -28,7 +28,7 @@ export class ResendEmailAdapter implements EmailAdapter {
         result.error.statusCode === 429 ||
         (result.error.statusCode ?? 500) >= 500;
       throw new DeliveryFailure(
-        transient ? "EMAIL_PROVIDER_UNAVAILABLE" : "EMAIL_PROVIDER_REJECTED",
+        transient ? 'EMAIL_PROVIDER_UNAVAILABLE' : 'EMAIL_PROVIDER_REJECTED',
         !transient,
       );
     }
@@ -36,7 +36,7 @@ export class ResendEmailAdapter implements EmailAdapter {
 }
 
 export function createEmailAdapter(): EmailAdapter {
-  return readEnvironment().emailProvider === "resend"
+  return readEnvironment().emailProvider === 'resend'
     ? new ResendEmailAdapter()
     : new TestEmailAdapter();
 }

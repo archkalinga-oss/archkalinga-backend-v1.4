@@ -1,67 +1,67 @@
-import { User } from "../src/users/entities/user.entity.js";
-import "reflect-metadata";
-import { Controller, Get, Module } from "@nestjs/common";
-import { ApiOperation } from "@nestjs/swagger";
-import { NestFactory } from "@nestjs/core";
-import type { INestApplication } from "@nestjs/common";
-import { beforeAll, afterAll, expect, it } from "vitest";
-import request from "supertest";
-import { randomUUID } from "node:crypto";
-import { PublicResponseInterceptor } from "../src/common/serializers/public-response.interceptor.js";
-import { ErrorFilter } from "../src/common/http/filters/error-filter.js";
-import { DomainError } from "../src/common/errors/domain-error.js";
+import { User } from '../src/users/entities/user.entity.js';
+import 'reflect-metadata';
+import { Controller, Get, Module } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import { beforeAll, afterAll, expect, it } from 'vitest';
+import request from 'supertest';
+import { randomUUID } from 'node:crypto';
+import { PublicResponseInterceptor } from '../src/common/serializers/public-response.interceptor.js';
+import { ErrorFilter } from '../src/common/http/filters/error-filter.js';
+import { DomainError } from '../src/common/errors/domain-error.js';
 
 const id = randomUUID();
 
 let unregisteredCalled = false;
 
-@Controller("serializer-fixture")
+@Controller('serializer-fixture')
 class SerializerFixtureController {
-  @Get("array")
-  @ApiOperation({ operationId: "WorkController_list" })
+  @Get('array')
+  @ApiOperation({ operationId: 'WorkController_list' })
   array() {
     return {
       items: [
         {
           id,
-          title: "Visible task",
+          title: 'Visible task',
           revision: 1,
           taskTypeId: null,
           priorityId: null,
           severityId: null,
-          stage: "TODO",
+          stage: 'TODO',
           percent: 0,
           pkid: 55,
-          passwordHash: "secret",
-          newlyAddedPrivateField: "secret",
+          passwordHash: 'secret',
+          newlyAddedPrivateField: 'secret',
         },
       ],
       total: 1,
       projectPercent: 0,
       pkid: 1,
-      newlyAddedPrivateField: "secret",
+      newlyAddedPrivateField: 'secret',
     };
   }
 
-  @Get("nested-users")
-  @ApiOperation({ operationId: "CollaborationController_view" })
+  @Get('nested-users')
+  @ApiOperation({ operationId: 'CollaborationController_view' })
   nestedUsers() {
     const user = new User();
     Object.assign(user, {
       id,
       pkid: 66,
-      displayName: "Visible person",
-      email: "private@example.test",
-      passwordHash: "private",
-      newlyAddedPrivateField: "private",
+      displayName: 'Visible person',
+      email: 'private@example.test',
+      passwordHash: 'private',
+      newlyAddedPrivateField: 'private',
     });
     Object.assign(user, { circularPrivateRelation: user });
     return {
       items: [
         {
           id,
-          title: "Task",
-          description: "",
+          title: 'Task',
+          description: '',
           parent: null,
           assignees: [user],
           reportee: user,
@@ -74,38 +74,38 @@ class SerializerFixtureController {
     };
   }
 
-  @Get("tokens")
-  @ApiOperation({ operationId: "SessionController_refresh" })
+  @Get('tokens')
+  @ApiOperation({ operationId: 'SessionController_refresh' })
   tokens() {
     return {
-      accessToken: "intentional-public-token",
+      accessToken: 'intentional-public-token',
       expiresIn: 900,
-      csrfToken: "intentional-csrf-token",
+      csrfToken: 'intentional-csrf-token',
       pkid: 1,
-      passwordHash: "secret",
-      refreshTokenHash: "secret",
+      passwordHash: 'secret',
+      refreshTokenHash: 'secret',
     };
   }
 
-  @Get("error")
-  @ApiOperation({ operationId: "WorkController_list" })
+  @Get('error')
+  @ApiOperation({ operationId: 'WorkController_list' })
   error() {
-    throw new DomainError("VALIDATION_FAILED", 400, {
+    throw new DomainError('VALIDATION_FAILED', 400, {
       issues: [
         {
-          path: "title",
-          message: "Required",
-          value: "secret",
-          newlyAddedPrivateField: "secret",
+          path: 'title',
+          message: 'Required',
+          value: 'secret',
+          newlyAddedPrivateField: 'secret',
         },
       ],
       pkid: 1,
-      passwordHash: "secret",
+      passwordHash: 'secret',
     });
   }
 
-  @Get("unregistered") unregistered() {
-    return { pkid: 1, passwordHash: "secret" };
+  @Get('unregistered') unregistered() {
+    return { pkid: 1, passwordHash: 'secret' };
   }
 }
 
@@ -125,20 +125,20 @@ afterAll(async () => {
   await app?.close();
 });
 
-it("maps actual plain array envelopes in an HTTP response and strips newly added server fields", async () => {
+it('maps actual plain array envelopes in an HTTP response and strips newly added server fields', async () => {
   const response = await request(app.getHttpServer())
-    .get("/serializer-fixture/array")
+    .get('/serializer-fixture/array')
     .expect(200);
   expect(response.body).toEqual({
     items: [
       {
         id,
-        title: "Visible task",
+        title: 'Visible task',
         revision: 1,
         taskTypeId: null,
         priorityId: null,
         severityId: null,
-        stage: "TODO",
+        stage: 'TODO',
         percent: 0,
       },
     ],
@@ -147,50 +147,50 @@ it("maps actual plain array envelopes in an HTTP response and strips newly added
   });
 });
 
-it("preserves deliberate authentication tokens and filters actual error response details", async () => {
+it('preserves deliberate authentication tokens and filters actual error response details', async () => {
   await request(app.getHttpServer())
-    .get("/serializer-fixture/tokens")
+    .get('/serializer-fixture/tokens')
     .expect(200, {
-      accessToken: "intentional-public-token",
+      accessToken: 'intentional-public-token',
       expiresIn: 900,
-      csrfToken: "intentional-csrf-token",
+      csrfToken: 'intentional-csrf-token',
     });
   const response = await request(app.getHttpServer())
-    .get("/serializer-fixture/error")
+    .get('/serializer-fixture/error')
     .expect(400);
   expect(response.body.error.details).toEqual({
-    issues: [{ path: "title", message: "Required" }],
+    issues: [{ path: 'title', message: 'Required' }],
   });
-  expect(JSON.stringify(response.body)).not.toContain("secret");
+  expect(JSON.stringify(response.body)).not.toContain('secret');
 });
 
-it("fails closed for a new endpoint without an explicit public response contract", async () => {
+it('fails closed for a new endpoint without an explicit public response contract', async () => {
   const response = await request(app.getHttpServer())
-    .get("/serializer-fixture/unregistered")
+    .get('/serializer-fixture/unregistered')
     .expect(500);
-  expect(response.body.error.code).toBe("RESPONSE_SERIALIZER_REQUIRED");
+  expect(response.body.error.code).toBe('RESPONSE_SERIALIZER_REQUIRED');
   expect(unregisteredCalled).toBe(false);
-  expect(JSON.stringify(response.body)).not.toContain("passwordHash");
+  expect(JSON.stringify(response.body)).not.toContain('passwordHash');
 });
 
-it("maps actual nested entity relations and relation arrays through endpoint-specific user allowlists", async () => {
+it('maps actual nested entity relations and relation arrays through endpoint-specific user allowlists', async () => {
   const response = await request(app.getHttpServer())
-    .get("/serializer-fixture/nested-users")
+    .get('/serializer-fixture/nested-users')
     .expect(200);
   expect(response.body).toEqual({
     items: [
       {
         id,
-        title: "Task",
-        description: "",
+        title: 'Task',
+        description: '',
         parent: null,
-        assignees: [{ id, displayName: "Visible person" }],
-        reportee: { id, displayName: "Visible person" },
+        assignees: [{ id, displayName: 'Visible person' }],
+        reportee: { id, displayName: 'Visible person' },
         startDate: null,
         endDate: null,
         rank: 0,
       },
     ],
   });
-  expect(JSON.stringify(response.body)).not.toContain("private");
+  expect(JSON.stringify(response.body)).not.toContain('private');
 });

@@ -1,11 +1,11 @@
-import { IsNull, type EntityManager } from "typeorm";
-import { Project } from "../../projects/entities/project.entity.js";
-import { ProjectCalendar } from "../../scheduling/entities/project-calendar.entity.js";
-import { TaskDependency } from "../../scheduling/entities/task-dependency.entity.js";
-import { ChecklistDependency } from "../../scheduling/entities/checklist-dependency.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { queryRows } from "../../database/query.js";
-import type { loadProjectProgress } from "../../tasks/queries/calculate-project-progress.js";
+import { IsNull, type EntityManager } from 'typeorm';
+import { Project } from '../../projects/entities/project.entity.js';
+import { ProjectCalendar } from '../../scheduling/entities/project-calendar.entity.js';
+import { TaskDependency } from '../../scheduling/entities/task-dependency.entity.js';
+import { ChecklistDependency } from '../../scheduling/entities/checklist-dependency.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { queryRows } from '../../database/query.js';
+import type { loadProjectProgress } from '../../tasks/queries/calculate-project-progress.js';
 
 export async function executionAdvisories(
   manager: EntityManager,
@@ -21,11 +21,11 @@ export async function executionAdvisories(
   const calendar = await manager.findOneBy(ProjectCalendar, {
     project: { id: projectId },
   });
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: calendar?.timezone ?? "UTC",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: calendar?.timezone ?? 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(now);
   const outputs =
     (project?.currentScheduleRun?.id ?? null)
@@ -97,9 +97,9 @@ export async function executionAdvisories(
   for (const edge of [...taskEdges, ...entryEdges])
     if (
       stages.has(edge.predecessor!.id) &&
-      stages.get(edge.predecessor!.id) !== "DONE"
+      stages.get(edge.predecessor!.id) !== 'DONE'
     ) {
-      add(edge.successor!.id, "UNFINISHED_PREDECESSOR");
+      add(edge.successor!.id, 'UNFINISHED_PREDECESSOR');
       affected.add(branches.get(edge.successor!.id) ?? edge.successor!.id);
     }
   const queue = [...affected];
@@ -111,16 +111,16 @@ export async function executionAdvisories(
         affected.add(child.id);
         queue.push(child.id);
       }
-  for (const id of affected) add(id, "UNFINISHED_PREDECESSOR");
+  for (const id of affected) add(id, 'UNFINISHED_PREDECESSOR');
   for (const entry of entries)
-    if (affected.has(entry.task!.id)) add(entry.id, "UNFINISHED_PREDECESSOR");
+    if (affected.has(entry.task!.id)) add(entry.id, 'UNFINISHED_PREDECESSOR');
   for (const output of outputs) {
     const id = output.taskId ?? output.checklistEntryId;
-    if (!id || stages.get(id) === "DONE") continue;
-    if (today < output.earlyStartDate) add(id, "BEFORE_PLANNED_START");
-    if (today > output.earlyFinishDate) add(id, "PLANNED_FINISH_PASSED");
+    if (!id || stages.get(id) === 'DONE') continue;
+    if (today < output.earlyStartDate) add(id, 'BEFORE_PLANNED_START');
+    if (today > output.earlyFinishDate) add(id, 'PLANNED_FINISH_PASSED');
     if (today > output.lateFinishDate || Number(output.totalFloat) < 0)
-      add(id, "DEADLINE_RISK");
+      add(id, 'DEADLINE_RISK');
   }
   return result;
 }

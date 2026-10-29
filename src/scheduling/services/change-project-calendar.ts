@@ -1,17 +1,17 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { requireScheduleAdmin } from "../queries/schedule-access.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { requireScheduleAdmin } from '../queries/schedule-access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { parseCalendarDate } from "../rules/calendar.js";
-import { recalculateProject } from "./recalculate-project.js";
-import type { ChangeCalendarDto } from "../dtos/schedule-planning.dto.js";
-import type { PlanningProject } from "../interfaces/planning-project.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { parseCalendarDate } from '../rules/calendar.js';
+import { recalculateProject } from './recalculate-project.js';
+import type { ChangeCalendarDto } from '../dtos/schedule-planning.dto.js';
+import type { PlanningProject } from '../interfaces/planning-project.js';
 
 export async function changeProjectCalendar(
   manager: EntityManager,
@@ -23,8 +23,8 @@ export async function changeProjectCalendar(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "CHANGE_CALENDAR",
-    scope: "PROJECT" as const,
+    operationName: 'CHANGE_CALENDAR',
+    scope: 'PROJECT' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const replay = await findSavedRequestResult(manager, scope, input);
@@ -33,7 +33,7 @@ export async function changeProjectCalendar(
     (
       await queryRows<PlanningProject>(
         manager,
-        "select * from projects_uuid_rows where id=$1",
+        'select * from projects_uuid_rows where id=$1',
         [projectId],
       )
     )[0],
@@ -43,7 +43,7 @@ export async function changeProjectCalendar(
   const before = (
     await queryRows<{ id: string; revision: number }>(
       manager,
-      "select * from project_calendars_uuid_rows where project_id=$1",
+      'select * from project_calendars_uuid_rows where project_id=$1',
       [projectId],
     )
   )[0];
@@ -63,12 +63,12 @@ export async function changeProjectCalendar(
     )[0],
   );
   await manager.query(
-    "delete from project_calendar_exceptions where calendar_pkid=(select pkid from project_calendars where id=$1)",
+    'delete from project_calendar_exceptions where calendar_pkid=(select pkid from project_calendars where id=$1)',
     [calendar.id],
   );
   for (const exception of input.exceptions)
     await manager.query(
-      "insert into project_calendar_exceptions(project_pkid,calendar_pkid,date,working,reason) values((select pkid from projects where id=$1),(select pkid from project_calendars where id=$2),$3,$4,$5)",
+      'insert into project_calendar_exceptions(project_pkid,calendar_pkid,date,working,reason) values((select pkid from projects where id=$1),(select pkid from project_calendars where id=$2),$3,$4,$5)',
       [
         projectId,
         calendar.id,
@@ -81,14 +81,14 @@ export async function changeProjectCalendar(
     manager,
     projectId,
     userId,
-    "CALENDAR_CHANGED",
+    'CALENDAR_CHANGED',
   );
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
-    visibility: "PROJECT",
-    eventType: "CALENDAR_CHANGED",
-    resourceType: "CALENDAR",
+    visibility: 'PROJECT',
+    eventType: 'CALENDAR_CHANGED',
+    resourceType: 'CALENDAR',
     resourceId: calendar.id,
     before,
     after: calendar,

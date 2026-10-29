@@ -1,18 +1,18 @@
-import type { EntityManager } from "typeorm";
-import { IsNull } from "typeorm";
-import { Project } from "../../projects/entities/project.entity.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { ProjectCalendar } from "../entities/project-calendar.entity.js";
-import { ProjectCalendarException } from "../entities/project-calendar-exception.entity.js";
-import { TaskDependency } from "../entities/task-dependency.entity.js";
-import { ChecklistDependency } from "../entities/checklist-dependency.entity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import type { EntityManager } from 'typeorm';
+import { IsNull } from 'typeorm';
+import { Project } from '../../projects/entities/project.entity.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { ProjectCalendar } from '../entities/project-calendar.entity.js';
+import { ProjectCalendarException } from '../entities/project-calendar-exception.entity.js';
+import { TaskDependency } from '../entities/task-dependency.entity.js';
+import { ChecklistDependency } from '../entities/checklist-dependency.entity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import type {
   ScheduleInput,
   ScheduleTarget,
   DependencyType,
-} from "../rules/types.js";
+} from '../rules/types.js';
 
 export async function loadScheduleInput(
   manager: EntityManager,
@@ -70,19 +70,19 @@ export async function loadScheduleInput(
     dependencies.length > 10000 ||
     exceptions.length > 3660
   )
-    throw new DomainError("SCHEDULE_GRAPH_LIMIT", 422);
+    throw new DomainError('SCHEDULE_GRAPH_LIMIT', 422);
   const items: ScheduleTarget[] = [
     ...tasks.map((task) => ({
       ...fields(task),
       id: task.id,
-      kind: "task" as const,
+      kind: 'task' as const,
       projectId,
       parentTaskId: task.parentTask?.id ?? undefined,
     })),
     ...entries.map((entry) => ({
       ...fields(entry),
       id: entry.id,
-      kind: "checklist" as const,
+      kind: 'checklist' as const,
       projectId,
       parentTaskId: entry.task!.id,
       branchedToTaskId: entry.linkedChildTask?.id ?? undefined,
@@ -97,7 +97,7 @@ export async function loadScheduleInput(
         project.createdAt.toISOString().slice(0, 10),
       requiredFinishDate: project.requiredFinishDate ?? undefined,
       calendar: {
-        timezone: calendar?.timezone ?? "UTC",
+        timezone: calendar?.timezone ?? 'UTC',
         workingWeekdays: calendar?.workWeek ?? [1, 2, 3, 4, 5],
         hoursPerDay: Number(calendar?.hoursPerDay ?? 8),
         exceptions: exceptions.map((row) => ({
@@ -118,9 +118,9 @@ export async function loadScheduleInput(
 }
 
 function dependencyType(value: string): DependencyType {
-  if (value === "FS" || value === "SS" || value === "FF" || value === "SF")
+  if (value === 'FS' || value === 'SS' || value === 'FF' || value === 'SF')
     return value;
-  throw new DomainError("INVALID_DEPENDENCY_TYPE");
+  throw new DomainError('INVALID_DEPENDENCY_TYPE');
 }
 
 function fields(row: {

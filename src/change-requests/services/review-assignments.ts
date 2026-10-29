@@ -1,13 +1,13 @@
-import { changeRequestReviewRead } from "../queries/relation-reads.js";
-import { changeRequestRead } from "../queries/relation-reads.js";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { ChangeRequest } from "../entities/change-request.entity.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import type { EntityManager } from "typeorm";
-import { ChangeRequestReview } from "../entities/change-request-review.entity.js";
-import { requireProjectAccess } from "../../tasks/queries/access.js";
-import { DomainError } from "../../common/errors/domain-error.js";
+import { changeRequestReviewRead } from '../queries/relation-reads.js';
+import { changeRequestRead } from '../queries/relation-reads.js';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import type { EntityManager } from 'typeorm';
+import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
+import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { DomainError } from '../../common/errors/domain-error.js';
 
 export async function assignReviewer(
   manager: EntityManager,
@@ -25,7 +25,7 @@ export async function assignReviewer(
       reviewer: { id: userId },
     },
   });
-  if (existing) throw new DomainError("REVIEWER_ALREADY_ASSIGNED");
+  if (existing) throw new DomainError('REVIEWER_ALREADY_ASSIGNED');
   await manager.insert(ChangeRequestReview, {
     project: { pkid: (await resolveProject(manager, projectId)).pkid },
     changeRequest: {

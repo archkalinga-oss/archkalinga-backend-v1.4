@@ -1,4 +1,4 @@
-import { Transform } from "class-transformer";
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
@@ -10,11 +10,11 @@ import {
   Matches,
   MaxLength,
   Min,
-} from "class-validator";
+} from 'class-validator';
 
 export class CreateProjectDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 160)
@@ -23,7 +23,7 @@ export class CreateProjectDto {
   @IsString()
   @MaxLength(10000)
   description?: string;
-  @IsTimeZone() timezone = "UTC";
+  @IsTimeZone() timezone = 'UTC';
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
