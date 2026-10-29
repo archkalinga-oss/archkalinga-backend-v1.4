@@ -1,5 +1,5 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
 
 export async function reconciliationVersion(
   manager: EntityManager,
@@ -15,5 +15,5 @@ export async function reconciliationVersion(
  )::text) as version`,
     [userId],
   );
-  return rows[0]?.version ?? "";
+  return rows[0]?.version ?? '';
 }

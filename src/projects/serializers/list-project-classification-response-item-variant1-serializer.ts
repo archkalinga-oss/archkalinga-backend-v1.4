@@ -1,6 +1,6 @@
 // Explicit public allowlist for ConfigurationController_list.items.anyOf.0; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class ListProjectClassificationResponseItemVariant1Serializer extends PublicIdentitySerializer {

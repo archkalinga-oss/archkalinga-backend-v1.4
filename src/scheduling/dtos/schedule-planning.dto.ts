@@ -1,4 +1,4 @@
-import { Transform, Type } from "class-transformer";
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -18,8 +18,8 @@ import {
   Min,
   ValidateIf,
   ValidateNested,
-} from "class-validator";
-import { ScheduleRevisionDto } from "./scheduling.dto.js";
+} from 'class-validator';
+import { ScheduleRevisionDto } from './scheduling.dto.js';
 
 export class ChangePlanningDto extends ScheduleRevisionDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/) plannedStartDate!: string;
@@ -27,7 +27,7 @@ export class ChangePlanningDto extends ScheduleRevisionDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   requiredFinishDate!: string | null;
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 2000)
@@ -59,7 +59,7 @@ export class ChangeCalendarDto extends ScheduleRevisionDto {
   @Type(() => CalendarExceptionDto)
   exceptions!: CalendarExceptionDto[];
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 2000)
@@ -70,7 +70,7 @@ export class ScheduleGanttDto {
   @IsOptional() @IsUUID() runId?: string;
   @Type(() => Number) @IsInt() @Min(0) @Max(10000) offset = 0;
   @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 50;
-  @IsOptional() @IsIn(["task", "checklist"]) kind?: "task" | "checklist";
+  @IsOptional() @IsIn(['task', 'checklist']) kind?: 'task' | 'checklist';
 }
 
 export class ScheduleOverrideListDto {
@@ -83,7 +83,7 @@ export class RestoreScheduleOverrideDto {
   @IsString() @Length(8, 200) idempotencyKey!: string;
   @IsInt() @Min(1) expectedRevision!: number;
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 1500)

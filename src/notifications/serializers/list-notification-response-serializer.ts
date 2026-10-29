@@ -1,6 +1,6 @@
 // Explicit public allowlist for NotificationsController_list; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { ListNotificationResponseItemsItemSerializer } from "./list-notification-response-items-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { ListNotificationResponseItemsItemSerializer } from './list-notification-response-items-item-serializer.js';
 
 @Exclude()
 export class ListNotificationResponseSerializer {

@@ -1,17 +1,17 @@
-import { taskDocumentAttachmentRead } from "./relation-reads.js";
+import { taskDocumentAttachmentRead } from './relation-reads.js';
 import {
   documentRevisionQuery,
   revisionResponse,
-} from "./document-revisions.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { IsNull, type EntityManager } from "typeorm";
-import { TaskDocument } from "../entities/task-document.entity.js";
-import { TaskDocumentAttachment } from "../entities/task-document-attachment.entity.js";
-import { documentAccess, documentResponse } from "./document-access.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
-import type { DocumentListDto } from "../dtos/document.dto.js";
+} from './document-revisions.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { IsNull, type EntityManager } from 'typeorm';
+import { TaskDocument } from '../entities/task-document.entity.js';
+import { TaskDocumentAttachment } from '../entities/task-document-attachment.entity.js';
+import { documentAccess, documentResponse } from './document-access.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
+import type { DocumentListDto } from '../dtos/document.dto.js';
 
 function publicAttachment(file: TaskDocumentAttachment) {
   return {
@@ -36,42 +36,42 @@ export async function listTaskDocuments(
   const project = await resolveProject(manager, projectId);
   const task = requireFound(
     await manager
-      .createQueryBuilder(Task, "task")
-      .where("task.id=:taskId and task.project_pkid=:projectPkid", {
+      .createQueryBuilder(Task, 'task')
+      .where('task.id=:taskId and task.project_pkid=:projectPkid', {
         taskId,
         projectPkid: project.pkid,
       })
       .getOne(),
   );
   const query = manager
-    .createQueryBuilder(TaskDocument, "document")
-    .leftJoin("document.project", "documentProject")
-    .addSelect(["documentProject.id", "documentProject.pkid"])
-    .leftJoin("document.task", "documentTask")
-    .addSelect(["documentTask.id", "documentTask.pkid"])
-    .leftJoin("document.createdBy", "documentCreator")
-    .addSelect(["documentCreator.id", "documentCreator.pkid"])
-    .leftJoin("document.checklistEntry", "documentEntry")
-    .addSelect(["documentEntry.id", "documentEntry.pkid"])
-    .leftJoin("document.sourceDocument", "sourceDocument")
-    .addSelect(["sourceDocument.id", "sourceDocument.pkid"])
-    .innerJoinAndSelect("document.currentRevision", "definition")
-    .leftJoin("definition.author", "definitionAuthor")
-    .addSelect(["definitionAuthor.id", "definitionAuthor.pkid"])
+    .createQueryBuilder(TaskDocument, 'document')
+    .leftJoin('document.project', 'documentProject')
+    .addSelect(['documentProject.id', 'documentProject.pkid'])
+    .leftJoin('document.task', 'documentTask')
+    .addSelect(['documentTask.id', 'documentTask.pkid'])
+    .leftJoin('document.createdBy', 'documentCreator')
+    .addSelect(['documentCreator.id', 'documentCreator.pkid'])
+    .leftJoin('document.checklistEntry', 'documentEntry')
+    .addSelect(['documentEntry.id', 'documentEntry.pkid'])
+    .leftJoin('document.sourceDocument', 'sourceDocument')
+    .addSelect(['sourceDocument.id', 'sourceDocument.pkid'])
+    .innerJoinAndSelect('document.currentRevision', 'definition')
+    .leftJoin('definition.author', 'definitionAuthor')
+    .addSelect(['definitionAuthor.id', 'definitionAuthor.pkid'])
     .where(
-      "document.project_pkid=:projectPkid and document.task_pkid=:taskPkid and document.deleted_at is null",
+      'document.project_pkid=:projectPkid and document.task_pkid=:taskPkid and document.deleted_at is null',
       { projectPkid: project.pkid, taskPkid: task.pkid },
     );
   if (input.search)
     query.andWhere("definition.name ilike :search escape '\\'", {
-      search: `%${input.search.replace(/[\\%_]/g, "\\$&")}%`,
+      search: `%${input.search.replace(/[\\%_]/g, '\\$&')}%`,
     });
   query
     .orderBy(
-      input.sortBy === "name" ? "definition.name" : "document.createdAt",
-      input.sortOrder === "asc" ? "ASC" : "DESC",
+      input.sortBy === 'name' ? 'definition.name' : 'document.createdAt',
+      input.sortOrder === 'asc' ? 'ASC' : 'DESC',
     )
-    .addOrderBy("document.id", "ASC")
+    .addOrderBy('document.id', 'ASC')
     .skip(input.offset)
     .take(input.limit);
   const documents = await query.getMany();
@@ -106,7 +106,7 @@ export async function documentHistory(
     ...taskDocumentAttachmentRead,
 
     where: { document: { id: id } },
-    order: { versionNumber: "DESC" },
+    order: { versionNumber: 'DESC' },
     skip: input.offset,
     take: input.limit,
   });
@@ -114,13 +114,13 @@ export async function documentHistory(
     ...taskDocumentAttachmentRead,
 
     where: { document: { id: id }, tombstonedAt: IsNull() },
-    order: { versionNumber: "DESC" },
+    order: { versionNumber: 'DESC' },
   });
   const revisions = await documentRevisionQuery(manager)
-    .where("revision.document_pkid=:documentPkid", {
+    .where('revision.document_pkid=:documentPkid', {
       documentPkid: document.pkid,
     })
-    .orderBy("revision.revisionNumber", "DESC")
+    .orderBy('revision.revisionNumber', 'DESC')
     .skip(input.offset)
     .take(input.limit)
     .getMany();

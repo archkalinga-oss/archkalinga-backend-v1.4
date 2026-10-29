@@ -1,40 +1,40 @@
-import { NumericEntity } from "../../common/entities/base.entity.js";
-import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
-import type { Relation } from "typeorm";
-import type { Project } from "../../projects/entities/project.entity.js";
-import type { ProjectLabel } from "../../projects/entities/project-label.entity.js";
-import type { Task } from "./task.entity.js";
+import { NumericEntity } from '../../common/entities/base.entity.js';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import type { Relation } from 'typeorm';
+import type { Project } from '../../projects/entities/project.entity.js';
+import type { ProjectLabel } from '../../projects/entities/project-label.entity.js';
+import type { Task } from './task.entity.js';
 
 /** One mapped row in task_labels; reviewed SQL migrations own constraints and defaults. */
-@Entity({ name: "task_labels" })
+@Entity({ name: 'task_labels' })
 export class TaskLabel extends NumericEntity {
-  @Column({ name: "created_at", type: "timestamptz", default: () => "now()" })
+  @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   createdAt!: Date;
 
-  @ManyToOne("Project", {
+  @ManyToOne('Project', {
     eager: false,
     cascade: false,
-    onDelete: "RESTRICT",
+    onDelete: 'RESTRICT',
     nullable: false,
   })
-  @JoinColumn({ name: "project_pkid" })
+  @JoinColumn({ name: 'project_pkid' })
   project?: Relation<Project>;
 
-  @ManyToOne("Task", {
+  @ManyToOne('Task', {
     eager: false,
     cascade: false,
-    onDelete: "RESTRICT",
+    onDelete: 'RESTRICT',
     nullable: false,
   })
-  @JoinColumn({ name: "task_pkid" })
+  @JoinColumn({ name: 'task_pkid' })
   task?: Relation<Task>;
 
-  @ManyToOne("ProjectLabel", {
+  @ManyToOne('ProjectLabel', {
     eager: false,
     cascade: false,
-    onDelete: "RESTRICT",
+    onDelete: 'RESTRICT',
     nullable: false,
   })
-  @JoinColumn({ name: "label_pkid" })
+  @JoinColumn({ name: 'label_pkid' })
   label?: Relation<ProjectLabel>;
 }

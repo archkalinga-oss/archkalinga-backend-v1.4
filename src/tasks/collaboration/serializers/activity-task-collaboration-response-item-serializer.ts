@@ -1,6 +1,6 @@
 // Explicit public allowlist for CollaborationController_activity.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class ActivityTaskCollaborationResponseItemSerializer extends PublicIdentitySerializer {

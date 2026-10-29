@@ -1,25 +1,25 @@
-import { serializeAuditActor } from "../../activity/serializers/serialize-audit-actor.js";
-import { instanceToPlain, plainToInstance } from "class-transformer";
-import { DomainError } from "../errors/domain-error.js";
-import type { JsonValue } from "../../database/interfaces/json-value.js";
+import { serializeAuditActor } from '../../activity/serializers/serialize-audit-actor.js';
+import { instanceToPlain, plainToInstance } from 'class-transformer';
+import { DomainError } from '../errors/domain-error.js';
+import type { JsonValue } from '../../database/interfaces/json-value.js';
 import {
   publicAuditMetadata,
   publicAuditSnapshot,
-} from "../../activity/public-audit-snapshot.js";
-import { responseSchemaRegistry } from "./response-schema-registry.js";
+} from '../../activity/public-audit-snapshot.js';
+import { responseSchemaRegistry } from './response-schema-registry.js';
 import {
   responseSchemas,
   publicResponseSchema,
-} from "./public-response-contract.js";
-import { copyPublicJson } from "./public-json.js";
-import type { ResponseSchema } from "./interfaces/response-schema.js";
+} from './public-response-contract.js';
+import { copyPublicJson } from './public-json.js';
+import type { ResponseSchema } from './interfaces/response-schema.js';
 
 function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function invalid(): never {
-  throw new DomainError("INVALID_PUBLIC_RESPONSE", 500);
+  throw new DomainError('INVALID_PUBLIC_RESPONSE', 500);
 }
 
 function compatibility(
@@ -27,8 +27,8 @@ function compatibility(
   value: unknown,
 ): number | undefined {
   if (schema.$ref) {
-    const name = schema.$ref.replace("#/components/schemas/", "");
-    return ["JsonValue", "__schema0", "__schema1"].includes(name)
+    const name = schema.$ref.replace('#/components/schemas/', '');
+    return ['JsonValue', '__schema0', '__schema1'].includes(name)
       ? 1
       : compatibility(responseSchemas[name] ?? {}, value);
   }
@@ -43,8 +43,8 @@ function compatibility(
     !schema.enum.some((expected) => Object.is(expected, value))
   )
     return undefined;
-  if (schema.type === "null") return value === null ? 1 : undefined;
-  if (schema.type === "array") {
+  if (schema.type === 'null') return value === null ? 1 : undefined;
+  if (schema.type === 'array') {
     if (!Array.isArray(value) || !schema.items) return undefined;
     let score = 1;
     for (const item of value) {
@@ -54,7 +54,7 @@ function compatibility(
     }
     return score;
   }
-  if (schema.type === "object") {
+  if (schema.type === 'object') {
     if (
       !record(value) ||
       value instanceof Date ||
@@ -70,12 +70,12 @@ function compatibility(
     }
     return score;
   }
-  if (schema.type === "string")
-    return typeof value === "string" || value instanceof Date ? 1 : undefined;
-  if (schema.type === "number" || schema.type === "integer")
-    return typeof value === "number" && Number.isFinite(value) ? 1 : undefined;
-  if (schema.type === "boolean")
-    return typeof value === "boolean" ? 1 : undefined;
+  if (schema.type === 'string')
+    return typeof value === 'string' || value instanceof Date ? 1 : undefined;
+  if (schema.type === 'number' || schema.type === 'integer')
+    return typeof value === 'number' && Number.isFinite(value) ? 1 : undefined;
+  if (schema.type === 'boolean')
+    return typeof value === 'boolean' ? 1 : undefined;
   return 1;
 }
 
@@ -86,10 +86,10 @@ export function serializeSchemaResponse(
   value: unknown,
 ): JsonValue {
   if (schema.$ref) {
-    const name = schema.$ref.replace("#/components/schemas/", "");
+    const name = schema.$ref.replace('#/components/schemas/', '');
     const referenced = responseSchemas[name];
     if (!referenced) invalid();
-    if (["JsonValue", "__schema0", "__schema1"].includes(name))
+    if (['JsonValue', '__schema0', '__schema1'].includes(name))
       return copyPublicJson(value);
     return serializeSchemaResponse(referenced, name, value);
   }
@@ -119,20 +119,20 @@ export function serializeSchemaResponse(
     );
   }
   if (compatibility(schema, value) === undefined) invalid();
-  if (schema.type === "null") return null;
-  if (schema.type === "array") {
+  if (schema.type === 'null') return null;
+  if (schema.type === 'array') {
     if (!Array.isArray(value) || !schema.items) invalid();
     return value.map((item) =>
       serializeSchemaResponse(schema.items!, `${key}.items`, item),
     );
   }
-  if (schema.type === "object") return serializeObject(schema, key, value);
+  if (schema.type === 'object') return serializeObject(schema, key, value);
   if (value instanceof Date) return value.toISOString();
   if (
     value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean" ||
-    typeof value === "number"
+    typeof value === 'string' ||
+    typeof value === 'boolean' ||
+    typeof value === 'number'
   )
     return value;
   return invalid();
@@ -150,22 +150,22 @@ function serializeObject(
   if (!serializer) invalid();
   const output: Record<string, JsonValue> = {};
   const audit =
-    typeof value.eventType === "string" &&
-    typeof value.resourceType === "string";
+    typeof value.eventType === 'string' &&
+    typeof value.resourceType === 'string';
   for (const [field, child] of Object.entries(schema.properties)) {
     let item = value[field];
     if (item === undefined) {
       if (schema.required?.includes(field)) invalid();
       continue;
     }
-    if (audit && (field === "before" || field === "after"))
+    if (audit && (field === 'before' || field === 'after'))
       item = publicAuditSnapshot(String(value.resourceType), item);
-    if (audit && field === "metadata") item = publicAuditMetadata(item);
-    if (audit && field === "actorSnapshot") item = serializeAuditActor(item);
-    if (field === "permissions" && child.$ref?.endsWith("/JsonValue")) {
+    if (audit && field === 'metadata') item = publicAuditMetadata(item);
+    if (audit && field === 'actorSnapshot') item = serializeAuditActor(item);
+    if (field === 'permissions' && child.$ref?.endsWith('/JsonValue')) {
       if (
         !Array.isArray(item) ||
-        !item.every((permission) => typeof permission === "string")
+        !item.every((permission) => typeof permission === 'string')
       )
         invalid();
     }
@@ -192,10 +192,10 @@ export function serializeOperationResponse(
 ): JsonValue | undefined {
   const schema = publicResponseSchema(operationId);
   if (schema === undefined)
-    throw new DomainError("RESPONSE_SERIALIZER_REQUIRED", 500);
+    throw new DomainError('RESPONSE_SERIALIZER_REQUIRED', 500);
   if (schema === null) {
     if (value === undefined) return undefined;
-    throw new DomainError("INVALID_PUBLIC_RESPONSE", 500);
+    throw new DomainError('INVALID_PUBLIC_RESPONSE', 500);
   }
   return serializeSchemaResponse(schema, operationId, value);
 }

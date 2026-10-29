@@ -1,6 +1,6 @@
 // Explicit public allowlist for ChangeRequestsController_read.properties.reviews.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class ReadChangeRequestResponseReviewsItemSerializer extends PublicIdentitySerializer {

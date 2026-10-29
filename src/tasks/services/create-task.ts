@@ -1,30 +1,30 @@
-import { taskUserReferences } from "../queries/task-user-references.js";
-import { publicTaskFields } from "../queries/public-task-fields.js";
-import { createTaskRecord } from "./create-task-record.js";
-import { In, type EntityManager } from "typeorm";
-import { Task } from "../entities/task.entity.js";
-import { TaskAssignee } from "../entities/task-assignee.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { ProjectStatus } from "../../projects/entities/project-status.entity.js";
-import { TaskDependency } from "../../scheduling/entities/task-dependency.entity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { queryRows } from "../../database/query.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+import { taskUserReferences } from '../queries/task-user-references.js';
+import { publicTaskFields } from '../queries/public-task-fields.js';
+import { createTaskRecord } from './create-task-record.js';
+import { In, type EntityManager } from 'typeorm';
+import { Task } from '../entities/task.entity.js';
+import { TaskAssignee } from '../entities/task-assignee.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { ProjectStatus } from '../../projects/entities/project-status.entity.js';
+import { TaskDependency } from '../../scheduling/entities/task-dependency.entity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { queryRows } from '../../database/query.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import type { RequestResultScope } from "../../request-retries/interfaces/request-result-scope.js";
+} from '../../request-retries/saved-request-results.js';
+import type { RequestResultScope } from '../../request-retries/interfaces/request-result-scope.js';
 import {
   requireProjectAccess,
   requireTaskAccess,
   requireManager,
   hasPermission,
   validateAssignees,
-} from "../queries/access.js";
-import { loadProjectProgress } from "../queries/calculate-project-progress.js";
-import { recalculateProject } from "../../scheduling/services/recalculate-project.js";
-import type { CreateTaskDto } from "../dtos/create-task.dto.js";
+} from '../queries/access.js';
+import { loadProjectProgress } from '../queries/calculate-project-progress.js';
+import { recalculateProject } from '../../scheduling/services/recalculate-project.js';
+import type { CreateTaskDto } from '../dtos/create-task.dto.js';
 
 export async function createTask(
   manager: EntityManager,
@@ -51,7 +51,7 @@ export async function createTask(
   const request = {
     ...fields,
     parentTaskId: input.parentTaskId ?? null,
-    description: input.description ?? "",
+    description: input.description ?? '',
     assigneeUserIds: userIds,
     checklist: (
       input.checklist ??
@@ -62,25 +62,25 @@ export async function createTask(
       []
     ).map((entry) => ({
       ...entry,
-      description: "description" in entry ? (entry.description ?? "") : "",
+      description: 'description' in entry ? (entry.description ?? '') : '',
     })),
   };
   const scope: RequestResultScope = {
     projectId,
     actorUserId: userId,
-    scope: "PROJECT",
-    operationName: "CREATE_TASK",
+    scope: 'PROJECT',
+    operationName: 'CREATE_TASK',
     idempotencyKey: input.idempotencyKey,
   };
   const saved = await findSavedRequestResult(manager, scope, request);
   if (saved !== undefined) {
     if (
-      typeof saved !== "object" ||
+      typeof saved !== 'object' ||
       saved === null ||
-      !("taskId" in saved) ||
-      typeof saved.taskId !== "string"
+      !('taskId' in saved) ||
+      typeof saved.taskId !== 'string'
     )
-      throw new Error("Invalid saved task result");
+      throw new Error('Invalid saved task result');
     await requireTaskAccess(manager, projectId, saved.taskId, userId);
     return { taskId: saved.taskId, replayed: true };
   }
@@ -89,8 +89,8 @@ export async function createTask(
       await requireTaskAccess(manager, projectId, input.parentTaskId, userId),
     );
     await assertOpenParent(manager, projectId, input.parentTaskId);
-  } else if (!hasPermission(access.permissions, "tasks.create"))
-    throw new DomainError("TASK_CREATION_FORBIDDEN", 403);
+  } else if (!hasPermission(access.permissions, 'tasks.create'))
+    throw new DomainError('TASK_CREATION_FORBIDDEN', 403);
   await validateAssignees(manager, projectId, userIds);
   await validateClassifications(manager, projectId, input);
   const dependencies =
@@ -100,7 +100,7 @@ export async function createTask(
     new Set(dependencies?.map((edge) => edge.dependsOnTaskId)).size !==
     (dependencies?.length ?? 0)
   )
-    throw new DomainError("DUPLICATE_PREDECESSOR");
+    throw new DomainError('DUPLICATE_PREDECESSOR');
   for (const edge of dependencies ?? [])
     await requireTaskAccess(manager, projectId, edge.dependsOnTaskId, userId);
   const task = await createTaskRecord(manager, projectId, userId, input);
@@ -115,20 +115,20 @@ export async function createTask(
     await manager.findOneBy(ProjectStatus, {
       project: { id: projectId },
       canonical: true,
-      stage: "TODO",
+      stage: 'TODO',
     }),
   );
   const checklist =
     input.checklist ??
     input.checklistItems?.map((item) => ({
       title: item.text,
-      description: "",
+      description: '',
       orderIndex: item.orderIndex,
     })) ??
     [];
   const ranks = checklist.map((entry, index) => entry.orderIndex ?? index);
   if (new Set(ranks).size !== ranks.length)
-    throw new DomainError("DUPLICATE_CHECKLIST_ORDER");
+    throw new DomainError('DUPLICATE_CHECKLIST_ORDER');
   for (const [index, entry] of checklist.entries())
     await manager.insert(ChecklistEntry, {
       project: { pkid: task.project!.pkid },
@@ -137,7 +137,7 @@ export async function createTask(
       description: entry.description,
       rank: entry.orderIndex ?? index,
       status: { pkid: todo.pkid },
-      effectiveStage: "TODO",
+      effectiveStage: 'TODO',
     });
   const predecessorIds =
     dependencies?.map((edge) => edge.dependsOnTaskId) ?? [];
@@ -159,17 +159,17 @@ export async function createTask(
       },
       successor: { pkid: task.pkid },
       type:
-        "dependencyType" in edge && typeof edge.dependencyType === "string"
+        'dependencyType' in edge && typeof edge.dependencyType === 'string'
           ? edge.dependencyType
-          : "FS",
-      lagDays: String("lagDays" in edge ? (edge.lagDays ?? 0) : 0),
+          : 'FS',
+      lagDays: String('lagDays' in edge ? (edge.lagDays ?? 0) : 0),
     });
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
     taskId: task.id,
-    eventType: "TASK_CREATED",
-    resourceType: "TASK",
+    eventType: 'TASK_CREATED',
+    resourceType: 'TASK',
     resourceId: task.id,
     after: publicTaskFields(task),
     metadata: { manualScheduleReason: input.manualScheduleReason ?? null },
@@ -179,8 +179,8 @@ export async function createTask(
       projectId,
       actorUserId: userId,
       taskId: task.id,
-      eventType: "SCHEDULE_OVERRIDE_CHANGED",
-      resourceType: "TASK",
+      eventType: 'SCHEDULE_OVERRIDE_CHANGED',
+      resourceType: 'TASK',
       resourceId: task.id,
       after: {
         manualStartDate: input.plannedStartDate ?? null,
@@ -189,7 +189,7 @@ export async function createTask(
       metadata: { reason: input.manualScheduleReason },
     });
   if (options.recalculate !== false)
-    await recalculateProject(manager, projectId, userId, "TASK_CREATED");
+    await recalculateProject(manager, projectId, userId, 'TASK_CREATED');
   const result = { taskId: task.id };
   await saveRequestResult(manager, scope, request, result);
   return { ...result, replayed: false };
@@ -201,14 +201,14 @@ export async function resolveMemberships(
   ids: string[],
 ): Promise<string[]> {
   if (new Set(ids).size !== ids.length)
-    throw new DomainError("DUPLICATE_ASSIGNEE");
+    throw new DomainError('DUPLICATE_ASSIGNEE');
   const result: string[] = [];
   for (const id of ids) {
     const member = requireFound(
       (
         await queryRows<{ user_id: string }>(
           manager,
-          "select user_id from project_memberships_uuid_rows where id=$1 and project_id=$2 and active",
+          'select user_id from project_memberships_uuid_rows where id=$1 and project_id=$2 and active',
           [id, projectId],
         )
       )[0],
@@ -227,15 +227,15 @@ export async function assertOpenParent(
   let current: string | null = taskId;
   const seen = new Set<string>();
   while (current) {
-    if (seen.has(current)) throw new DomainError("HIERARCHY_CYCLE");
+    if (seen.has(current)) throw new DomainError('HIERARCHY_CYCLE');
     seen.add(current);
-    if (progress.tasks.get(current)?.stage === "DONE")
-      throw new DomainError("REOPEN_BEFORE_STRUCTURE_CHANGE");
+    if (progress.tasks.get(current)?.stage === 'DONE')
+      throw new DomainError('REOPEN_BEFORE_STRUCTURE_CHANGE');
     const row: { parent_task_id: string | null } = requireFound(
       (
         await queryRows<{ parent_task_id: string | null }>(
           manager,
-          "select parent_task_id from tasks_uuid_rows where id=$1 and project_id=$2",
+          'select parent_task_id from tasks_uuid_rows where id=$1 and project_id=$2',
           [current, projectId],
         )
       )[0],
@@ -250,9 +250,9 @@ async function validateClassifications(
   input: CreateTaskDto,
 ): Promise<void> {
   const selections: [string, string | null | undefined][] = [
-    ["project_task_types", input.taskTypeId],
-    ["project_priorities", input.priorityId],
-    ["project_severities", input.severityId],
+    ['project_task_types', input.taskTypeId],
+    ['project_priorities', input.priorityId],
+    ['project_severities', input.severityId],
   ];
   for (const [table, id] of selections)
     if (id)
@@ -272,11 +272,11 @@ function validateAliases(input: CreateTaskDto): void {
     input.assignedMembers !== undefined &&
     input.assigneeMembershipIds !== undefined
   )
-    throw new DomainError("AMBIGUOUS_ASSIGNEES", 400);
+    throw new DomainError('AMBIGUOUS_ASSIGNEES', 400);
   if (input.checklist !== undefined && input.checklistItems !== undefined)
-    throw new DomainError("AMBIGUOUS_CHECKLIST", 400);
+    throw new DomainError('AMBIGUOUS_CHECKLIST', 400);
   if (input.dependencies !== undefined && input.dependencyIds !== undefined)
-    throw new DomainError("AMBIGUOUS_DEPENDENCIES", 400);
+    throw new DomainError('AMBIGUOUS_DEPENDENCIES', 400);
   const manual = Boolean(input.plannedStartDate || input.plannedEndDate);
   if (
     (manual && input.isManuallyScheduled !== true) ||
@@ -284,11 +284,11 @@ function validateAliases(input: CreateTaskDto): void {
     (manual && !input.manualScheduleReason) ||
     (!manual && input.manualScheduleReason)
   )
-    throw new DomainError("INVALID_MANUAL_SCHEDULE", 400);
+    throw new DomainError('INVALID_MANUAL_SCHEDULE', 400);
   if (
     input.plannedStartDate &&
     input.plannedEndDate &&
     input.plannedEndDate < input.plannedStartDate
   )
-    throw new DomainError("INVALID_MANUAL_SCHEDULE", 400);
+    throw new DomainError('INVALID_MANUAL_SCHEDULE', 400);
 }

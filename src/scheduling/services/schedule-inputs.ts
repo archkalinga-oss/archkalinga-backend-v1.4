@@ -1,32 +1,32 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   scheduleTargetAccess,
   assertScheduleEditable,
   requireScheduleAdmin,
   type TargetKind,
-} from "../queries/schedule-access.js";
-import { recalculateProject } from "./recalculate-project.js";
-import { parseCalendarDate } from "../rules/calendar.js";
+} from '../queries/schedule-access.js';
+import { recalculateProject } from './recalculate-project.js';
+import { parseCalendarDate } from '../rules/calendar.js';
 import type {
   ScheduleOverrideDto,
   AddDependencyDto,
   ScheduleRevisionDto,
-} from "../dtos/scheduling.dto.js";
+} from '../dtos/scheduling.dto.js';
 
 async function projectRevision(manager: EntityManager, projectId: string) {
   return requireFound(
     (
       await queryRows<{ schedule_input_revision: number }>(
         manager,
-        "select schedule_input_revision from projects_uuid_rows where id=$1",
+        'select schedule_input_revision from projects_uuid_rows where id=$1',
         [projectId],
       )
     )[0],
@@ -52,10 +52,10 @@ export async function changeScheduleInputs(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "SCHEDULE_OVERRIDE",
-    scope: kind === "task" ? ("TASK" as const) : ("CHECKLIST" as const),
-    taskId: kind === "task" ? id : undefined,
-    checklistEntryId: kind === "checklist" ? id : undefined,
+    operationName: 'SCHEDULE_OVERRIDE',
+    scope: kind === 'task' ? ('TASK' as const) : ('CHECKLIST' as const),
+    taskId: kind === 'task' ? id : undefined,
+    checklistEntryId: kind === 'checklist' ? id : undefined,
     idempotencyKey: input.idempotencyKey,
   };
   const replay = await findSavedRequestResult(manager, scope, input);
@@ -67,7 +67,7 @@ export async function changeScheduleInputs(
   ])
     if (date) parseCalendarDate(date);
   await assertScheduleEditable(manager, projectId, kind, id);
-  const table = kind === "task" ? "tasks" : "checklist_entries";
+  const table = kind === 'task' ? 'tasks' : 'checklist_entries';
   const before = requireFound(
     (
       await queryRows<{ revision: number }>(
@@ -92,13 +92,13 @@ export async function changeScheduleInputs(
     manager,
     projectId,
     userId,
-    "MANUAL_OVERRIDE",
+    'MANUAL_OVERRIDE',
   );
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
     taskId: access.task.id,
-    eventType: "SCHEDULE_OVERRIDE",
+    eventType: 'SCHEDULE_OVERRIDE',
     resourceType: kind.toUpperCase(),
     resourceId: id,
     before: Object.fromEntries(
@@ -141,8 +141,8 @@ export async function addDependency(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "ADD_DEPENDENCY",
-    scope: "PROJECT" as const,
+    operationName: 'ADD_DEPENDENCY',
+    scope: 'PROJECT' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const payload = { kind, ...input };
@@ -154,12 +154,12 @@ export async function addDependency(
   );
   await assertScheduleEditable(manager, projectId, kind, input.successorId);
   const table =
-    kind === "task" ? "task_dependencies" : "checklist_dependencies";
+    kind === 'task' ? 'task_dependencies' : 'checklist_dependencies';
   const edge = requireFound(
     (
       await queryRows<{ id: string }>(
         manager,
-        `insert into ${table}(project_pkid,predecessor_pkid,successor_pkid,type,lag_days) values((select pkid from projects where id=$1),(select pkid from ${kind === "task" ? "tasks" : "checklist_entries"} where id=$2),(select pkid from ${kind === "task" ? "tasks" : "checklist_entries"} where id=$3),$4,$5) returning id`,
+        `insert into ${table}(project_pkid,predecessor_pkid,successor_pkid,type,lag_days) values((select pkid from projects where id=$1),(select pkid from ${kind === 'task' ? 'tasks' : 'checklist_entries'} where id=$2),(select pkid from ${kind === 'task' ? 'tasks' : 'checklist_entries'} where id=$3),$4,$5) returning id`,
         [
           projectId,
           input.predecessorId,
@@ -176,15 +176,15 @@ export async function addDependency(
       manager,
       projectId,
       userId,
-      "DEPENDENCY_ADDED",
+      'DEPENDENCY_ADDED',
     )),
   };
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
     taskId: access.task.id,
-    eventType: "DEPENDENCY_ADDED",
-    resourceType: "DEPENDENCY",
+    eventType: 'DEPENDENCY_ADDED',
+    resourceType: 'DEPENDENCY',
     resourceId: edge.id,
     after: input,
     metadata: result,
@@ -205,8 +205,8 @@ export async function deleteDependency(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "DELETE_DEPENDENCY",
-    scope: "PROJECT" as const,
+    operationName: 'DELETE_DEPENDENCY',
+    scope: 'PROJECT' as const,
     idempotencyKey: input.idempotencyKey,
   };
   const payload = { kind, id, ...input };
@@ -217,7 +217,7 @@ export async function deleteDependency(
     input.expectedRevision,
   );
   const table =
-    kind === "task" ? "task_dependencies" : "checklist_dependencies";
+    kind === 'task' ? 'task_dependencies' : 'checklist_dependencies';
   const edge = requireFound(
     (
       await queryRows<{ successor_id: string }>(
@@ -241,14 +241,14 @@ export async function deleteDependency(
     manager,
     projectId,
     userId,
-    "DEPENDENCY_REMOVED",
+    'DEPENDENCY_REMOVED',
   );
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
-    visibility: "PROJECT",
-    eventType: "DEPENDENCY_REMOVED",
-    resourceType: "DEPENDENCY",
+    visibility: 'PROJECT',
+    eventType: 'DEPENDENCY_REMOVED',
+    resourceType: 'DEPENDENCY',
     resourceId: id,
     before: edge,
     metadata: result,

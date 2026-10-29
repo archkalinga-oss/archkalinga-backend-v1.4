@@ -1,9 +1,9 @@
 // Explicit public allowlist for ChangeRequestsController_read; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
-import { ReadChangeRequestResponseDocumentsItemSerializer } from "./read-change-request-response-documents-item-serializer.js";
-import { ReadChangeRequestResponseReviewsItemSerializer } from "./read-change-request-response-reviews-item-serializer.js";
-import { ReadChangeRequestResponseCapabilitiesSerializer } from "./read-change-request-response-capabilities-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import { ReadChangeRequestResponseDocumentsItemSerializer } from './read-change-request-response-documents-item-serializer.js';
+import { ReadChangeRequestResponseReviewsItemSerializer } from './read-change-request-response-reviews-item-serializer.js';
+import { ReadChangeRequestResponseCapabilitiesSerializer } from './read-change-request-response-capabilities-serializer.js';
 
 @Exclude()
 export class ReadChangeRequestResponseSerializer extends PublicIdentitySerializer {

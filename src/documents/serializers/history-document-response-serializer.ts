@@ -1,8 +1,8 @@
 // Explicit public allowlist for DocumentsController_history; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { ListDocumentResponseItemDocumentSerializer } from "./list-document-response-item-document-serializer.js";
-import { HistoryDocumentResponseVersionsItemSerializer } from "./history-document-response-versions-item-serializer.js";
-import { ListDocumentResponseItemDefinitionSerializer } from "./list-document-response-item-definition-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { ListDocumentResponseItemDocumentSerializer } from './list-document-response-item-document-serializer.js';
+import { HistoryDocumentResponseVersionsItemSerializer } from './history-document-response-versions-item-serializer.js';
+import { ListDocumentResponseItemDefinitionSerializer } from './list-document-response-item-definition-serializer.js';
 
 @Exclude()
 export class HistoryDocumentResponseSerializer {

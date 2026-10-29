@@ -1,4 +1,4 @@
-import { Type } from "class-transformer";
+import { Type } from 'class-transformer';
 import {
   ValidateIf,
   ArrayMaxSize,
@@ -10,7 +10,7 @@ import {
   Length,
   Min,
   ValidateNested,
-} from "class-validator";
+} from 'class-validator';
 
 export class RevisionDto {
   @IsInt() @Min(1) expectedRevision!: number;

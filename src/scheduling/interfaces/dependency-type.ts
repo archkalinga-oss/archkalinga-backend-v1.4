@@ -1,1 +1,1 @@
-export type DependencyType = "FS" | "SS" | "FF" | "SF";
+export type DependencyType = 'FS' | 'SS' | 'FF' | 'SF';

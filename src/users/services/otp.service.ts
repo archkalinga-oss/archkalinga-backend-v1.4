@@ -1,41 +1,41 @@
-import { userSessionRead } from "../queries/relation-reads.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { readEnvironment } from "../../configuration/environment.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { User } from "../entities/user.entity.js";
-import { UserSession } from "../entities/user-session.entity.js";
-import { hashToken, verifyToken } from "../security/token-crypto.js";
-import { issueTokens, lockActor } from "./session.service.js";
+import { userSessionRead } from '../queries/relation-reads.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { readEnvironment } from '../../configuration/environment.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { User } from '../entities/user.entity.js';
+import { UserSession } from '../entities/user-session.entity.js';
+import { hashToken, verifyToken } from '../security/token-crypto.js';
+import { issueTokens, lockActor } from './session.service.js';
 import {
   assertRecentReauthentication,
   assertSessionActive,
   loginFailure,
-} from "../rules/session-rules.js";
-import type { ActorContext } from "../interfaces/actor-context.js";
+} from '../rules/session-rules.js';
+import type { ActorContext } from '../interfaces/actor-context.js';
 
 @Injectable()
 export class OtpService {
   constructor(@Inject(Database) private readonly database: Database) {}
 
   async validate(challenge: string, code: string) {
-    const claims = await verifyToken(challenge, "otp", readEnvironment());
+    const claims = await verifyToken(challenge, 'otp', readEnvironment());
     const result = await this.database.transaction(async (manager) => {
       const user = requireFound(
         await manager.findOne(User, {
           where: { id: claims.sub },
-          lock: { mode: "pessimistic_write" },
+          lock: { mode: 'pessimistic_write' },
         }),
       );
       const session = await manager.findOne(UserSession, {
         ...userSessionRead,
 
         where: { id: claims.sid, user: { pkid: user.pkid } },
-        lock: { mode: "pessimistic_write", tables: ["user_sessions"] },
+        lock: { mode: 'pessimistic_write', tables: ['user_sessions'] },
       });
-      if (!session || !session.refreshTokenHash.startsWith("otp:"))
-        throw new DomainError("INVALID_OTP", 401);
+      if (!session || !session.refreshTokenHash.startsWith('otp:'))
+        throw new DomainError('INVALID_OTP', 401);
       assertSessionActive(
         {
           userDisabledAt: user.disabledAt,
@@ -47,7 +47,7 @@ export class OtpService {
         claims.generation,
       );
       if (user.lockedUntil && user.lockedUntil > new Date())
-        throw new DomainError("LOGIN_LOCKED", 429);
+        throw new DomainError('LOGIN_LOCKED', 429);
       if (
         session.refreshTokenHash !== `otp:${hashToken(`${session.id}:${code}`)}`
       ) {
@@ -56,7 +56,7 @@ export class OtpService {
           { id: user.id },
           loginFailure(user.failedLoginCount),
         );
-        return new DomainError("INVALID_OTP", 401);
+        return new DomainError('INVALID_OTP', 401);
       }
       const tokens = await issueTokens(
         user.id,
@@ -82,10 +82,10 @@ export class OtpService {
       );
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: user.id,
-        eventType: "SESSION_CREATED",
-        resourceType: "SESSION",
+        eventType: 'SESSION_CREATED',
+        resourceType: 'SESSION',
         resourceId: session.id,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
       });
       return tokens;
     });
@@ -108,10 +108,10 @@ export class OtpService {
       );
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: actor.userId,
-        eventType: "TWO_FACTOR_CHANGED",
-        resourceType: "USER",
+        eventType: 'TWO_FACTOR_CHANGED',
+        resourceType: 'USER',
         resourceId: actor.userId,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
         metadata: { enabled },
       });
     });

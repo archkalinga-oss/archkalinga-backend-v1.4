@@ -1,1 +1,1 @@
-export type ActiveStage = "TODO" | "IN_PROGRESS";
+export type ActiveStage = 'TODO' | 'IN_PROGRESS';

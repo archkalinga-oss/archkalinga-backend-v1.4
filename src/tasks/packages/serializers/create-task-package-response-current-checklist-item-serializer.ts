@@ -1,8 +1,8 @@
 // Explicit public allowlist for PackageController_create.properties.current.properties.checklist.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../../common/serializers/public-identity.serializer.js";
-import { CreateTaskPackageResponseCurrentChecklistItemProgressSerializer } from "./create-task-package-response-current-checklist-item-progress-serializer.js";
-import { CreateTaskPackageResponseCurrentChecklistItemCapabilitiesItemSerializer } from "./create-task-package-response-current-checklist-item-capabilities-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
+import { CreateTaskPackageResponseCurrentChecklistItemProgressSerializer } from './create-task-package-response-current-checklist-item-progress-serializer.js';
+import { CreateTaskPackageResponseCurrentChecklistItemCapabilitiesItemSerializer } from './create-task-package-response-current-checklist-item-capabilities-item-serializer.js';
 
 @Exclude()
 export class CreateTaskPackageResponseCurrentChecklistItemSerializer extends PublicIdentitySerializer {
@@ -12,10 +12,10 @@ export class CreateTaskPackageResponseCurrentChecklistItemSerializer extends Pub
 
   @Expose()
   advisories!: Array<
-    | "UNFINISHED_PREDECESSOR"
-    | "BEFORE_PLANNED_START"
-    | "PLANNED_FINISH_PASSED"
-    | "DEADLINE_RISK"
+    | 'UNFINISHED_PREDECESSOR'
+    | 'BEFORE_PLANNED_START'
+    | 'PLANNED_FINISH_PASSED'
+    | 'DEADLINE_RISK'
   >;
 
   @Expose()

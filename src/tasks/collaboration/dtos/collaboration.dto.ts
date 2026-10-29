@@ -1,4 +1,4 @@
-import { Type, Transform } from "class-transformer";
+import { Type, Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
@@ -11,7 +11,7 @@ import {
   MaxLength,
   Min,
   MinLength,
-} from "class-validator";
+} from 'class-validator';
 
 export class CollaborationPageDto {
   @Type(() => Number) @IsInt() @Min(0) @Max(100000) offset = 0;
@@ -20,7 +20,7 @@ export class CollaborationPageDto {
 
 export class ProjectViewDto extends CollaborationPageDto {
   @IsOptional()
-  @IsIn(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"])
+  @IsIn(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'])
   stage?: string;
   @IsOptional() @IsUUID() statusId?: string;
   @IsOptional() @IsUUID() taskTypeId?: string;
@@ -31,14 +31,14 @@ export class ProjectViewDto extends CollaborationPageDto {
   @IsOptional() @IsUUID() assigneeMembershipId?: string;
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @MaxLength(200)
   search?: string;
-  @IsIn(["rank", "title", "createdAt"]) sortBy: "rank" | "title" | "createdAt" =
-    "rank";
-  @IsIn(["asc", "desc"]) sortOrder: "asc" | "desc" = "asc";
+  @IsIn(['rank', 'title', 'createdAt']) sortBy: 'rank' | 'title' | 'createdAt' =
+    'rank';
+  @IsIn(['asc', 'desc']) sortOrder: 'asc' | 'desc' = 'asc';
 }
 
 export class TaskSearchDto extends CollaborationPageDto {

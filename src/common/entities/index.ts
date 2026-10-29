@@ -1,1 +1,1 @@
-export { NumericEntity } from "./base.entity.js";
+export { NumericEntity } from './base.entity.js';

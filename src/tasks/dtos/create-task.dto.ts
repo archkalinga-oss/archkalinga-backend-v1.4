@@ -1,9 +1,9 @@
 import {
   TaskDescriptionValidator,
   normalizeTaskDescription,
-} from "./task-description.js";
-import type { JsonValue } from "../../database/interfaces/json-value.js";
-import { Transform, Type } from "class-transformer";
+} from './task-description.js';
+import type { JsonValue } from '../../database/interfaces/json-value.js';
+import { Transform, Type } from 'class-transformer';
 import {
   ValidateIf,
   Validate,
@@ -22,7 +22,7 @@ import {
   MaxLength,
   Min,
   ValidateNested,
-} from "class-validator";
+} from 'class-validator';
 
 export class AssignedMemberDto {
   @IsUUID() userId!: string;
@@ -30,7 +30,7 @@ export class AssignedMemberDto {
 
 export class ChecklistEntryDto {
   @IsString() @Length(1, 1000) title!: string;
-  @IsString() @MaxLength(10000) description = "";
+  @IsString() @MaxLength(10000) description = '';
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsInt()
   @Min(0)
@@ -40,7 +40,7 @@ export class ChecklistEntryDto {
 
 export class ChecklistItemDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 500)
@@ -51,8 +51,8 @@ export class ChecklistItemDto {
 export class TaskDependencyDto {
   @IsUUID() dependsOnTaskId!: string;
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
-  @IsIn(["FS", "SS", "FF", "SF"])
-  dependencyType?: "FS" | "SS" | "FF" | "SF";
+  @IsIn(['FS', 'SS', 'FF', 'SF'])
+  dependencyType?: 'FS' | 'SS' | 'FF' | 'SF';
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsInt()
   @Min(-10000)
@@ -62,14 +62,14 @@ export class TaskDependencyDto {
 
 export class CreateTaskDto {
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 300)
   title!: string;
   @Transform(({ value }: { value: unknown }) => normalizeTaskDescription(value))
   @Validate(TaskDescriptionValidator)
-  description: JsonValue = "";
+  description: JsonValue = '';
   @IsOptional() @IsUUID() parentTaskId?: string | null;
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsArray()
@@ -115,7 +115,7 @@ export class CreateTaskDto {
   plannedEndDate?: string | null;
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(1, 1000)

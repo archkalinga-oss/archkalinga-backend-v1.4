@@ -1,14 +1,14 @@
-import "reflect-metadata";
-import { randomUUID } from "node:crypto";
-import { beforeAll, afterAll, expect, it } from "vitest";
-import { isolatedDatabase } from "./support/isolated-database.js";
-import { Database } from "../src/database/database.js";
-import { WorkspacesService } from "../src/workspaces/services/workspaces.service.js";
-import { ProjectsService } from "../src/projects/services/projects.service.js";
-import { NotificationsService } from "../src/notifications/services/notifications.service.js";
-import { NotificationQueryDto } from "../src/notifications/dtos/notification-query.dto.js";
-import { serializeOperationResponse } from "../src/common/serializers/serialize-response.js";
-import type { ActorContext } from "../src/users/interfaces/actor-context.js";
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import { beforeAll, afterAll, expect, it } from 'vitest';
+import { isolatedDatabase } from './support/isolated-database.js';
+import { Database } from '../src/database/database.js';
+import { WorkspacesService } from '../src/workspaces/services/workspaces.service.js';
+import { ProjectsService } from '../src/projects/services/projects.service.js';
+import { NotificationsService } from '../src/notifications/services/notifications.service.js';
+import { NotificationQueryDto } from '../src/notifications/dtos/notification-query.dto.js';
+import { serializeOperationResponse } from '../src/common/serializers/serialize-response.js';
+import type { ActorContext } from '../src/users/interfaces/actor-context.js';
 
 let database: Awaited<ReturnType<typeof isolatedDatabase>>;
 
@@ -29,7 +29,7 @@ let projectId: string;
 beforeAll(async () => {
   database = await isolatedDatabase();
   const db = new Database();
-  Object.defineProperty(db, "dataSource", { value: database.source });
+  Object.defineProperty(db, 'dataSource', { value: database.source });
   service = new NotificationsService(db);
   for (const account of [actor, outsider]) {
     await database.source.query(
@@ -46,12 +46,12 @@ beforeAll(async () => {
     );
   }
   const workspace = await new WorkspacesService(db).create(actor.userId, {
-    name: "Inbox relations",
+    name: 'Inbox relations',
   });
   const project = await new ProjectsService(db).create(
     actor.userId,
     workspace.id,
-    { name: "Inbox project", timezone: "UTC" },
+    { name: 'Inbox project', timezone: 'UTC' },
   );
   projectId = project.id;
   await database.source.query(
@@ -68,7 +68,7 @@ afterAll(async () => {
   await database?.close();
 });
 
-it("loads only selected relation identities and preserves UUID pagination output and null relations", async () => {
+it('loads only selected relation identities and preserves UUID pagination output and null relations', async () => {
   const input = new NotificationQueryDto();
   input.limit = 1;
   const result = await service.list(actor, input);
@@ -82,10 +82,10 @@ it("loads only selected relation identities and preserves UUID pagination output
   });
   expect(result.nextCursor).toBe(notificationId);
   const output = serializeOperationResponse(
-    "NotificationsController_list",
+    'NotificationsController_list',
     result,
   );
-  expect(output).toHaveProperty("items.0.taskId", null);
+  expect(output).toHaveProperty('items.0.taskId', null);
   expect(JSON.stringify(output)).not.toMatch(
     /pkid|password|refreshTokenHash|private-session/,
   );
@@ -95,16 +95,16 @@ it("loads only selected relation identities and preserves UUID pagination output
 
 it("authorizes mark through the user relation and rejects a different user's UUID", async () => {
   await expect(
-    service.mark(outsider, notificationId, "READ"),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    service.mark(outsider, notificationId, 'READ'),
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   expect(
     (await service.list(outsider, new NotificationQueryDto())).items,
   ).toEqual([]);
-  await service.mark(actor, notificationId, "READ");
+  await service.mark(actor, notificationId, 'READ');
   expect(
     (await service.list(actor, new NotificationQueryDto())).items[0]?.readAt,
   ).toBeInstanceOf(Date);
-  await service.mark(actor, notificationId, "DISMISS");
+  await service.mark(actor, notificationId, 'DISMISS');
   expect((await service.list(actor, new NotificationQueryDto())).items).toEqual(
     [],
   );

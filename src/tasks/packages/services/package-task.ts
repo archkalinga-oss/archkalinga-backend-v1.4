@@ -1,15 +1,15 @@
-import { Task } from "../../entities/task.entity.js";
-import { Project } from "../../../projects/entities/project.entity.js";
-import { In, type EntityManager } from "typeorm";
-import { requireFound } from "../../../common/errors/domain-error.js";
-import { requestHash } from "../../../request-retries/request-hash.js";
-import { ChecklistEntry } from "../../../checklists/entities/checklist-entry.entity.js";
-import { ChecklistDependency } from "../../../scheduling/entities/checklist-dependency.entity.js";
-import { TaskDependency } from "../../../scheduling/entities/task-dependency.entity.js";
-import { requireTaskAccess } from "../../queries/access.js";
-import { createTask } from "../../services/create-task.js";
-import { branchChecklistEntry } from "../../services/branch-checklist-entry.js";
-import type { PackageDto } from "../dtos/package.dto.js";
+import { Task } from '../../entities/task.entity.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { In, type EntityManager } from 'typeorm';
+import { requireFound } from '../../../common/errors/domain-error.js';
+import { requestHash } from '../../../request-retries/request-hash.js';
+import { ChecklistEntry } from '../../../checklists/entities/checklist-entry.entity.js';
+import { ChecklistDependency } from '../../../scheduling/entities/checklist-dependency.entity.js';
+import { TaskDependency } from '../../../scheduling/entities/task-dependency.entity.js';
+import { requireTaskAccess } from '../../queries/access.js';
+import { createTask } from '../../services/create-task.js';
+import { branchChecklistEntry } from '../../services/branch-checklist-entry.js';
+import type { PackageDto } from '../dtos/package.dto.js';
 
 export async function createPackageTask(
   manager: EntityManager,
@@ -36,8 +36,8 @@ export async function createPackageTask(
       },
       { recalculate: false },
     );
-    if (typeof branched.childTaskId !== "string")
-      throw new Error("Invalid child task result");
+    if (typeof branched.childTaskId !== 'string')
+      throw new Error('Invalid child task result');
     taskId = branched.childTaskId;
   } else
     taskId = (
@@ -71,7 +71,7 @@ export async function savePackageSchedulingInputs(
 ) {
   const entries = await manager.find(ChecklistEntry, {
     where: { task: { id: taskId }, project: { id: projectId } },
-    order: { rank: "ASC", id: "ASC" },
+    order: { rank: 'ASC', id: 'ASC' },
   });
   const entryIds = new Map<string, string>();
   for (const [rank, entryInput] of input.checklists.entries()) {
@@ -90,7 +90,7 @@ export async function savePackageSchedulingInputs(
     );
   }
   await manager.query(
-    "update tasks set description=$2::jsonb,duration_days=coalesce($3,duration_days),earliest_start_date=coalesce($4,earliest_start_date),manual_start_date=coalesce($5,manual_start_date),manual_finish_date=coalesce($6,manual_finish_date) where id=$1",
+    'update tasks set description=$2::jsonb,duration_days=coalesce($3,duration_days),earliest_start_date=coalesce($4,earliest_start_date),manual_start_date=coalesce($5,manual_start_date),manual_finish_date=coalesce($6,manual_finish_date) where id=$1',
     [
       taskId,
       JSON.stringify(input.task.description),

@@ -1,8 +1,8 @@
-import { DomainError } from "../../common/errors/domain-error.js";
+import { DomainError } from '../../common/errors/domain-error.js';
 
-import type { SessionFacts } from "../interfaces/session-facts.js";
+import type { SessionFacts } from '../interfaces/session-facts.js';
 
-export type { SessionFacts } from "../interfaces/session-facts.js";
+export type { SessionFacts } from '../interfaces/session-facts.js';
 
 export function assertSessionActive(
   facts: SessionFacts,
@@ -16,7 +16,7 @@ export function assertSessionActive(
     facts.userGeneration !== generation ||
     facts.sessionGeneration !== generation
   ) {
-    throw new DomainError("SESSION_REVOKED", 401);
+    throw new DomainError('SESSION_REVOKED', 401);
   }
 }
 
@@ -28,7 +28,7 @@ export function assertRecentReauthentication(
     !reauthenticatedAt ||
     now.getTime() - reauthenticatedAt.getTime() > 5 * 60_000
   ) {
-    throw new DomainError("REAUTHENTICATION_REQUIRED", 403);
+    throw new DomainError('REAUTHENTICATION_REQUIRED', 403);
   }
 }
 

@@ -1,35 +1,35 @@
 import {
   publicTaskDependencyFields,
   taskDependencyResponseRelations,
-} from "../../../scheduling/queries/public-task-dependency-fields.js";
+} from '../../../scheduling/queries/public-task-dependency-fields.js';
 import {
   publicChecklistDependencyFields,
   checklistDependencyResponseRelations,
-} from "../../../scheduling/queries/public-checklist-dependency-fields.js";
-import { DomainError } from "../../../common/errors/domain-error.js";
-import { In, IsNull, type EntityManager } from "typeorm";
-import { visibleTasks } from "../../queries/read-tasks.js";
-import { loadProjectProgress } from "../../queries/calculate-project-progress.js";
-import { requireProjectAccess, hasPermission } from "../../queries/access.js";
-import { Task } from "../../entities/task.entity.js";
-import { ChecklistEntry } from "../../../checklists/entities/checklist-entry.entity.js";
-import { TaskDependency } from "../../../scheduling/entities/task-dependency.entity.js";
-import { ChecklistDependency } from "../../../scheduling/entities/checklist-dependency.entity.js";
-import { queryRows } from "../../../database/query.js";
-import { filterVisibleTasks } from "./view-filters.js";
-import { treeItems } from "./tree.js";
-import { checklistBoard } from "./board.js";
+} from '../../../scheduling/queries/public-checklist-dependency-fields.js';
+import { DomainError } from '../../../common/errors/domain-error.js';
+import { In, IsNull, type EntityManager } from 'typeorm';
+import { visibleTasks } from '../../queries/read-tasks.js';
+import { loadProjectProgress } from '../../queries/calculate-project-progress.js';
+import { requireProjectAccess, hasPermission } from '../../queries/access.js';
+import { Task } from '../../entities/task.entity.js';
+import { ChecklistEntry } from '../../../checklists/entities/checklist-entry.entity.js';
+import { TaskDependency } from '../../../scheduling/entities/task-dependency.entity.js';
+import { ChecklistDependency } from '../../../scheduling/entities/checklist-dependency.entity.js';
+import { queryRows } from '../../../database/query.js';
+import { filterVisibleTasks } from './view-filters.js';
+import { treeItems } from './tree.js';
+import { checklistBoard } from './board.js';
 import type {
   ProjectViewDto,
   TaskSearchDto,
   CollaborationPageDto,
-} from "../dtos/collaboration.dto.js";
+} from '../dtos/collaboration.dto.js';
 
 export async function getProjectView(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  kind: "tree" | "board",
+  kind: 'tree' | 'board',
   input: ProjectViewDto,
 ) {
   const visible = await visibleTasks(manager, projectId, userId);
@@ -40,9 +40,9 @@ export async function getProjectView(
     visible,
     progress,
     input,
-    kind === "board",
+    kind === 'board',
   );
-  if (kind === "board")
+  if (kind === 'board')
     return checklistBoard(
       manager,
       projectId,
@@ -73,15 +73,15 @@ export async function searchTasks(
   );
   if (!ids.length) return { items: [] };
   const items = await manager
-    .createQueryBuilder(Task, "task")
-    .select(["task.id", "task.title"])
-    .where("task.id in (:...ids)", { ids })
+    .createQueryBuilder(Task, 'task')
+    .select(['task.id', 'task.title'])
+    .where('task.id in (:...ids)', { ids })
     .andWhere(
       "to_tsvector('simple',task.title||' '||case when jsonb_typeof(task.description)='string' then task.description #>> '{}' else jsonb_path_query_array(task.description,'$.**.text')::text end) @@ plainto_tsquery('simple',:query)",
       { query: input.q },
     )
-    .orderBy("task.rank", "ASC")
-    .addOrderBy("task.id", "ASC")
+    .orderBy('task.rank', 'ASC')
+    .addOrderBy('task.id', 'ASC')
     .skip(input.offset)
     .take(input.limit)
     .getMany();
@@ -114,7 +114,7 @@ export async function getProjectDependencies(
           predecessor: { id: In(visible) },
           successor: { id: In(visible) },
         },
-        order: { id: "ASC" },
+        order: { id: 'ASC' },
         take: 10001,
       })
     : [];
@@ -127,12 +127,12 @@ export async function getProjectDependencies(
           predecessor: { id: In(entryIds) },
           successor: { id: In(entryIds) },
         },
-        order: { id: "ASC" },
+        order: { id: 'ASC' },
         take: 10001,
       })
     : [];
   if (tasks.length + checklist.length > 10000)
-    throw new DomainError("DEPENDENCY_GRAPH_LIMIT", 422);
+    throw new DomainError('DEPENDENCY_GRAPH_LIMIT', 422);
   return {
     tasks: tasks.map(publicTaskDependencyFields),
     checklist: checklist.map(publicChecklistDependencyFields),
@@ -161,7 +161,7 @@ export async function listProjectActivity(
     [
       projectId,
       visible,
-      hasPermission(access.permissions, "tasks.read_all"),
+      hasPermission(access.permissions, 'tasks.read_all'),
       input.offset,
       input.limit,
     ],

@@ -1,12 +1,12 @@
 import {
   publicAuditSnapshot,
   publicAuditMetadata,
-} from "./public-audit-snapshot.js";
-import { randomUUID } from "node:crypto";
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../database/query.js";
-import { requireFound } from "../common/errors/domain-error.js";
-import type { ActivityInput } from "./interfaces/activity-input.js";
+} from './public-audit-snapshot.js';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../database/query.js';
+import { requireFound } from '../common/errors/domain-error.js';
+import type { ActivityInput } from './interfaces/activity-input.js';
 
 export async function recordActivityAndQueueDelivery(
   manager: EntityManager,
@@ -20,7 +20,7 @@ export async function recordActivityAndQueueDelivery(
           (
             await queryRows<{ workspace_id: string }>(
               manager,
-              "select workspace_id from projects_uuid_rows where id=$1",
+              'select workspace_id from projects_uuid_rows where id=$1',
               [input.projectId],
             )
           )[0],
@@ -37,7 +37,7 @@ export async function recordActivityAndQueueDelivery(
       input.eventType,
       input.resourceType,
       input.resourceId,
-      input.visibility ?? "TASK",
+      input.visibility ?? 'TASK',
       input.taskId ?? null,
       JSON.stringify(publicAuditSnapshot(input.resourceType, input.before)),
       JSON.stringify(publicAuditSnapshot(input.resourceType, input.after)),

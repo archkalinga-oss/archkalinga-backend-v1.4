@@ -1,25 +1,25 @@
-import { requestMessageResponse } from "../queries/request-message-response.js";
-import { changeRequestThreadMessageRead } from "../queries/relation-reads.js";
-import { changeRequestMessageAttachmentRead } from "../queries/relation-reads.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import { IsNull, type EntityManager } from "typeorm";
-import { ChangeRequestThreadMessage } from "../entities/change-request-thread-message.entity.js";
-import { ChangeRequestMessageAttachment } from "../entities/change-request-message-attachment.entity.js";
-import { getChangeRequestAccess } from "../queries/access.js";
-import { isFinalRequestStatus } from "../workflows/change-request.workflow.js";
+import { requestMessageResponse } from '../queries/request-message-response.js';
+import { changeRequestThreadMessageRead } from '../queries/relation-reads.js';
+import { changeRequestMessageAttachmentRead } from '../queries/relation-reads.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import { IsNull, type EntityManager } from 'typeorm';
+import { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
+import { ChangeRequestMessageAttachment } from '../entities/change-request-message-attachment.entity.js';
+import { getChangeRequestAccess } from '../queries/access.js';
+import { isFinalRequestStatus } from '../workflows/change-request.workflow.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import type {
   AddRequestMessageDto,
   EditRequestMessageDto,
-} from "../dtos/change-request.dto.js";
-import type { MessageFile } from "../interfaces/message-file.js";
+} from '../dtos/change-request.dto.js';
+import type { MessageFile } from '../interfaces/message-file.js';
 
 export async function addChangeRequestMessage(
   manager: EntityManager,
@@ -38,8 +38,8 @@ export async function addChangeRequestMessage(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "CHANGE_REQUEST_MESSAGE",
-    scope: "TASK" as const,
+    operationName: 'CHANGE_REQUEST_MESSAGE',
+    scope: 'TASK' as const,
     taskId: access.task.id,
     idempotencyKey: input.idempotencyKey,
   };
@@ -59,9 +59,9 @@ export async function addChangeRequestMessage(
   if (previous !== undefined) return { result: previous, replayed: true };
   assertRevision(access.request.revision, input.expectedRevision);
   if (isFinalRequestStatus(access.request.status))
-    throw new DomainError("REOPEN_REQUEST_FIRST");
+    throw new DomainError('REOPEN_REQUEST_FIRST');
   if (!input.body.trim() && !file)
-    throw new DomainError("MESSAGE_CONTENT_REQUIRED", 400);
+    throw new DomainError('MESSAGE_CONTENT_REQUIRED', 400);
   const message = await manager.save(
     ChangeRequestThreadMessage,
     manager.create(ChangeRequestThreadMessage, {
@@ -88,8 +88,8 @@ export async function addChangeRequestMessage(
     projectId,
     workspaceId: access.project.workspaceId,
     taskId: access.task.id,
-    eventType: "CHANGE_REQUEST_MESSAGE_ADDED",
-    resourceType: "CHANGE_REQUEST",
+    eventType: 'CHANGE_REQUEST_MESSAGE_ADDED',
+    resourceType: 'CHANGE_REQUEST',
     resourceId: requestId,
     after: {
       messageId: message.id,
@@ -130,19 +130,19 @@ export async function updateChangeRequestMessage(
     }),
   );
   if (requireFound(before.author).id !== userId)
-    throw new DomainError("MESSAGE_AUTHOR_REQUIRED", 403);
+    throw new DomainError('MESSAGE_AUTHOR_REQUIRED', 403);
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "EDIT_REQUEST_MESSAGE",
-    scope: "TASK" as const,
+    operationName: 'EDIT_REQUEST_MESSAGE',
+    scope: 'TASK' as const,
     taskId: access.task.id,
     idempotencyKey: input.idempotencyKey,
   };
   const payload = { requestId, messageId, ...input };
   const previous = await findSavedRequestResult(manager, scope, payload);
   if (previous !== undefined) return previous;
-  if (before.deletedAt) throw new DomainError("MESSAGE_DELETED", 410);
+  if (before.deletedAt) throw new DomainError('MESSAGE_DELETED', 410);
   assertRevision(before.revision, input.expectedRevision);
   await manager.update(
     ChangeRequestThreadMessage,
@@ -173,9 +173,9 @@ export async function updateChangeRequestMessage(
     taskId: access.task.id,
     eventType:
       input.body === null
-        ? "CHANGE_REQUEST_MESSAGE_DELETED"
-        : "CHANGE_REQUEST_MESSAGE_EDITED",
-    resourceType: "CHANGE_REQUEST_MESSAGE",
+        ? 'CHANGE_REQUEST_MESSAGE_DELETED'
+        : 'CHANGE_REQUEST_MESSAGE_EDITED',
+    resourceType: 'CHANGE_REQUEST_MESSAGE',
     resourceId: messageId,
     before: requestMessageResponse(before),
     after: requestMessageResponse(after),
@@ -213,6 +213,6 @@ export async function requestAttachmentAccess(
     userId,
   );
   if (attachment.tombstonedAt || message.deletedAt)
-    throw new DomainError("ATTACHMENT_UNAVAILABLE", 410);
+    throw new DomainError('ATTACHMENT_UNAVAILABLE', 410);
   return attachment;
 }

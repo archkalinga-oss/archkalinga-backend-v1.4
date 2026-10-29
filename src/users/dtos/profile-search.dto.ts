@@ -1,6 +1,6 @@
-import { IsBoolean, IsString, Length } from "class-validator";
-import { Transform } from "class-transformer";
-import { ListUsersDto } from "./account.dto.js";
+import { IsBoolean, IsString, Length } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { ListUsersDto } from './account.dto.js';
 
 export class ProfileSearchDto extends ListUsersDto {
   constructor() {
@@ -9,7 +9,7 @@ export class ProfileSearchDto extends ListUsersDto {
   }
 
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === "string" ? value.trim() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
   @Length(2, 80)

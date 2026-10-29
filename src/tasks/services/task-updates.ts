@@ -1,38 +1,38 @@
-import { taskUserReferences } from "../queries/task-user-references.js";
-import { findTaskByPublicId } from "../queries/task-entities.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Project } from "../../projects/entities/project.entity.js";
-import type { EntityManager } from "typeorm";
-import { Task } from "../entities/task.entity.js";
-import { TaskAssignee } from "../entities/task-assignee.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { ProjectStatus } from "../../projects/entities/project-status.entity.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+import { taskUserReferences } from '../queries/task-user-references.js';
+import { findTaskByPublicId } from '../queries/task-entities.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Project } from '../../projects/entities/project.entity.js';
+import type { EntityManager } from 'typeorm';
+import { Task } from '../entities/task.entity.js';
+import { TaskAssignee } from '../entities/task-assignee.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { ProjectStatus } from '../../projects/entities/project-status.entity.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   requireTaskAccess,
   requireManager,
   validateAssignees,
-} from "../queries/access.js";
+} from '../queries/access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { recalculateProject } from "../../scheduling/services/recalculate-project.js";
-import { resolveMemberships, assertOpenParent } from "./create-task.js";
+} from '../../request-retries/saved-request-results.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { recalculateProject } from '../../scheduling/services/recalculate-project.js';
+import { resolveMemberships, assertOpenParent } from './create-task.js';
 import type {
   AssignTaskDto,
   ChangeTaskReporteeDto,
   UpdateTaskDto,
   AddChecklistEntryDto,
-} from "../dtos/task-mutation.dto.js";
+} from '../dtos/task-mutation.dto.js';
 
 export type TaskUpdate =
-  | { operationName: "ASSIGN_TASK"; input: AssignTaskDto }
-  | { operationName: "CHANGE_REPORTEE"; input: ChangeTaskReporteeDto }
-  | { operationName: "UPDATE_TASK"; input: UpdateTaskDto }
-  | { operationName: "ADD_CHECKLIST_ITEM"; input: AddChecklistEntryDto };
+  | { operationName: 'ASSIGN_TASK'; input: AssignTaskDto }
+  | { operationName: 'CHANGE_REPORTEE'; input: ChangeTaskReporteeDto }
+  | { operationName: 'UPDATE_TASK'; input: UpdateTaskDto }
+  | { operationName: 'ADD_CHECKLIST_ITEM'; input: AddChecklistEntryDto };
 
 export async function applyTaskUpdate(
   manager: EntityManager,
@@ -47,13 +47,13 @@ export async function applyTaskUpdate(
   const scope = {
     projectId,
     actorUserId: userId,
-    scope: "TASK" as const,
+    scope: 'TASK' as const,
     taskId,
     operationName: {
-      ASSIGN_TASK: "TASK_ASSIGN",
-      CHANGE_REPORTEE: "TASK_REPORTEE",
-      UPDATE_TASK: "TASK_EDIT",
-      ADD_CHECKLIST_ITEM: "CHECKLIST_ADD",
+      ASSIGN_TASK: 'TASK_ASSIGN',
+      CHANGE_REPORTEE: 'TASK_REPORTEE',
+      UPDATE_TASK: 'TASK_EDIT',
+      ADD_CHECKLIST_ITEM: 'CHECKLIST_ADD',
     }[operationName],
     idempotencyKey: input.idempotencyKey,
   };
@@ -62,7 +62,7 @@ export async function applyTaskUpdate(
   requireManager(access);
   assertRevision(access.task.revision, input.expectedRevision);
   switch (operation.operationName) {
-    case "ASSIGN_TASK": {
+    case 'ASSIGN_TASK': {
       const users = await resolveMemberships(
         manager,
         projectId,
@@ -83,12 +83,12 @@ export async function applyTaskUpdate(
         });
       break;
     }
-    case "CHANGE_REPORTEE": {
+    case 'CHANGE_REPORTEE': {
       const [reportee] = await resolveMemberships(manager, projectId, [
         operation.input.membershipId,
       ]);
       if (!reportee)
-        throw new DomainError("ACTIVE_PROJECT_MEMBER_REQUIRED", 400);
+        throw new DomainError('ACTIVE_PROJECT_MEMBER_REQUIRED', 400);
       await validateAssignees(manager, projectId, [reportee]);
       await manager.update(
         Task,
@@ -106,9 +106,9 @@ export async function applyTaskUpdate(
       );
       break;
     }
-    case "UPDATE_TASK":
+    case 'UPDATE_TASK':
       await manager.query(
-        "update tasks set title=coalesce($1,title),description=coalesce($2::jsonb,description) where id=$3",
+        'update tasks set title=coalesce($1,title),description=coalesce($2::jsonb,description) where id=$3',
         [
           operation.input.title ?? null,
           operation.input.description === undefined
@@ -118,13 +118,13 @@ export async function applyTaskUpdate(
         ],
       );
       break;
-    case "ADD_CHECKLIST_ITEM": {
+    case 'ADD_CHECKLIST_ITEM': {
       await assertOpenParent(manager, projectId, taskId);
       const todo = requireFound(
         await manager.findOneBy(ProjectStatus, {
           project: { id: projectId },
           canonical: true,
-          stage: "TODO",
+          stage: 'TODO',
         }),
       );
       const added = await manager.save(
@@ -146,11 +146,11 @@ export async function applyTaskUpdate(
           title: operation.input.title,
           description: operation.input.description,
           status: { pkid: todo.pkid },
-          effectiveStage: "TODO",
+          effectiveStage: 'TODO',
         }),
       );
       createdEntry = { itemId: added.id, revision: added.revision };
-      await recalculateProject(manager, projectId, userId, "CHECKLIST_ADDED");
+      await recalculateProject(manager, projectId, userId, 'CHECKLIST_ADDED');
       break;
     }
   }
@@ -164,12 +164,12 @@ export async function applyTaskUpdate(
     taskId,
     actorUserId: userId,
     eventType: {
-      ASSIGN_TASK: "TASK_ASSIGNED",
-      CHANGE_REPORTEE: "TASK_REPORTEE_CHANGED",
-      UPDATE_TASK: "TASK_UPDATED",
-      ADD_CHECKLIST_ITEM: "CHECKLIST_CREATED",
+      ASSIGN_TASK: 'TASK_ASSIGNED',
+      CHANGE_REPORTEE: 'TASK_REPORTEE_CHANGED',
+      UPDATE_TASK: 'TASK_UPDATED',
+      ADD_CHECKLIST_ITEM: 'CHECKLIST_CREATED',
     }[operationName],
-    resourceType: "TASK",
+    resourceType: 'TASK',
     resourceId: taskId,
   });
   const result = createdEntry ?? { taskId };

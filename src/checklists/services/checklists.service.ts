@@ -1,23 +1,23 @@
-import { lockIdentity } from "../../database/locks.js";
-import { updateChecklistEntry } from "./update-checklist-entry.js";
-import { saveReviewNote } from "./save-review-note.js";
+import { lockIdentity } from '../../database/locks.js';
+import { updateChecklistEntry } from './update-checklist-entry.js';
+import { saveReviewNote } from './save-review-note.js';
 import {
   submissionHistory,
   listChecklistSubmissions,
-} from "../queries/submission-history.js";
+} from '../queries/submission-history.js';
 import type {
   UpdateChecklistEntryDto,
   ReviewNoteDto,
-} from "../dtos/update-checklist-entry.dto.js";
-import { Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockProject } from "../../database/query.js";
-import { applyChecklistAction } from "../workflows/apply-checklist-action.js";
-import type { ChecklistActionDto } from "../dtos/checklist-action.dto.js";
+} from '../dtos/update-checklist-entry.dto.js';
+import { Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockProject } from '../../database/query.js';
+import { applyChecklistAction } from '../workflows/apply-checklist-action.js';
+import type { ChecklistActionDto } from '../dtos/checklist-action.dto.js';
 import type {
   ChecklistSubmissionListDto,
   SubmissionHistoryListDto,
-} from "../dtos/checklist-history.dto.js";
+} from '../dtos/checklist-history.dto.js';
 
 @Injectable()
 export class ChecklistsService {

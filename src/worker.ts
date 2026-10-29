@@ -1,17 +1,17 @@
-import "reflect-metadata";
-import "dotenv/config";
-import { Worker } from "bullmq";
-import { Database } from "./database/database.js";
-import { Storage } from "./file-storage/storage.js";
+import 'reflect-metadata';
+import 'dotenv/config';
+import { Worker } from 'bullmq';
+import { Database } from './database/database.js';
+import { Storage } from './file-storage/storage.js';
 import {
   DeliveryQueue,
   deliveryQueueName,
   redisConnection,
-} from "./event-delivery/queue.js";
-import { createEmailAdapter } from "./event-delivery/email.js";
-import { processDeliveryEvent } from "./event-delivery/process-event.js";
-import { enqueueDueEventDeliveries } from "./event-delivery/publisher.js";
-import { deliveryRedis, workerHeartbeat } from "./event-delivery/heartbeat.js";
+} from './event-delivery/queue.js';
+import { createEmailAdapter } from './event-delivery/email.js';
+import { processDeliveryEvent } from './event-delivery/process-event.js';
+import { enqueueDueEventDeliveries } from './event-delivery/publisher.js';
+import { deliveryRedis, workerHeartbeat } from './event-delivery/heartbeat.js';
 
 const heartbeatRedis = deliveryRedis();
 
@@ -31,22 +31,22 @@ const worker = new Worker(
     const value: unknown = job.data;
     if (
       !value ||
-      typeof value !== "object" ||
-      !("eventId" in value) ||
-      typeof value.eventId !== "string"
+      typeof value !== 'object' ||
+      !('eventId' in value) ||
+      typeof value.eventId !== 'string'
     )
-      throw new Error("INVALID_DELIVERY_JOB");
+      throw new Error('INVALID_DELIVERY_JOB');
     try {
       await processDeliveryEvent(database, value.eventId, email, storage);
     } catch {
-      throw new Error("DELIVERY_FAILED");
+      throw new Error('DELIVERY_FAILED');
     }
   },
   { connection: redisConnection(true), concurrency: 4 },
 );
 
-worker.on("error", () => {
-  console.warn("DELIVERY_WORKER_UNAVAILABLE");
+worker.on('error', () => {
+  console.warn('DELIVERY_WORKER_UNAVAILABLE');
 });
 
 let pending: Promise<unknown> | undefined;
@@ -58,7 +58,7 @@ const interval = setInterval(() => {
     workerHeartbeat(heartbeatRedis),
   ])
     .catch(() => {
-      console.warn("OUTBOX_PUBLISH_FAILED");
+      console.warn('OUTBOX_PUBLISH_FAILED');
     })
     .finally(() => {
       pending = undefined;
@@ -78,7 +78,7 @@ function close(): Promise<void> {
   })());
 }
 
-for (const signal of ["SIGINT", "SIGTERM"] as const)
+for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.once(signal, () => {
     void close().catch(() => {
       process.exitCode = 1;
@@ -87,7 +87,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 
 try {
   await worker.waitUntilReady();
-  console.info("WORKER_READY");
+  console.info('WORKER_READY');
 } catch {
   await close();
   process.exitCode = 1;

@@ -1,5 +1,5 @@
-import { ApiOperation } from "@nestjs/swagger";
-import { LoginThrottleGuard } from "../guards/login-throttle.guard.js";
+import { ApiOperation } from '@nestjs/swagger';
+import { LoginThrottleGuard } from '../guards/login-throttle.guard.js';
 import {
   Body,
   Controller,
@@ -13,32 +13,32 @@ import {
   Req,
   Res,
   UseGuards,
-} from "@nestjs/common";
-import type { Request, Response } from "express";
-import { SessionService } from "../services/session.service.js";
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { SessionService } from '../services/session.service.js';
 import {
   SessionListDto,
   LoginDto,
   ReauthenticateDto,
-} from "../dtos/account.dto.js";
-import { SessionGuard } from "../guards/session.guard.js";
-import type { AuthenticatedRequest } from "../interfaces/authenticated-request.js";
+} from '../dtos/account.dto.js';
+import { SessionGuard } from '../guards/session.guard.js';
+import type { AuthenticatedRequest } from '../interfaces/authenticated-request.js';
 import {
   bootstrapFromRequest,
   clearSessionCookies,
   refreshFromRequest,
   writeSessionCookies,
-} from "../http/session-cookies.js";
+} from '../http/session-cookies.js';
 
-@Controller("identity/sessions")
+@Controller('identity/sessions')
 export class SessionController {
   constructor(
     @Inject(SessionService) private readonly service: SessionService,
   ) {}
 
-  @ApiOperation({ operationId: "SessionController_login" })
+  @ApiOperation({ operationId: 'SessionController_login' })
   @UseGuards(LoginThrottleGuard)
-  @Post("login")
+  @Post('login')
   async login(
     @Body() input: LoginDto,
     @Req() request: Request,
@@ -48,29 +48,29 @@ export class SessionController {
       input.email,
       input.password,
       input.deviceName,
-      request.headers["user-agent"],
+      request.headers['user-agent'],
     );
-    return "otpRequired" in tokens
+    return 'otpRequired' in tokens
       ? tokens
       : writeSessionCookies(response, tokens);
   }
 
-  @ApiOperation({ operationId: "SessionController_bootstrap" })
+  @ApiOperation({ operationId: 'SessionController_bootstrap' })
   @UseGuards(LoginThrottleGuard)
-  @Post("bootstrap")
+  @Post('bootstrap')
   async bootstrap(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    response.header("cache-control", "private, no-store");
+    response.header('cache-control', 'private, no-store');
     const tokens = bootstrapFromRequest(request);
     await this.service.validateBootstrap(tokens.refreshToken);
     return { csrfToken: tokens.csrfToken };
   }
 
-  @ApiOperation({ operationId: "SessionController_refresh" })
+  @ApiOperation({ operationId: 'SessionController_refresh' })
   @UseGuards(LoginThrottleGuard)
-  @Post("refresh")
+  @Post('refresh')
   async refresh(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -81,9 +81,9 @@ export class SessionController {
     );
   }
 
-  @ApiOperation({ operationId: "SessionController_logout" })
+  @ApiOperation({ operationId: 'SessionController_logout' })
   @UseGuards(SessionGuard)
-  @Post("logout")
+  @Post('logout')
   async logout(
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
@@ -93,9 +93,9 @@ export class SessionController {
     return { revoked: true };
   }
 
-  @ApiOperation({ operationId: "SessionController_logoutAll" })
+  @ApiOperation({ operationId: 'SessionController_logoutAll' })
   @UseGuards(SessionGuard)
-  @Post("logout-all")
+  @Post('logout-all')
   async logoutAll(
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
@@ -105,7 +105,7 @@ export class SessionController {
     return { revoked: true };
   }
 
-  @ApiOperation({ operationId: "SessionController_list" })
+  @ApiOperation({ operationId: 'SessionController_list' })
   @UseGuards(SessionGuard)
   @Get()
   list(@Req() request: AuthenticatedRequest, @Query() query: SessionListDto) {
@@ -117,20 +117,20 @@ export class SessionController {
     );
   }
 
-  @ApiOperation({ operationId: "SessionController_revoke" })
+  @ApiOperation({ operationId: 'SessionController_revoke' })
   @UseGuards(SessionGuard)
-  @Delete(":sessionId")
+  @Delete(':sessionId')
   async revoke(
     @Req() request: AuthenticatedRequest,
-    @Param("sessionId", ParseUUIDPipe) id: string,
+    @Param('sessionId', ParseUUIDPipe) id: string,
   ) {
     await this.service.logout(request.actor, false, id);
     return { revoked: true };
   }
 
-  @ApiOperation({ operationId: "SessionController_reauthenticate" })
+  @ApiOperation({ operationId: 'SessionController_reauthenticate' })
   @UseGuards(SessionGuard)
-  @Post("reauthenticate")
+  @Post('reauthenticate')
   async reauthenticate(
     @Req() request: AuthenticatedRequest,
     @Body() input: ReauthenticateDto,

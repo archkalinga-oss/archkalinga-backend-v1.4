@@ -1,10 +1,10 @@
 // Explicit public allowlist for WorkController_create; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
-import { TaskResponseChecklistItemSerializer } from "./task-response-checklist-item-serializer.js";
-import { TaskResponseChildrenItemSerializer } from "./task-response-children-item-serializer.js";
-import { TaskResponseCapabilitiesSerializer } from "./task-response-capabilities-serializer.js";
-import { TaskResponseDescriptionSerializer } from "./task-response-description-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import { TaskResponseChecklistItemSerializer } from './task-response-checklist-item-serializer.js';
+import { TaskResponseChildrenItemSerializer } from './task-response-children-item-serializer.js';
+import { TaskResponseCapabilitiesSerializer } from './task-response-capabilities-serializer.js';
+import { TaskResponseDescriptionSerializer } from './task-response-description-serializer.js';
 
 @Exclude()
 export class TaskResponseSerializer extends PublicIdentitySerializer {
@@ -21,7 +21,7 @@ export class TaskResponseSerializer extends PublicIdentitySerializer {
   capabilities!: TaskResponseCapabilitiesSerializer;
 
   @Expose()
-  stage?: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+  stage?: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
 
   @Expose()
   percent?: number;
@@ -34,10 +34,10 @@ export class TaskResponseSerializer extends PublicIdentitySerializer {
 
   @Expose()
   advisories!: Array<
-    | "UNFINISHED_PREDECESSOR"
-    | "BEFORE_PLANNED_START"
-    | "PLANNED_FINISH_PASSED"
-    | "DEADLINE_RISK"
+    | 'UNFINISHED_PREDECESSOR'
+    | 'BEFORE_PLANNED_START'
+    | 'PLANNED_FINISH_PASSED'
+    | 'DEADLINE_RISK'
   >;
 
   @Expose()

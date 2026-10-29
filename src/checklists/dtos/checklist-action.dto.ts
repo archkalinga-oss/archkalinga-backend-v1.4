@@ -9,8 +9,8 @@ import {
   MaxLength,
   Min,
   ValidateNested,
-} from "class-validator";
-import { Type } from "class-transformer";
+} from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class ChecklistPlacementDto {
   @ValidateIf((_object: object, value: unknown) => value !== null)
@@ -19,9 +19,9 @@ export class ChecklistPlacementDto {
 }
 
 export class ChecklistActionDto {
-  @IsIn(["MOVE", "SUBMIT", "ACCEPT", "REJECT", "WITHDRAW", "REOPEN", "PLACE"])
+  @IsIn(['MOVE', 'SUBMIT', 'ACCEPT', 'REJECT', 'WITHDRAW', 'REOPEN', 'PLACE'])
   action!:
-    "MOVE" | "SUBMIT" | "ACCEPT" | "REJECT" | "WITHDRAW" | "REOPEN" | "PLACE";
+    'MOVE' | 'SUBMIT' | 'ACCEPT' | 'REJECT' | 'WITHDRAW' | 'REOPEN' | 'PLACE';
   @IsInt() @Min(1) expectedRevision!: number;
   @IsString() @Length(8, 200) idempotencyKey!: string;
   @ValidateIf((_object: object, value: unknown) => value !== undefined)

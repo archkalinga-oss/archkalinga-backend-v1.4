@@ -1,6 +1,6 @@
 // Explicit public allowlist for WorkController_workflow.anyOf.0.properties.current; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class ChecklistActionReplayCurrentSerializer extends PublicIdentitySerializer {

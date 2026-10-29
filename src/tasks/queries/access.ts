@@ -1,7 +1,7 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import type { TaskRow } from "../interfaces/task-row.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import type { TaskRow } from '../interfaces/task-row.js';
 
 export function hasPermission(
   permissions: unknown,
@@ -9,7 +9,7 @@ export function hasPermission(
 ): boolean {
   return (
     Array.isArray(permissions) &&
-    (permissions.includes("*") || permissions.includes(permission))
+    (permissions.includes('*') || permissions.includes(permission))
   );
 }
 
@@ -49,7 +49,7 @@ export async function requireTaskAccess(
     (
       await queryRows<TaskRow>(
         manager,
-        `select * from tasks_uuid_rows where id=$1 and project_id=$2 ${options.includeDeletedTask ? "" : "and deleted_at is null"}`,
+        `select * from tasks_uuid_rows where id=$1 and project_id=$2 ${options.includeDeletedTask ? '' : 'and deleted_at is null'}`,
         [taskId, projectId],
       )
     )[0],
@@ -58,7 +58,7 @@ export async function requireTaskAccess(
     (
       await queryRows<{ id: string }>(
         manager,
-        "select id from task_assignees_uuid_rows where task_id=$1 and user_id=$2",
+        'select id from task_assignees_uuid_rows where task_id=$1 and user_id=$2',
         [taskId, userId],
       )
     ).length > 0;
@@ -77,9 +77,9 @@ export async function requireTaskAccess(
   if (
     !canManage &&
     !isAssignee &&
-    !hasPermission(project.permissions, "tasks.read_all")
+    !hasPermission(project.permissions, 'tasks.read_all')
   )
-    throw new DomainError("NOT_FOUND", 404);
+    throw new DomainError('NOT_FOUND', 404);
   return {
     project,
     task,
@@ -90,7 +90,7 @@ export async function requireTaskAccess(
 }
 
 export function requireManager(access: { canManage: boolean }): void {
-  if (!access.canManage) throw new DomainError("TASK_MANAGER_REQUIRED", 403);
+  if (!access.canManage) throw new DomainError('TASK_MANAGER_REQUIRED', 403);
 }
 
 export async function validateAssignees(
@@ -99,7 +99,7 @@ export async function validateAssignees(
   userIds: string[],
 ): Promise<void> {
   if (new Set(userIds).size !== userIds.length)
-    throw new DomainError("DUPLICATE_ASSIGNEE");
+    throw new DomainError('DUPLICATE_ASSIGNEE');
   for (const userId of userIds)
     await requireProjectAccess(manager, projectId, userId);
 }

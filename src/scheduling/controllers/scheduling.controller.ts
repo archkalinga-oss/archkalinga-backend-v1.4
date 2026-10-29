@@ -1,4 +1,4 @@
-import { ApiOperation } from "@nestjs/swagger";
+import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,28 +11,28 @@ import {
   Query,
   Req,
   UseGuards,
-} from "@nestjs/common";
-import { SessionGuard } from "../../users/guards/session.guard.js";
-import { SchedulingService } from "../services/scheduling.service.js";
-import { targetKind } from "../queries/schedule-access.js";
+} from '@nestjs/common';
+import { SessionGuard } from '../../users/guards/session.guard.js';
+import { SchedulingService } from '../services/scheduling.service.js';
+import { targetKind } from '../queries/schedule-access.js';
 import {
   ScheduleOverrideDto,
   AddDependencyDto,
   ScheduleRevisionDto,
-} from "../dtos/scheduling.dto.js";
-import { ListQueryDto } from "../../common/http/dtos/list-query.dto.js";
+} from '../dtos/scheduling.dto.js';
+import { ListQueryDto } from '../../common/http/dtos/list-query.dto.js';
 
-@Controller("projects/:projectId/schedule")
+@Controller('projects/:projectId/schedule')
 @UseGuards(SessionGuard)
 export class SchedulingController {
   constructor(private readonly service: SchedulingService) {}
 
-  @ApiOperation({ operationId: "ScheduleItemsController_override" })
-  @Put("items/:kind/:id")
+  @ApiOperation({ operationId: 'ScheduleItemsController_override' })
+  @Put('items/:kind/:id')
   changeScheduleInputs(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
-    @Param("kind") kind: string,
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('kind') kind: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
     @Body() input: ScheduleOverrideDto,
   ) {
@@ -45,11 +45,11 @@ export class SchedulingController {
     );
   }
 
-  @ApiOperation({ operationId: "ScheduleItemsController_dependency" })
-  @Post("dependencies/:kind")
+  @ApiOperation({ operationId: 'ScheduleItemsController_dependency' })
+  @Post('dependencies/:kind')
   addDependency(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
-    @Param("kind") kind: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('kind') kind: string,
     @Req() request: { userId: string },
     @Body() input: AddDependencyDto,
   ) {
@@ -61,12 +61,12 @@ export class SchedulingController {
     );
   }
 
-  @ApiOperation({ operationId: "ScheduleItemsController_removeDependency" })
-  @Delete("dependencies/:kind/:id")
+  @ApiOperation({ operationId: 'ScheduleItemsController_removeDependency' })
+  @Delete('dependencies/:kind/:id')
   deleteDependency(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
-    @Param("kind") kind: string,
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('kind') kind: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
     @Body() input: ScheduleRevisionDto,
   ) {
@@ -79,24 +79,24 @@ export class SchedulingController {
     );
   }
 
-  @ApiOperation({ operationId: "SchedulingController_runs" })
-  @Get("runs")
+  @ApiOperation({ operationId: 'SchedulingController_runs' })
+  @Get('runs')
   listScheduleRuns(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
     @Query() page: ListQueryDto,
   ) {
     return this.service.listScheduleRuns(projectId, request.userId, page);
   }
 
-  @ApiOperation({ operationId: "SchedulingController_item" })
-  @Get("items/:kind/:id")
+  @ApiOperation({ operationId: 'SchedulingController_item' })
+  @Get('items/:kind/:id')
   getScheduleResult(
-    @Param("projectId", ParseUUIDPipe) projectId: string,
-    @Param("kind") kind: string,
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('kind') kind: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
-    @Query("runId", new ParseUUIDPipe({ optional: true })) runId?: string,
+    @Query('runId', new ParseUUIDPipe({ optional: true })) runId?: string,
   ) {
     return this.service.getScheduleResult(
       projectId,

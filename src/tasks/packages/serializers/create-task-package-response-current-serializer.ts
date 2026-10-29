@@ -1,10 +1,10 @@
 // Explicit public allowlist for PackageController_create.properties.current; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../../common/serializers/public-identity.serializer.js";
-import { CreateTaskPackageResponseCurrentChecklistItemSerializer } from "./create-task-package-response-current-checklist-item-serializer.js";
-import { CreateTaskPackageResponseCurrentChildrenItemSerializer } from "./create-task-package-response-current-children-item-serializer.js";
-import { CreateTaskPackageResponseCurrentCapabilitiesSerializer } from "./create-task-package-response-current-capabilities-serializer.js";
-import { CreateTaskPackageResponseCurrentDescriptionSerializer } from "./create-task-package-response-current-description-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
+import { CreateTaskPackageResponseCurrentChecklistItemSerializer } from './create-task-package-response-current-checklist-item-serializer.js';
+import { CreateTaskPackageResponseCurrentChildrenItemSerializer } from './create-task-package-response-current-children-item-serializer.js';
+import { CreateTaskPackageResponseCurrentCapabilitiesSerializer } from './create-task-package-response-current-capabilities-serializer.js';
+import { CreateTaskPackageResponseCurrentDescriptionSerializer } from './create-task-package-response-current-description-serializer.js';
 
 @Exclude()
 export class CreateTaskPackageResponseCurrentSerializer extends PublicIdentitySerializer {
@@ -21,7 +21,7 @@ export class CreateTaskPackageResponseCurrentSerializer extends PublicIdentitySe
   capabilities!: CreateTaskPackageResponseCurrentCapabilitiesSerializer;
 
   @Expose()
-  stage?: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+  stage?: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
 
   @Expose()
   percent?: number;
@@ -34,10 +34,10 @@ export class CreateTaskPackageResponseCurrentSerializer extends PublicIdentitySe
 
   @Expose()
   advisories!: Array<
-    | "UNFINISHED_PREDECESSOR"
-    | "BEFORE_PLANNED_START"
-    | "PLANNED_FINISH_PASSED"
-    | "DEADLINE_RISK"
+    | 'UNFINISHED_PREDECESSOR'
+    | 'BEFORE_PLANNED_START'
+    | 'PLANNED_FINISH_PASSED'
+    | 'DEADLINE_RISK'
   >;
 
   @Expose()

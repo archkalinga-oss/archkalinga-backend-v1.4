@@ -1,25 +1,25 @@
-import { Injectable } from "@nestjs/common";
-import type { EntityManager } from "typeorm";
-import { Database } from "../../../database/database.js";
-import { lockProject } from "../../../database/query.js";
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import { Database } from '../../../database/database.js';
+import { lockProject } from '../../../database/query.js';
 import {
   addTaskComment,
   updateTaskComment,
   listTaskComments,
-} from "./task-comments.js";
+} from './task-comments.js';
 import {
   getProjectView,
   searchTasks,
   getProjectDependencies,
   listProjectActivity,
-} from "../queries/project-views.js";
+} from '../queries/project-views.js';
 import type {
   AddTaskCommentDto,
   UpdateTaskCommentDto,
   ProjectViewDto,
   TaskSearchDto,
   CollaborationPageDto,
-} from "../dtos/collaboration.dto.js";
+} from '../dtos/collaboration.dto.js';
 
 @Injectable()
 export class CollaborationService {
@@ -32,7 +32,7 @@ export class CollaborationService {
   ) {
     return this.db.transaction(async (manager) => {
       await manager.query(
-        "select id from users_uuid_rows where id=$1 for update",
+        'select id from users_uuid_rows where id=$1 for update',
         [userId],
       );
       await lockProject(manager, projectId);
@@ -43,7 +43,7 @@ export class CollaborationService {
   view(
     projectId: string,
     userId: string,
-    kind: "tree" | "board",
+    kind: 'tree' | 'board',
     input: ProjectViewDto,
   ) {
     return this.transaction(projectId, userId, (manager) =>

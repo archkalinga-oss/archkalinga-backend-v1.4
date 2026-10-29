@@ -1,6 +1,6 @@
 // Explicit public allowlist for ChecklistController_history.items.properties.notes.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
 export class HistoryChecklistResponseItemNotesItemSerializer extends PublicIdentitySerializer {

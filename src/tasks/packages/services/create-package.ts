@@ -2,33 +2,33 @@ import {
   createPackageTask,
   savePackageSchedulingInputs,
   linkPackageDependencies,
-} from "./package-task.js";
-import { randomUUID } from "node:crypto";
-import type { EntityManager } from "typeorm";
-import { Database } from "../../../database/database.js";
-import { lockIdentity, lockProject } from "../../../database/locks.js";
-import { requireFound } from "../../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../../activity/record-activity.js";
+} from './package-task.js';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import { Database } from '../../../database/database.js';
+import { lockIdentity, lockProject } from '../../../database/locks.js';
+import { requireFound } from '../../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
-} from "../../../request-retries/saved-request-results.js";
-import type { RequestResultScope } from "../../../request-retries/interfaces/request-result-scope.js";
-import { Storage } from "../../../file-storage/storage.js";
-import { compensateUpload } from "../../../file-storage/compensate-upload.js";
-import { requireProjectAccess } from "../../queries/access.js";
-import { resolveMemberships } from "../../services/create-task.js";
-import { readTask } from "../../queries/read-tasks.js";
-import { recalculateProject } from "../../../scheduling/services/recalculate-project.js";
-import { validatePackage } from "../rules/validate-package.js";
-import { packageLimits } from "./package-limits.js";
+} from '../../../request-retries/saved-request-results.js';
+import type { RequestResultScope } from '../../../request-retries/interfaces/request-result-scope.js';
+import { Storage } from '../../../file-storage/storage.js';
+import { compensateUpload } from '../../../file-storage/compensate-upload.js';
+import { requireProjectAccess } from '../../queries/access.js';
+import { resolveMemberships } from '../../services/create-task.js';
+import { readTask } from '../../queries/read-tasks.js';
+import { recalculateProject } from '../../../scheduling/services/recalculate-project.js';
+import { validatePackage } from '../rules/validate-package.js';
+import { packageLimits } from './package-limits.js';
 import {
   validateSourceReferences,
   createPackageDocuments,
-} from "./package-documents.js";
-import type { PackageDto } from "../dtos/package.dto.js";
-import type { PackageFile } from "../interfaces/package-file.js";
-import type { UploadedPackageFile } from "../interfaces/uploaded-package-file.js";
+} from './package-documents.js';
+import type { PackageDto } from '../dtos/package.dto.js';
+import type { PackageFile } from '../interfaces/package-file.js';
+import type { UploadedPackageFile } from '../interfaces/uploaded-package-file.js';
 
 async function replay(
   manager: EntityManager,
@@ -39,14 +39,14 @@ async function replay(
   const found = await findSavedRequestResult(manager, scope, request);
   if (found === undefined) return undefined;
   if (
-    typeof found !== "object" ||
+    typeof found !== 'object' ||
     found === null ||
-    !("taskId" in found) ||
-    typeof found.taskId !== "string" ||
-    !("runId" in found) ||
-    typeof found.runId !== "string"
+    !('taskId' in found) ||
+    typeof found.taskId !== 'string' ||
+    !('runId' in found) ||
+    typeof found.runId !== 'string'
   )
-    throw new Error("Invalid saved package result");
+    throw new Error('Invalid saved package result');
   return {
     receipt: { taskId: found.taskId, runId: found.runId },
     current: await readTask(
@@ -77,8 +77,8 @@ export async function createPackage(
   const scope: RequestResultScope = {
     projectId,
     actorUserId: userId,
-    operationName: "CREATE_PACKAGE",
-    scope: "PROJECT",
+    operationName: 'CREATE_PACKAGE',
+    scope: 'PROJECT',
     idempotencyKey: input.idempotencyKey,
   };
   const preflight = await db.transaction(async (manager) => {
@@ -142,7 +142,7 @@ export async function createPackage(
         manager,
         projectId,
         userId,
-        "PACKAGE_CREATED",
+        'PACKAGE_CREATED',
       );
       const receipt = { taskId, runId: run.runId };
       await saveRequestResult(manager, scope, request, receipt);
@@ -150,8 +150,8 @@ export async function createPackage(
         actorUserId: userId,
         projectId,
         taskId,
-        eventType: "PACKAGE_CREATED",
-        resourceType: "TASK",
+        eventType: 'PACKAGE_CREATED',
+        resourceType: 'TASK',
         resourceId: taskId,
         metadata: { ...run, checklistCount: entries.length },
       });

@@ -1,35 +1,35 @@
-import { DomainError } from "../../common/errors/domain-error.js";
-import { createWorkingCalendar } from "./calendar.js";
-import { normalizeScheduleGraph } from "./graph.js";
-import type { ScheduleEdge } from "./graph.js";
+import { DomainError } from '../../common/errors/domain-error.js';
+import { createWorkingCalendar } from './calendar.js';
+import { normalizeScheduleGraph } from './graph.js';
+import type { ScheduleEdge } from './graph.js';
 import {
   selectBoundaryEdges,
   selectFinishWitnesses,
   edgeWeight as weight,
-} from "./summary-boundaries.js";
+} from './summary-boundaries.js';
 import type {
   ScheduleInput,
   ScheduleTarget,
   ScheduleOutput,
   ScheduleResult,
-} from "./types.js";
+} from './types.js';
 
-export * from "./types.js";
+export * from './types.js';
 
-const ALGORITHM_VERSION = "working-day-cpm/1";
+const ALGORITHM_VERSION = 'working-day-cpm/1';
 
-import type { Timing } from "../interfaces/timing.js";
+import type { Timing } from '../interfaces/timing.js';
 
 function get<T>(map: Map<string, T>, id: string): T {
   const value = map.get(id);
   if (value === undefined)
-    throw new DomainError("INVALID_SCHEDULE_REFERENCE", 400, { id });
+    throw new DomainError('INVALID_SCHEDULE_REFERENCE', 400, { id });
   return value;
 }
 
 function edgesBy(
   edges: ScheduleEdge[],
-  field: "predecessorId" | "successorId",
+  field: 'predecessorId' | 'successorId',
 ): Map<string, ScheduleEdge[]> {
   const result = new Map<string, ScheduleEdge[]>();
   for (const edge of edges) {
@@ -44,7 +44,7 @@ function edgesBy(
 export function calculateSchedule(input: ScheduleInput): ScheduleResult {
   const calendar = createWorkingCalendar(input.calendar, input.startDate);
   const graph = normalizeScheduleGraph(input);
-  const incoming = edgesBy(graph.edges, "successorId");
+  const incoming = edgesBy(graph.edges, 'successorId');
   const originals = new Map(input.dependencies.map((edge) => [edge.id, edge]));
   const lowerBounds = new Map<string, number>();
   for (const item of input.items) {
@@ -128,7 +128,7 @@ export function calculateSchedule(input: ScheduleInput): ScheduleResult {
       ],
     });
   }
-  const outgoing = edgesBy(activeEdges, "predecessorId");
+  const outgoing = edgesBy(activeEdges, 'predecessorId');
   const upperBounds = new Map<string, number>();
   for (const item of input.items) {
     if (item.branchedToTaskId) continue;
@@ -207,10 +207,10 @@ function validateOverrides(
 ): void {
   if (item.branchedToTaskId) return;
   if (item.manualStart && indexOf(item.manualStart) !== time.early) {
-    throw new DomainError("MANUAL_START_CONFLICT", 409, { id: item.id });
+    throw new DomainError('MANUAL_START_CONFLICT', 409, { id: item.id });
   }
   if (item.manualFinish && indexOf(item.manualFinish) !== time.finish) {
-    throw new DomainError("MANUAL_FINISH_CONFLICT", 409, { id: item.id });
+    throw new DomainError('MANUAL_FINISH_CONFLICT', 409, { id: item.id });
   }
 }
 
@@ -231,6 +231,6 @@ function toOutput(
     freeFloatDays: time.free,
     critical: totalFloatDays <= 0,
     drivingDependencyIds: time.driving,
-    warnings: item.branchedToTaskId ? ["BRANCHED_SOURCE_PROJECTION"] : [],
+    warnings: item.branchedToTaskId ? ['BRANCHED_SOURCE_PROJECTION'] : [],
   };
 }

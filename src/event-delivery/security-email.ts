@@ -1,24 +1,24 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../database/query.js";
-import { readEnvironment } from "../configuration/environment.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../database/query.js';
+import { readEnvironment } from '../configuration/environment.js';
 import {
   decryptDeliverySecret,
   hashToken,
-} from "../users/security/token-crypto.js";
+} from '../users/security/token-crypto.js';
 import {
   emailSubject,
   securityEmailText,
   type SecurityEmailTemplate,
-} from "./email-content.js";
-import type { EmailAdapter } from "./email.js";
-import { DeliveryFailure } from "./failure.js";
+} from './email-content.js';
+import type { EmailAdapter } from './email.js';
+import { DeliveryFailure } from './failure.js';
 
 const templates: SecurityEmailTemplate[] = [
-  "verify-email",
-  "reset-password",
-  "login-otp",
-  "workspace-invitation",
-  "project-invitation",
+  'verify-email',
+  'reset-password',
+  'login-otp',
+  'workspace-invitation',
+  'project-invitation',
 ];
 
 export async function sendSecurityEmail(
@@ -28,11 +28,11 @@ export async function sendSecurityEmail(
   email: EmailAdapter,
 ): Promise<void> {
   if (
-    typeof payload.to !== "string" ||
-    typeof payload.encryptedToken !== "string" ||
+    typeof payload.to !== 'string' ||
+    typeof payload.encryptedToken !== 'string' ||
     !templates.includes(payload.template as SecurityEmailTemplate)
   )
-    throw new DeliveryFailure("INVALID_PAYLOAD", true);
+    throw new DeliveryFailure('INVALID_PAYLOAD', true);
   const template = payload.template as SecurityEmailTemplate;
   const token = decryptDeliverySecret(
     payload.encryptedToken,
@@ -56,17 +56,17 @@ async function securityEmailCurrent(
   token: string,
 ): Promise<boolean> {
   if (
-    template === "workspace-invitation" ||
-    template === "project-invitation"
+    template === 'workspace-invitation' ||
+    template === 'project-invitation'
   ) {
     const table =
-      template === "workspace-invitation"
-        ? "workspace_invites"
-        : "project_invites";
+      template === 'workspace-invitation'
+        ? 'workspace_invites'
+        : 'project_invites';
     const joins =
-      template === "workspace-invitation"
-        ? "join workspaces w on w.id=i.workspace_id and w.archived_at is null"
-        : "join projects p on p.id=i.project_id and p.archived_at is null join workspaces w on w.id=p.workspace_id and w.archived_at is null";
+      template === 'workspace-invitation'
+        ? 'join workspaces w on w.id=i.workspace_id and w.archived_at is null'
+        : 'join projects p on p.id=i.project_id and p.archived_at is null join workspaces w on w.id=p.workspace_id and w.archived_at is null';
     return (
       (
         await queryRows(
@@ -78,7 +78,7 @@ async function securityEmailCurrent(
       ).length > 0
     );
   }
-  if (typeof payload.userId !== "string") return false;
+  if (typeof payload.userId !== 'string') return false;
   const user = (
     await queryRows<{
       id: string;
@@ -90,12 +90,12 @@ async function securityEmailCurrent(
       two_factor_enabled: boolean;
     }>(
       manager,
-      "select * from users_uuid_rows where id=$1 and disabled_at is null",
+      'select * from users_uuid_rows where id=$1 and disabled_at is null',
       [payload.userId],
     )
   )[0];
   if (!user || user.email !== payload.to) return false;
-  if (template === "verify-email")
+  if (template === 'verify-email')
     return (
       user.verification_token_hash === hashToken(token) &&
       Boolean(
@@ -103,12 +103,12 @@ async function securityEmailCurrent(
         user.verification_expires_at > new Date(),
       )
     );
-  if (template === "reset-password")
+  if (template === 'reset-password')
     return (
       user.reset_token_hash === hashToken(token) &&
       Boolean(user.reset_expires_at && user.reset_expires_at > new Date())
     );
-  if (!user.two_factor_enabled || typeof payload.sessionId !== "string")
+  if (!user.two_factor_enabled || typeof payload.sessionId !== 'string')
     return false;
   return (
     (

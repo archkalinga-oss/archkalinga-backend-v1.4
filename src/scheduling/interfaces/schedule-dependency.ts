@@ -1,4 +1,4 @@
-import type { DependencyType } from "./dependency-type.js";
+import type { DependencyType } from './dependency-type.js';
 
 export interface ScheduleDependency {
   id: string;

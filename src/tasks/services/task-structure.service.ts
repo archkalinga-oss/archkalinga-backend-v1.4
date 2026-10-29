@@ -1,24 +1,24 @@
-import { lockTaskMembers } from "./lock-task-members.js";
-import { lockIdentity } from "../../database/locks.js";
+import { lockTaskMembers } from './lock-task-members.js';
+import { lockIdentity } from '../../database/locks.js';
 import {
   moveTask,
   deleteEmptyTask,
   inheritParentTaskReportee,
   classifyTask,
-} from "./change-task-structure.js";
+} from './change-task-structure.js';
 import type {
   MoveTaskDto,
   ClassifyTaskDto,
-} from "../dtos/task-structure.dto.js";
-import { Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockProject } from "../../database/query.js";
-import { reopenTask } from "./reopen-task.js";
-import { branchChecklistEntry } from "./branch-checklist-entry.js";
+} from '../dtos/task-structure.dto.js';
+import { Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockProject } from '../../database/query.js';
+import { reopenTask } from './reopen-task.js';
+import { branchChecklistEntry } from './branch-checklist-entry.js';
 import type {
   ReopenTaskDto,
   BranchChecklistEntryDto,
-} from "../dtos/task-structure.dto.js";
+} from '../dtos/task-structure.dto.js';
 
 @Injectable()
 export class TaskStructureService {

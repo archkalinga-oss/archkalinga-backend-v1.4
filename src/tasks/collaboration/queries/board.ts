@@ -1,18 +1,18 @@
 import {
   publicChecklistEntryFields,
   checklistEntryResponseRelations,
-} from "../../../checklists/queries/public-checklist-entry-fields.js";
-import { In, IsNull, type EntityManager } from "typeorm";
-import type { Task } from "../../entities/task.entity.js";
-import { TaskAssignee } from "../../entities/task-assignee.entity.js";
-import { ChecklistEntry } from "../../../checklists/entities/checklist-entry.entity.js";
-import { ChecklistSubmission } from "../../../checklists/entities/checklist-submission.entity.js";
-import { ProjectMembership } from "../../../projects/entities/project-membership.entity.js";
-import { boardCapabilities } from "../../rules/board-capabilities.js";
-import { executionAdvisories } from "../../../scheduling/queries/execution-advisories.js";
-import type { Stage } from "../../rules/checklist-transitions.js";
-import type { loadProjectProgress } from "../../queries/calculate-project-progress.js";
-import type { ProjectViewDto } from "../dtos/collaboration.dto.js";
+} from '../../../checklists/queries/public-checklist-entry-fields.js';
+import { In, IsNull, type EntityManager } from 'typeorm';
+import type { Task } from '../../entities/task.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import { ChecklistEntry } from '../../../checklists/entities/checklist-entry.entity.js';
+import { ChecklistSubmission } from '../../../checklists/entities/checklist-submission.entity.js';
+import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
+import { boardCapabilities } from '../../rules/board-capabilities.js';
+import { executionAdvisories } from '../../../scheduling/queries/execution-advisories.js';
+import type { Stage } from '../../rules/checklist-transitions.js';
+import type { loadProjectProgress } from '../../queries/calculate-project-progress.js';
+import type { ProjectViewDto } from '../dtos/collaboration.dto.js';
 
 export async function checklistBoard(
   manager: EntityManager,
@@ -32,7 +32,7 @@ export async function checklistBoard(
             task: { id: In(ids) },
             deletedAt: IsNull(),
           },
-          order: { rank: "ASC", id: "ASC" },
+          order: { rank: 'ASC', id: 'ASC' },
         })
       ).filter(
         (entry) =>
@@ -65,7 +65,7 @@ export async function checklistBoard(
     : [];
   const advisories = await executionAdvisories(manager, projectId, progress);
   return {
-    cardKind: "CHECKLIST",
+    cardKind: 'CHECKLIST',
     total: all.length,
     hasMore: input.offset + input.limit < all.length,
     nextOffset:
@@ -82,7 +82,7 @@ export async function checklistBoard(
         .map((row) => row.user!.id);
       return {
         ...publicChecklistEntryFields(entry),
-        cardKind: "CHECKLIST",
+        cardKind: 'CHECKLIST',
         task: {
           id: task.id,
           title: task.title,
@@ -100,17 +100,17 @@ export async function checklistBoard(
         capabilities: boardCapabilities(
           {
             stage: entry.effectiveStage as Stage,
-            statusId: entry.status?.id ?? "",
+            statusId: entry.status?.id ?? '',
             branchedTaskId: null,
             pendingAttemptId: attempts.some(
-              (attempt) => attempt.outcome === "PENDING",
+              (attempt) => attempt.outcome === 'PENDING',
             )
-              ? "pending"
+              ? 'pending'
               : null,
             acceptedAttemptId: attempts.some(
-              (attempt) => attempt.outcome === "ACCEPTED",
+              (attempt) => attempt.outcome === 'ACCEPTED',
             )
-              ? "accepted"
+              ? 'accepted'
               : null,
           },
           {

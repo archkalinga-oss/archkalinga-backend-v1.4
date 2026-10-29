@@ -1,22 +1,22 @@
-import { addChangeRequestMessage } from "../src/change-requests/services/request-messages.js";
-import "reflect-metadata";
-import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it } from "vitest";
-import type { EntityManager } from "typeorm";
-import { isolatedDatabase } from "./support/isolated-database.js";
-import { createChangeRequest } from "../src/change-requests/services/create-change-request.js";
-import { applyChangeRequestAction } from "../src/change-requests/services/apply-change-request-action.js";
+import { addChangeRequestMessage } from '../src/change-requests/services/request-messages.js';
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import type { EntityManager } from 'typeorm';
+import { isolatedDatabase } from './support/isolated-database.js';
+import { createChangeRequest } from '../src/change-requests/services/create-change-request.js';
+import { applyChangeRequestAction } from '../src/change-requests/services/apply-change-request-action.js';
 import {
   getChangeRequest,
   listChangeRequests,
   listChangeRequestMessages,
-} from "../src/change-requests/queries/change-request-queries.js";
+} from '../src/change-requests/queries/change-request-queries.js';
 import {
   CreateChangeRequestDto,
   ChangeRequestActionDto,
   ChangeRequestListDto,
-} from "../src/change-requests/dtos/change-request.dto.js";
-import { lockProject } from "../src/database/query.js";
+} from '../src/change-requests/dtos/change-request.dto.js';
+import { lockProject } from '../src/database/query.js';
 
 let database: Awaited<ReturnType<typeof isolatedDatabase>>;
 
@@ -46,48 +46,48 @@ beforeAll(async () => {
   await database.source.transaction(async (manager) => {
     for (const id of [user, specialist, outsider])
       await manager.query(
-        "insert into users(id,email,display_name,password_hash) values($1,$2,$3,$4)",
-        [id, `${id}@example.test`, "Member", "unused"],
+        'insert into users(id,email,display_name,password_hash) values($1,$2,$3,$4)',
+        [id, `${id}@example.test`, 'Member', 'unused'],
       );
     await manager.query(
-      "insert into workspaces(id,name,created_by_user_pkid) values($1,$2,(select pkid from users where id=$3))",
-      [workspace, "Documents", user],
+      'insert into workspaces(id,name,created_by_user_pkid) values($1,$2,(select pkid from users where id=$3))',
+      [workspace, 'Documents', user],
     );
     const wr = randomUUID(),
       pr = randomUUID();
     await manager.query(
-      "insert into workspace_roles(id,workspace_pkid,name) values($1,(select pkid from workspaces where id=$2),$3)",
-      [wr, workspace, "Member"],
+      'insert into workspace_roles(id,workspace_pkid,name) values($1,(select pkid from workspaces where id=$2),$3)',
+      [wr, workspace, 'Member'],
     );
     for (const person of [user, specialist])
       await manager.query(
-        "insert into workspace_members(workspace_pkid,user_pkid,role_pkid) values((select pkid from workspaces where id=$1),(select pkid from users where id=$2),(select pkid from workspace_roles where id=$3))",
+        'insert into workspace_members(workspace_pkid,user_pkid,role_pkid) values((select pkid from workspaces where id=$1),(select pkid from users where id=$2),(select pkid from workspace_roles where id=$3))',
         [workspace, person, wr],
       );
     await manager.query(
-      "insert into projects(id,workspace_pkid,name,created_by_user_pkid) values($1,(select pkid from workspaces where id=$2),$3,(select pkid from users where id=$4))",
-      [project, workspace, "Project", user],
+      'insert into projects(id,workspace_pkid,name,created_by_user_pkid) values($1,(select pkid from workspaces where id=$2),$3,(select pkid from users where id=$4))',
+      [project, workspace, 'Project', user],
     );
     await manager.query(
-      "insert into project_roles(id,project_pkid,name) values($1,(select pkid from projects where id=$2),$3)",
-      [pr, project, "Member"],
+      'insert into project_roles(id,project_pkid,name) values($1,(select pkid from projects where id=$2),$3)',
+      [pr, project, 'Member'],
     );
     for (const person of [user, specialist])
       await manager.query(
-        "insert into project_memberships(project_pkid,user_pkid,role_pkid) values((select pkid from projects where id=$1),(select pkid from users where id=$2),(select pkid from project_roles where id=$3))",
+        'insert into project_memberships(project_pkid,user_pkid,role_pkid) values((select pkid from projects where id=$1),(select pkid from users where id=$2),(select pkid from project_roles where id=$3))',
         [project, person, pr],
       );
     for (const [stage, id] of Object.entries(statuses))
       await manager.query(
-        "insert into project_statuses(id,project_pkid,name,stage,canonical) values($1,(select pkid from projects where id=$2),$3,$3,true)",
+        'insert into project_statuses(id,project_pkid,name,stage,canonical) values($1,(select pkid from projects where id=$2),$3,$3,true)',
         [id, project, stage],
       );
     await manager.query(
-      "insert into tasks(id,project_pkid,reportee_user_pkid,created_by_user_pkid,title) values($1,(select pkid from projects where id=$2),(select pkid from users where id=$3),(select pkid from users where id=$3),$4)",
-      [task, project, user, "Task"],
+      'insert into tasks(id,project_pkid,reportee_user_pkid,created_by_user_pkid,title) values($1,(select pkid from projects where id=$2),(select pkid from users where id=$3),(select pkid from users where id=$3),$4)',
+      [task, project, user, 'Task'],
     );
     await manager.query(
-      "insert into task_assignees(project_pkid,task_pkid,user_pkid) values((select pkid from projects where id=$1),(select pkid from tasks where id=$2),(select pkid from users where id=$3))",
+      'insert into task_assignees(project_pkid,task_pkid,user_pkid) values((select pkid from projects where id=$1),(select pkid from tasks where id=$2),(select pkid from users where id=$3))',
       [project, task, user],
     );
     await manager.query(
@@ -103,16 +103,16 @@ afterAll(async () => {
 
 const createInput = (key = randomUUID()) =>
   Object.assign(new CreateChangeRequestDto(), {
-    title: "Change",
-    reason: "Reason",
-    impactType: "SCOPE",
-    proposedChanges: "Adjust scope",
+    title: 'Change',
+    reason: 'Reason',
+    impactType: 'SCOPE',
+    proposedChanges: 'Adjust scope',
     checklistItemId: entry,
     idempotencyKey: key,
   });
 
 const action = (
-  name: ChangeRequestActionDto["action"],
+  name: ChangeRequestActionDto['action'],
   expectedRevision: number,
   extra: Partial<ChangeRequestActionDto> = {},
 ) =>
@@ -120,7 +120,7 @@ const action = (
     action: name,
     expectedRevision,
     idempotencyKey: randomUUID(),
-    reason: "Decision",
+    reason: 'Decision',
     ...extra,
   });
 
@@ -130,12 +130,12 @@ async function create() {
   )) as { requestId: string; revision: number };
 }
 
-it("rejects outsiders/invalid links atomically and deduplicates concurrent creates", async () => {
+it('rejects outsiders/invalid links atomically and deduplicates concurrent creates', async () => {
   await expect(
     run((manager) =>
       createChangeRequest(manager, project, task, outsider, createInput()),
     ),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   await expect(
     run((manager) =>
       createChangeRequest(manager, project, task, user, {
@@ -143,9 +143,9 @@ it("rejects outsiders/invalid links atomically and deduplicates concurrent creat
         documentIds: [randomUUID()],
       }),
     ),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   expect(
-    await database.source.query("select id from change_requests_uuid_rows"),
+    await database.source.query('select id from change_requests_uuid_rows'),
   ).toHaveLength(0);
   const input = createInput();
   const results = await Promise.all([
@@ -154,30 +154,30 @@ it("rejects outsiders/invalid links atomically and deduplicates concurrent creat
   ]);
   expect(results[0]).toEqual(results[1]);
   expect(
-    await database.source.query("select id from change_requests_uuid_rows"),
+    await database.source.query('select id from change_requests_uuid_rows'),
   ).toHaveLength(1);
   await expect(
     run((manager) =>
       createChangeRequest(manager, project, task, user, {
         ...input,
-        title: "Changed",
+        title: 'Changed',
       }),
     ),
-  ).rejects.toMatchObject({ code: "IDEMPOTENCY_KEY_REUSED" });
+  ).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
 });
 
-it("keeps specialists within assigned authority and preserves prior round decisions without executing work", async () => {
+it('keeps specialists within assigned authority and preserves prior round decisions without executing work', async () => {
   const { requestId } = await create();
   await expect(
     run((manager) => getChangeRequest(manager, project, requestId, specialist)),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   await run((manager) =>
     applyChangeRequestAction(
       manager,
       project,
       requestId,
       user,
-      action("ASSIGN_REVIEWER", 1, { reviewerUserId: specialist }),
+      action('ASSIGN_REVIEWER', 1, { reviewerUserId: specialist }),
     ),
   );
   await run((manager) =>
@@ -186,7 +186,7 @@ it("keeps specialists within assigned authority and preserves prior round decisi
       project,
       requestId,
       specialist,
-      action("REVIEW", 2, { decision: "APPROVED" }),
+      action('REVIEW', 2, { decision: 'APPROVED' }),
     ),
   );
   await expect(
@@ -196,17 +196,17 @@ it("keeps specialists within assigned authority and preserves prior round decisi
         project,
         requestId,
         specialist,
-        action("RESOLVE", 3, { decision: "APPROVED" }),
+        action('RESOLVE', 3, { decision: 'APPROVED' }),
       ),
     ),
-  ).rejects.toMatchObject({ code: "REQUEST_REPORTEE_REQUIRED" });
+  ).rejects.toMatchObject({ code: 'REQUEST_REPORTEE_REQUIRED' });
   await run((manager) =>
     applyChangeRequestAction(
       manager,
       project,
       requestId,
       user,
-      action("RESOLVE", 3, { decision: "RETURNED_FOR_REVISION" }),
+      action('RESOLVE', 3, { decision: 'RETURNED_FOR_REVISION' }),
     ),
   );
   await run((manager) =>
@@ -215,7 +215,7 @@ it("keeps specialists within assigned authority and preserves prior round decisi
       project,
       requestId,
       user,
-      action("SUBMIT_REVISION", 4, { proposedChanges: "Revised scope" }),
+      action('SUBMIT_REVISION', 4, { proposedChanges: 'Revised scope' }),
     ),
   );
   const history = await run((manager) =>
@@ -223,7 +223,7 @@ it("keeps specialists within assigned authority and preserves prior round decisi
   );
   expect(history.reviewRound).toBe(2);
   expect(history.reviews.map((review) => review.decision)).toEqual([
-    "APPROVED",
+    'APPROVED',
     null,
   ]);
   await run((manager) =>
@@ -232,29 +232,29 @@ it("keeps specialists within assigned authority and preserves prior round decisi
       project,
       requestId,
       user,
-      action("RESOLVE", 5, { decision: "APPROVED" }),
+      action('RESOLVE', 5, { decision: 'APPROVED' }),
     ),
   );
   const entries: unknown = await database.source.query(
-    "select effective_stage from checklist_entries_uuid_rows where id=$1",
+    'select effective_stage from checklist_entries_uuid_rows where id=$1',
     [entry],
   );
-  expect(entries).toEqual([{ effective_stage: "TODO" }]);
+  expect(entries).toEqual([{ effective_stage: 'TODO' }]);
   expect(
     await database.source.query(
-      "select id from checklist_submissions_uuid_rows",
+      'select id from checklist_submissions_uuid_rows',
     ),
   ).toHaveLength(0);
 });
 
-it("serializes concurrent final decisions and authorizes before replay, with root escalation rolling back", async () => {
+it('serializes concurrent final decisions and authorizes before replay, with root escalation rolling back', async () => {
   const { requestId } = await create();
-  const root = action("ESCALATE", 1);
+  const root = action('ESCALATE', 1);
   await expect(
     run((manager) =>
       applyChangeRequestAction(manager, project, requestId, user, root),
     ),
-  ).rejects.toMatchObject({ code: "ROOT_REQUEST_CANNOT_ESCALATE" });
+  ).rejects.toMatchObject({ code: 'ROOT_REQUEST_CANNOT_ESCALATE' });
   expect(
     (
       await run((manager) =>
@@ -263,8 +263,8 @@ it("serializes concurrent final decisions and authorizes before replay, with roo
     ).revision,
   ).toBe(1);
   const decisions = [
-    action("RESOLVE", 1, { decision: "APPROVED" }),
-    action("RESOLVE", 1, { decision: "REJECTED" }),
+    action('RESOLVE', 1, { decision: 'APPROVED' }),
+    action('RESOLVE', 1, { decision: 'REJECTED' }),
   ];
   const results = await Promise.allSettled(
     decisions.map((input) =>
@@ -274,32 +274,32 @@ it("serializes concurrent final decisions and authorizes before replay, with roo
     ),
   );
   expect(
-    results.filter((result) => result.status === "fulfilled"),
+    results.filter((result) => result.status === 'fulfilled'),
   ).toHaveLength(1);
-  expect(results.filter((result) => result.status === "rejected")).toHaveLength(
+  expect(results.filter((result) => result.status === 'rejected')).toHaveLength(
     1,
   );
   const winner =
-    decisions[results.findIndex((result) => result.status === "fulfilled")]!;
+    decisions[results.findIndex((result) => result.status === 'fulfilled')]!;
   await expect(
     run((manager) =>
       applyChangeRequestAction(manager, project, requestId, user, winner),
     ),
   ).resolves.toBeDefined();
   await database.source.query(
-    "update project_memberships set active=false where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)",
+    'update project_memberships set active=false where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)',
     [project, user],
   );
   await expect(
     run((manager) =>
       applyChangeRequestAction(manager, project, requestId, user, winner),
     ),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
 });
 
-it("locks copied reviewer identities before the project to avoid offboarding deadlocks", async () => {
+it('locks copied reviewer identities before the project to avoid offboarding deadlocks', async () => {
   await database.source.query(
-    "update project_memberships set active=true where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)",
+    'update project_memberships set active=true where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)',
     [project, user],
   );
   const { requestId } = await create();
@@ -309,7 +309,7 @@ it("locks copied reviewer identities before the project to avoid offboarding dea
       project,
       requestId,
       user,
-      action("ASSIGN_REVIEWER", 1, { reviewerUserId: specialist }),
+      action('ASSIGN_REVIEWER', 1, { reviewerUserId: specialist }),
     ),
   );
   await run((manager) =>
@@ -318,13 +318,13 @@ it("locks copied reviewer identities before the project to avoid offboarding dea
       project,
       requestId,
       user,
-      action("RESOLVE", 2, { decision: "APPROVED" }),
+      action('RESOLVE', 2, { decision: 'APPROVED' }),
     ),
   );
-  const { Database } = await import("../src/database/database.js");
+  const { Database } = await import('../src/database/database.js');
   const { ChangeRequestsService } =
-    await import("../src/change-requests/services/change-requests.service.js");
-  const { lockIdentity } = await import("../src/database/locks.js");
+    await import('../src/change-requests/services/change-requests.service.js');
+  const { lockIdentity } = await import('../src/database/locks.js');
   class TestDatabase extends Database {
     override readonly dataSource = database.source;
   }
@@ -333,7 +333,7 @@ it("locks copied reviewer identities before the project to avoid offboarding dea
   await offboarding.connect();
   await offboarding.startTransaction();
   await lockIdentity(offboarding.manager, specialist);
-  const request = service.action(user, project, requestId, action("REOPEN", 3));
+  const request = service.action(user, project, requestId, action('REOPEN', 3));
   const settled = request.then(
     (value) => ({ ok: true as const, value }),
     (error) => ({ ok: false as const, error }),
@@ -342,7 +342,7 @@ it("locks copied reviewer identities before the project to avoid offboarding dea
     let waiting = false;
     for (let attempt = 0; attempt < 100; attempt++) {
       const rows = (await database.source.query(
-        "select exists(select 1 from pg_locks where not granted) as waiting",
+        'select exists(select 1 from pg_locks where not granted) as waiting',
       )) as { waiting: boolean }[];
       if (rows[0]?.waiting) {
         waiting = true;
@@ -370,11 +370,11 @@ it("locks copied reviewer identities before the project to avoid offboarding dea
   ).toBe(2);
 });
 
-it("selects UUID relations for paginated requests and batched message attachments without private fields", async () => {
+it('selects UUID relations for paginated requests and batched message attachments without private fields', async () => {
   const request = await create();
   const first = await run((manager) =>
     addChangeRequestMessage(manager, project, request.requestId, user, {
-      body: "First relation message",
+      body: 'First relation message',
       expectedRevision: 1,
       idempotencyKey: randomUUID(),
     }),
@@ -386,16 +386,16 @@ it("selects UUID relations for paginated requests and batched message attachment
       request.requestId,
       user,
       {
-        body: "Second relation message",
+        body: 'Second relation message',
         expectedRevision: 1,
         idempotencyKey: randomUUID(),
       },
       {
-        storageKey: "isolated/relation-message",
-        fileName: "note.txt",
-        contentType: "text/plain",
+        storageKey: 'isolated/relation-message',
+        fileName: 'note.txt',
+        contentType: 'text/plain',
         byteSize: 4,
-        sha256: "fixture",
+        sha256: 'fixture',
       },
     ),
   );
@@ -416,7 +416,7 @@ it("selects UUID relations for paginated requests and batched message attachment
   });
   expect(messages.flatMap((message) => message.attachments)).toEqual([
     expect.objectContaining({
-      fileName: "note.txt",
+      fileName: 'note.txt',
       byteSize: 4,
       tombstonedAt: null,
     }),

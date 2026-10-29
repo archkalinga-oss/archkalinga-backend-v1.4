@@ -1,13 +1,13 @@
-import { workspaceRead } from "./relation-reads.js";
-import { workspaceMemberRead } from "./relation-reads.js";
-import { workspaceRoleRead } from "./relation-reads.js";
-import { IsNull, type EntityManager } from "typeorm";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { User } from "../../users/entities/user.entity.js";
-import { Workspace } from "../entities/workspace.entity.js";
-import { WorkspaceMember } from "../entities/workspace-member.entity.js";
-import { WorkspaceRole } from "../entities/workspace-role.entity.js";
-import { hasPermission } from "../../tasks/queries/access.js";
+import { workspaceRead } from './relation-reads.js';
+import { workspaceMemberRead } from './relation-reads.js';
+import { workspaceRoleRead } from './relation-reads.js';
+import { IsNull, type EntityManager } from 'typeorm';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Workspace } from '../entities/workspace.entity.js';
+import { WorkspaceMember } from '../entities/workspace-member.entity.js';
+import { WorkspaceRole } from '../entities/workspace-role.entity.js';
+import { hasPermission } from '../../tasks/queries/access.js';
 
 export async function workspaceAccess(
   manager: EntityManager,
@@ -51,6 +51,6 @@ export async function workspaceAccess(
     }),
   );
   if (permission && !hasPermission(role.permissions, permission))
-    throw new DomainError("FORBIDDEN", 403);
+    throw new DomainError('FORBIDDEN', 403);
   return { workspace, membership, role };
 }

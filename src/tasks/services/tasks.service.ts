@@ -1,18 +1,18 @@
-import { Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockTaskMembers } from "./lock-task-members.js";
-import { lockProject } from "../../database/query.js";
-import { createTask } from "./create-task.js";
-import { applyTaskUpdate, type TaskUpdate } from "./task-updates.js";
+import { Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.ts';
+import { lockTaskMembers } from './lock-task-members.ts';
+import { lockProject } from '../../database/query.ts';
+import { createTask } from './create-task.ts';
+import { applyTaskUpdate, type TaskUpdate } from './task-updates.ts';
 import type {
   AssignTaskDto,
   ChangeTaskReporteeDto,
   UpdateTaskDto,
   AddChecklistEntryDto,
-} from "../dtos/task-mutation.dto.js";
-import { listTasks, readTask } from "../queries/read-tasks.js";
-import type { CreateTaskDto } from "../dtos/create-task.dto.js";
-import type { TaskListDto } from "../dtos/task-list.dto.js";
+} from '../dtos/task-mutation.dto.ts';
+import { listTasks, readTask } from '../queries/read-tasks.ts';
+import type { CreateTaskDto } from '../dtos/create-task.dto.ts';
+import type { TaskListDto } from '../dtos/task-list.dto.ts';
 
 @Injectable()
 export class TasksService {
@@ -39,7 +39,7 @@ export class TasksService {
     input: UpdateTaskDto,
   ) {
     return this.applyTaskUpdate(projectId, taskId, userId, {
-      operationName: "UPDATE_TASK",
+      operationName: 'UPDATE_TASK',
       input,
     });
   }
@@ -51,7 +51,7 @@ export class TasksService {
     input: AssignTaskDto,
   ) {
     return this.applyTaskUpdate(projectId, taskId, userId, {
-      operationName: "ASSIGN_TASK",
+      operationName: 'ASSIGN_TASK',
       input,
     });
   }
@@ -63,7 +63,7 @@ export class TasksService {
     input: ChangeTaskReporteeDto,
   ) {
     return this.applyTaskUpdate(projectId, taskId, userId, {
-      operationName: "CHANGE_REPORTEE",
+      operationName: 'CHANGE_REPORTEE',
       input,
     });
   }
@@ -75,7 +75,7 @@ export class TasksService {
     input: AddChecklistEntryDto,
   ) {
     return this.applyTaskUpdate(projectId, taskId, userId, {
-      operationName: "ADD_CHECKLIST_ITEM",
+      operationName: 'ADD_CHECKLIST_ITEM',
       input,
     });
   }
@@ -88,9 +88,9 @@ export class TasksService {
   ) {
     return this.database.transaction(async (manager) => {
       const ids =
-        operation.operationName === "ASSIGN_TASK"
+        operation.operationName === 'ASSIGN_TASK'
           ? operation.input.assigneeMembershipIds
-          : operation.operationName === "CHANGE_REPORTEE"
+          : operation.operationName === 'CHANGE_REPORTEE'
             ? [operation.input.membershipId]
             : [];
       await lockTaskMembers(manager, projectId, userId, ids);
@@ -101,7 +101,7 @@ export class TasksService {
         userId,
         operation,
       );
-      if (operation.operationName === "CHANGE_REPORTEE")
+      if (operation.operationName === 'CHANGE_REPORTEE')
         return { ...result, taskId };
       return {
         ...result,

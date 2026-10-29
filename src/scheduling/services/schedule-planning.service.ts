@@ -1,24 +1,24 @@
-import { Injectable, Inject } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockIdentity, lockProject } from "../../database/locks.js";
-import { queryRows } from "../../database/query.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+import { Injectable, Inject } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockIdentity, lockProject } from '../../database/locks.js';
+import { queryRows } from '../../database/query.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 import {
   requireScheduleAdmin,
   scheduleTargetAccess,
-} from "../queries/schedule-access.js";
-import { readProjectCalendar } from "../queries/read-project-calendar.js";
-import { readGantt } from "../queries/read-gantt.js";
-import { changeProjectPlanning } from "./change-project-planning.js";
-import { changeProjectCalendar } from "./change-project-calendar.js";
-import { restoreScheduleOverride } from "./restore-schedule-override.js";
+} from '../queries/schedule-access.js';
+import { readProjectCalendar } from '../queries/read-project-calendar.js';
+import { readGantt } from '../queries/read-gantt.js';
+import { changeProjectPlanning } from './change-project-planning.js';
+import { changeProjectCalendar } from './change-project-calendar.js';
+import { restoreScheduleOverride } from './restore-schedule-override.js';
 import type {
   ChangePlanningDto,
   ChangeCalendarDto,
   ScheduleGanttDto,
   ScheduleOverrideListDto,
   RestoreScheduleOverrideDto,
-} from "../dtos/schedule-planning.dto.js";
+} from '../dtos/schedule-planning.dto.js';
 
 @Injectable()
 export class SchedulePlanningService {
@@ -77,7 +77,7 @@ export class SchedulePlanningService {
         await scheduleTargetAccess(
           manager,
           projectId,
-          "task",
+          'task',
           input.taskId,
           userId,
         );

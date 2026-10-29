@@ -1,6 +1,6 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import type { ChangeRequestActionDto } from "../dtos/change-request.dto.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import type { ChangeRequestActionDto } from '../dtos/change-request.dto.js';
 
 /** Resolve affected people without taking locks; recheck after acquiring the project lock. */
 export async function actionLockTargets(
@@ -9,9 +9,9 @@ export async function actionLockTargets(
   requestId: string,
   input: ChangeRequestActionDto,
 ): Promise<string[]> {
-  if (input.action === "ASSIGN_REVIEWER")
+  if (input.action === 'ASSIGN_REVIEWER')
     return input.reviewerUserId ? [input.reviewerUserId] : [];
-  if (input.action === "REOPEN" || input.action === "SUBMIT_REVISION") {
+  if (input.action === 'REOPEN' || input.action === 'SUBMIT_REVISION') {
     const reviewers = await queryRows<{ userId: string }>(
       manager,
       `select review.reviewer_user_id as "userId" from change_request_reviews_uuid_rows review
@@ -21,7 +21,7 @@ export async function actionLockTargets(
     );
     return reviewers.map((reviewer) => reviewer.userId);
   }
-  if (input.action === "ESCALATE") {
+  if (input.action === 'ESCALATE') {
     const parent = await queryRows<{ userId: string }>(
       manager,
       `select parent.reportee_user_id as "userId" from change_requests_uuid_rows request

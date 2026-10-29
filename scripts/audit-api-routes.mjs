@@ -1,18 +1,18 @@
-import ts from "typescript";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import ts from 'typescript';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 const sourceRoot =
   process.argv[2] ??
-  new URL("../../archkalinga-backend-v1.3/src", import.meta.url).pathname;
+  new URL('../../archkalinga-backend-v1.3/src', import.meta.url).pathname;
 
-const targetRoot = new URL("../src/", import.meta.url).pathname;
+const targetRoot = new URL('../src/', import.meta.url).pathname;
 
 function files(root) {
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
       ? files(join(root, entry.name))
-      : entry.name.endsWith(".controller.ts")
+      : entry.name.endsWith('.controller.ts')
         ? [join(root, entry.name)]
         : [],
   );
@@ -31,36 +31,36 @@ function call(node, name) {
 }
 
 function text(node) {
-  return node && ts.isStringLiteral(node) ? node.text : "";
+  return node && ts.isStringLiteral(node) ? node.text : '';
 }
 
 function routes(root) {
   return files(root).flatMap((file) => {
     const parsed = ts.createSourceFile(
       file,
-      readFileSync(file, "utf8"),
+      readFileSync(file, 'utf8'),
       ts.ScriptTarget.Latest,
       true,
     );
     const result = [];
     for (const node of parsed.statements) {
       if (!ts.isClassDeclaration(node)) continue;
-      const controller = call(node, "Controller");
+      const controller = call(node, 'Controller');
       if (!controller) continue;
       const prefix = text(controller.arguments[0]);
       for (const member of node.members) {
-        for (const method of ["Get", "Post", "Put", "Patch", "Delete", "Sse"]) {
+        for (const method of ['Get', 'Post', 'Put', 'Patch', 'Delete', 'Sse']) {
           const route = call(member, method);
           if (!route) continue;
-          const operation = call(member, "ApiOperation");
+          const operation = call(member, 'ApiOperation');
           const operationId = operation?.arguments[0]?.properties?.find(
-            (property) => property.name?.getText() === "operationId",
+            (property) => property.name?.getText() === 'operationId',
           )?.initializer;
           result.push({
-            method: method === "Sse" ? "GET" : method.toUpperCase(),
+            method: method === 'Sse' ? 'GET' : method.toUpperCase(),
             path:
-              "/" +
-              [prefix, text(route.arguments[0])].filter(Boolean).join("/"),
+              '/' +
+              [prefix, text(route.arguments[0])].filter(Boolean).join('/'),
             operationId: text(operationId),
             file: relative(root, file),
             name: member.name?.getText(),
@@ -75,9 +75,9 @@ function routes(root) {
 const source = routes(sourceRoot),
   target = routes(targetRoot);
 
-const normalize = (path) => path.replace(/:[^/]+/g, ":id");
+const normalize = (path) => path.replace(/:[^/]+/g, ':id');
 
-const excluded = (route) => route.path.includes("/schedule/import/");
+const excluded = (route) => route.path.includes('/schedule/import/');
 
 const retained = source.filter((route) => !excluded(route));
 
@@ -102,8 +102,8 @@ const report = {
 };
 
 writeFileSync(
-  new URL("../docs/api-route-audit.json", import.meta.url),
-  JSON.stringify(report, null, 2) + "\n",
+  new URL('../docs/api-route-audit.json', import.meta.url),
+  JSON.stringify(report, null, 2) + '\n',
 );
 
 console.log(

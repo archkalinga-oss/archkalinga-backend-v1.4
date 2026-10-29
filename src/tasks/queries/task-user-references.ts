@@ -1,6 +1,6 @@
-import { In, type EntityManager } from "typeorm";
-import { User } from "../../users/entities/user.entity.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+import { In, type EntityManager } from 'typeorm';
+import { User } from '../../users/entities/user.entity.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 
 /** Callers validate current memberships and hold identity locks before assigning. */
 export async function taskUserReferences(

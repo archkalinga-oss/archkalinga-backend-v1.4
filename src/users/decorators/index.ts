@@ -1,3 +1,3 @@
-export * from "./current-actor.decorator.ts";
+export * from './current-actor.decorator.ts';
 
-export * from "./throttle-policy.decorator.ts";
+export * from './throttle-policy.decorator.ts';

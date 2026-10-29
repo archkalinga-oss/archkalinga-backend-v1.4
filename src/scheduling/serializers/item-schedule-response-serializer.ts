@@ -1,7 +1,7 @@
 // Explicit public allowlist for SchedulingController_item.anyOf.1; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
-import type { JsonValue } from "../../database/interfaces/json-value.js";
+import { Exclude, Expose } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import type { JsonValue } from '../../database/interfaces/json-value.js';
 
 @Exclude()
 export class ItemScheduleResponseSerializer extends PublicIdentitySerializer {

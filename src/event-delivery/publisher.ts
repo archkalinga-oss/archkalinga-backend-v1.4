@@ -1,8 +1,8 @@
-import type { Database } from "../database/database.js";
-import { queryRows } from "../database/query.js";
+import type { Database } from '../database/database.js';
+import { queryRows } from '../database/query.js';
 
 export async function enqueueDueEventDeliveries(
-  database: Pick<Database, "transaction">,
+  database: Pick<Database, 'transaction'>,
   queue: { enqueue: (eventId: string) => Promise<void> },
 ): Promise<number> {
   const claimed = await database.transaction(async (manager) => {

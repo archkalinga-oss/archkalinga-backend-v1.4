@@ -1,8 +1,8 @@
-import type { ValidationError } from "class-validator";
+import type { ValidationError } from 'class-validator';
 
 export function validationIssues(
   errors: ValidationError[],
-  parent = "",
+  parent = '',
 ): Array<{ path: string; message: string }> {
   return errors.flatMap((error) => {
     const path = parent ? `${parent}.${error.property}` : error.property;

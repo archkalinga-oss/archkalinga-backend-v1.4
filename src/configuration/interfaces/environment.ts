@@ -9,7 +9,7 @@ export interface Environment {
   s3Bucket: string;
   s3Region: string;
   s3Endpoint?: string;
-  emailProvider: "test" | "resend";
+  emailProvider: 'test' | 'resend';
   resendApiKey?: string;
   emailFrom: string;
 }

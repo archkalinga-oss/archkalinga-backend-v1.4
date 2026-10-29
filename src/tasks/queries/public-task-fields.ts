@@ -1,5 +1,5 @@
-import type { Task } from "../entities/task.entity.js";
-import { requireFound } from "../../common/errors/domain-error.js";
+import type { Task } from '../entities/task.entity.js';
+import { requireFound } from '../../common/errors/domain-error.js';
 
 /** Explicit UUID response projection; relations must be selected by the owning query. */
 export function publicTaskFields(row: Task) {

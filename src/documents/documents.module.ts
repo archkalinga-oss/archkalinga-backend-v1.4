@@ -1,9 +1,9 @@
-import { Module } from "@nestjs/common";
-import { Storage } from "../file-storage/storage.js";
-import { UsersModule } from "../users/users.module.js";
-import { DocumentsService } from "./services/documents.service.js";
-import { DocumentsController } from "./controllers/documents.controller.js";
-import { DocumentFilesController } from "./controllers/document-files.controller.js";
+import { Module } from '@nestjs/common';
+import { Storage } from '../file-storage/storage.js';
+import { UsersModule } from '../users/users.module.js';
+import { DocumentsService } from './services/documents.service.js';
+import { DocumentsController } from './controllers/documents.controller.js';
+import { DocumentFilesController } from './controllers/document-files.controller.js';
 
 @Module({
   imports: [UsersModule],

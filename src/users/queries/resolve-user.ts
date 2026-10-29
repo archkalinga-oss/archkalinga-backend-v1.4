@@ -1,6 +1,6 @@
-import type { EntityManager } from "typeorm";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { User } from "../entities/user.entity.js";
+import type { EntityManager } from 'typeorm';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { User } from '../entities/user.entity.js';
 
 /** Resolve a public identity within the caller's transaction; authorization remains explicit at the use case. */
 export async function resolveUser(

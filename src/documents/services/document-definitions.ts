@@ -1,31 +1,31 @@
 import {
   documentRevisionQuery,
   revisionResponse,
-} from "../queries/document-revisions.js";
-import { taskDocumentRead } from "../queries/relation-reads.js";
-import type { EntityManager } from "typeorm";
-import { TaskDocument } from "../entities/task-document.entity.js";
-import { TaskDocumentRevision } from "../entities/task-document-revision.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
+} from '../queries/document-revisions.js';
+import { taskDocumentRead } from '../queries/relation-reads.js';
+import type { EntityManager } from 'typeorm';
+import { TaskDocument } from '../entities/task-document.entity.js';
+import { TaskDocumentRevision } from '../entities/task-document-revision.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
 import {
   documentAccess,
   documentResponse,
   requireExecutableDocument,
-} from "../queries/document-access.js";
+} from '../queries/document-access.js';
 import {
   requireManager,
   requireTaskAccess,
-} from "../../tasks/queries/access.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
+} from '../../tasks/queries/access.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import type {
   DefineDocumentDto,
   ReviseDocumentDto,
-} from "../dtos/document.dto.js";
+} from '../dtos/document.dto.js';
 
 export async function defineDocument(
   manager: EntityManager,
@@ -35,14 +35,14 @@ export async function defineDocument(
   input: DefineDocumentDto,
 ) {
   requireManager(await requireTaskAccess(manager, projectId, taskId, userId));
-  if ((input.kind === "DELIVERABLE") !== Boolean(input.checklistItemId))
-    throw new DomainError("INVALID_DOCUMENT_OWNER", 400);
+  if ((input.kind === 'DELIVERABLE') !== Boolean(input.checklistItemId))
+    throw new DomainError('INVALID_DOCUMENT_OWNER', 400);
   const project = await resolveProject(manager, projectId);
   const user = await resolveUser(manager, userId);
   const task = requireFound(
     await manager
-      .createQueryBuilder(Task, "task")
-      .where("task.id=:taskId and task.project_pkid=:projectPkid", {
+      .createQueryBuilder(Task, 'task')
+      .where('task.id=:taskId and task.project_pkid=:projectPkid', {
         taskId,
         projectPkid: project.pkid,
       })
@@ -92,9 +92,9 @@ export async function defineDocument(
     actorUserId: userId,
     projectId,
     taskId,
-    resourceType: "DOCUMENT",
+    resourceType: 'DOCUMENT',
     resourceId: document.id,
-    eventType: "DOCUMENT_DEFINED",
+    eventType: 'DOCUMENT_DEFINED',
     metadata: { revisionId: revision.id },
   });
   return documentResponse(
@@ -142,13 +142,13 @@ export async function reviseDocument(
     actorUserId: userId,
     projectId,
     taskId: requireFound(access.document.task).id,
-    resourceType: "DOCUMENT",
+    resourceType: 'DOCUMENT',
     resourceId: id,
-    eventType: "DOCUMENT_REVISED",
+    eventType: 'DOCUMENT_REVISED',
     metadata: { revisionId: revision.id },
   });
   return documentRevisionQuery(manager)
-    .where("revision.id=:id", { id: revision.id })
+    .where('revision.id=:id', { id: revision.id })
     .getOneOrFail()
     .then(revisionResponse);
 }
@@ -177,9 +177,9 @@ export async function deleteDocument(
     projectId,
     actorUserId: userId,
     taskId: requireFound(access.document.task).id,
-    resourceType: "DOCUMENT",
+    resourceType: 'DOCUMENT',
     resourceId: id,
-    eventType: "DOCUMENT_TOMBSTONED",
+    eventType: 'DOCUMENT_TOMBSTONED',
   });
   return { id, revision: access.document.revision + 1, unavailable: true };
 }

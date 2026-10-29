@@ -1,8 +1,8 @@
 // Explicit public allowlist for WorkController_create.properties.checklist.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose, Type } from "class-transformer";
-import { PublicIdentitySerializer } from "../../common/serializers/public-identity.serializer.js";
-import { TaskResponseChecklistItemProgressSerializer } from "./task-response-checklist-item-progress-serializer.js";
-import { TaskResponseChecklistItemCapabilitiesItemSerializer } from "./task-response-checklist-item-capabilities-item-serializer.js";
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import { TaskResponseChecklistItemProgressSerializer } from './task-response-checklist-item-progress-serializer.js';
+import { TaskResponseChecklistItemCapabilitiesItemSerializer } from './task-response-checklist-item-capabilities-item-serializer.js';
 
 @Exclude()
 export class TaskResponseChecklistItemSerializer extends PublicIdentitySerializer {
@@ -12,10 +12,10 @@ export class TaskResponseChecklistItemSerializer extends PublicIdentitySerialize
 
   @Expose()
   advisories!: Array<
-    | "UNFINISHED_PREDECESSOR"
-    | "BEFORE_PLANNED_START"
-    | "PLANNED_FINISH_PASSED"
-    | "DEADLINE_RISK"
+    | 'UNFINISHED_PREDECESSOR'
+    | 'BEFORE_PLANNED_START'
+    | 'PLANNED_FINISH_PASSED'
+    | 'DEADLINE_RISK'
   >;
 
   @Expose()

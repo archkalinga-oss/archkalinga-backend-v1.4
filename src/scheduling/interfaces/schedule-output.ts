@@ -1,6 +1,6 @@
 export interface ScheduleOutput {
   id: string;
-  kind: "task" | "checklist";
+  kind: 'task' | 'checklist';
   earlyStart: string;
   earlyFinish: string;
   lateStart: string;

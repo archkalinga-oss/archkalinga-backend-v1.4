@@ -1,13 +1,13 @@
-import { changeRequestRead } from "./relation-reads.js";
-import { changeRequestReviewRead } from "./relation-reads.js";
-import { type EntityManager } from "typeorm";
-import { ChangeRequest } from "../entities/change-request.entity.js";
-import { ChangeRequestReview } from "../entities/change-request-review.entity.js";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { TaskAssignee } from "../../tasks/entities/task-assignee.entity.js";
-import { requireProjectAccess } from "../../tasks/queries/access.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { canReadRequest } from "../workflows/change-request.workflow.js";
+import { changeRequestRead } from './relation-reads.js';
+import { changeRequestReviewRead } from './relation-reads.js';
+import { type EntityManager } from 'typeorm';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { TaskAssignee } from '../../tasks/entities/task-assignee.entity.js';
+import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { canReadRequest } from '../workflows/change-request.workflow.js';
 
 export async function getChangeRequestAccess(
   manager: EntityManager,
@@ -24,13 +24,13 @@ export async function getChangeRequestAccess(
   );
   const task = requireFound(
     await manager
-      .createQueryBuilder(Task, "task")
-      .leftJoin("task.reportee", "reportee")
-      .addSelect(["reportee.id", "reportee.pkid"])
-      .leftJoin("task.parentTask", "parentTask")
-      .addSelect(["parentTask.id", "parentTask.pkid"])
+      .createQueryBuilder(Task, 'task')
+      .leftJoin('task.reportee', 'reportee')
+      .addSelect(['reportee.id', 'reportee.pkid'])
+      .leftJoin('task.parentTask', 'parentTask')
+      .addSelect(['parentTask.id', 'parentTask.pkid'])
       .where(
-        "task.id=:id and task.project_pkid=:projectPkid and task.deleted_at is null",
+        'task.id=:id and task.project_pkid=:projectPkid and task.deleted_at is null',
         {
           id: requireFound(request.task).id,
           projectPkid: requireFound(request.project).pkid,
@@ -53,11 +53,11 @@ export async function getChangeRequestAccess(
   const parent =
     (task.parentTask?.id ?? null)
       ? await manager
-          .createQueryBuilder(Task, "parent")
-          .leftJoin("parent.reportee", "parentReportee")
-          .addSelect(["parentReportee.id", "parentReportee.pkid"])
+          .createQueryBuilder(Task, 'parent')
+          .leftJoin('parent.reportee', 'parentReportee')
+          .addSelect(['parentReportee.id', 'parentReportee.pkid'])
           .where(
-            "parent.id=:id and parent.project_pkid=:projectPkid and parent.deleted_at is null",
+            'parent.id=:id and parent.project_pkid=:projectPkid and parent.deleted_at is null',
             {
               id: task.parentTask?.id ?? null,
               projectPkid: requireFound(request.project).pkid,
@@ -73,7 +73,7 @@ export async function getChangeRequestAccess(
       (request.escalatedTo?.id ?? null) && parent?.reportee?.id === userId,
     ),
   };
-  if (!canReadRequest(relationships)) throw new DomainError("NOT_FOUND", 404);
+  if (!canReadRequest(relationships)) throw new DomainError('NOT_FOUND', 404);
   return { project, request, task, parent, relationships, review };
 }
 

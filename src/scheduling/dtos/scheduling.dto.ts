@@ -8,7 +8,7 @@ import {
   Max,
   Min,
   Matches,
-} from "class-validator";
+} from 'class-validator';
 
 export class ScheduleRevisionDto {
   @IsInt() @Min(0) expectedRevision!: number;
@@ -32,6 +32,6 @@ export class ScheduleOverrideDto extends ScheduleRevisionDto {
 export class AddDependencyDto extends ScheduleRevisionDto {
   @IsUUID() predecessorId!: string;
   @IsUUID() successorId!: string;
-  @IsIn(["FS", "SS", "FF", "SF"]) type!: "FS" | "SS" | "FF" | "SF";
+  @IsIn(['FS', 'SS', 'FF', 'SF']) type!: 'FS' | 'SS' | 'FF' | 'SF';
   @IsInt() @Min(-10000) @Max(10000) lagDays!: number;
 }

@@ -1,21 +1,21 @@
-import { userSessionRead } from "../../users/queries/relation-reads.js";
-import { workspaceRoleRead } from "../queries/relation-reads.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { lockIdentity } from "../../database/locks.js";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { assertRevision } from "../../request-retries/saved-request-results.js";
-import { requestHash } from "../../request-retries/request-hash.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { lockActor } from "../../users/services/session.service.js";
-import { assertRecentReauthentication } from "../../users/rules/session-rules.js";
-import { UserSession } from "../../users/entities/user-session.entity.js";
-import { workspaceAccess } from "../../workspaces/queries/access.js";
-import { WorkspaceRole } from "../entities/workspace-role.entity.js";
-import { WorkspaceMember } from "../entities/workspace-member.entity.js";
-import type { ActorContext } from "../../users/interfaces/actor-context.js";
-import type { OwnershipDto } from "../../workspaces/dtos/ownership.dto.js";
+import { userSessionRead } from '../../users/queries/relation-reads.js';
+import { workspaceRoleRead } from '../queries/relation-reads.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { lockIdentity } from '../../database/locks.js';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { assertRevision } from '../../request-retries/saved-request-results.js';
+import { requestHash } from '../../request-retries/request-hash.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { lockActor } from '../../users/services/session.service.js';
+import { assertRecentReauthentication } from '../../users/rules/session-rules.js';
+import { UserSession } from '../../users/entities/user-session.entity.js';
+import { workspaceAccess } from '../../workspaces/queries/access.js';
+import { WorkspaceRole } from '../entities/workspace-role.entity.js';
+import { WorkspaceMember } from '../entities/workspace-member.entity.js';
+import type { ActorContext } from '../../users/interfaces/actor-context.js';
+import type { OwnershipDto } from '../../workspaces/dtos/ownership.dto.js';
 
 @Injectable()
 export class WorkspaceOwnershipService {
@@ -34,7 +34,7 @@ export class WorkspaceOwnershipService {
       });
       assertRecentReauthentication(session.reauthenticatedAt);
       await manager.query(
-        "select pg_advisory_xact_lock(hashtextextended($1,0))",
+        'select pg_advisory_xact_lock(hashtextextended($1,0))',
         [`workspace:${id}`],
       );
       const access = await workspaceAccess(
@@ -52,19 +52,19 @@ export class WorkspaceOwnershipService {
         [
           access.workspace.pkid,
           actorUser.pkid,
-          "WORKSPACE_OWNERSHIP_TRANSFERRED",
+          'WORKSPACE_OWNERSHIP_TRANSFERRED',
           input.idempotencyKey,
         ],
       );
       if (previous[0]) {
         if (previous[0].metadata.requestHash !== requestHash(input))
-          throw new DomainError("IDEMPOTENCY_KEY_REUSED");
+          throw new DomainError('IDEMPOTENCY_KEY_REUSED');
         return { transferred: true, successorUserId: input.successorUserId };
       }
-      if (!role.protected || role.name !== "Owner")
-        throw new DomainError("OWNER_REQUIRED", 403);
+      if (!role.protected || role.name !== 'Owner')
+        throw new DomainError('OWNER_REQUIRED', 403);
       if (actor.userId === input.successorUserId)
-        throw new DomainError("SUCCESSOR_MUST_DIFFER");
+        throw new DomainError('SUCCESSOR_MUST_DIFFER');
       const successor = (
         await workspaceAccess(
           manager,
@@ -79,7 +79,7 @@ export class WorkspaceOwnershipService {
       const memberRole = requireFound(
         await manager.findOne(WorkspaceRole, {
           ...workspaceRoleRead,
-          where: { workspace: { id: id }, name: "Member", protected: true },
+          where: { workspace: { id: id }, name: 'Member', protected: true },
         }),
       );
       await manager.update(
@@ -103,10 +103,10 @@ export class WorkspaceOwnershipService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: actor.userId,
         workspaceId: id,
-        eventType: "WORKSPACE_OWNERSHIP_TRANSFERRED",
-        resourceType: "WORKSPACE",
+        eventType: 'WORKSPACE_OWNERSHIP_TRANSFERRED',
+        resourceType: 'WORKSPACE',
         resourceId: id,
-        visibility: "WORKSPACE",
+        visibility: 'WORKSPACE',
         before: { ownerUserId: actor.userId },
         after: { ownerUserId: input.successorUserId },
         metadata: {

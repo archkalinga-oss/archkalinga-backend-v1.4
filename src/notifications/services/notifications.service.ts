@@ -1,17 +1,17 @@
-import { Injectable, Inject } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { queryRows } from "../../database/query.js";
-import type { ActorContext } from "../../users/interfaces/actor-context.js";
-import { DomainError } from "../../common/errors/domain-error.js";
-import { In } from "typeorm";
-import { Notification } from "../entities/notification.entity.js";
-import type { DeliveryEvent } from "../interfaces/delivery-event.js";
-import type { NotificationQueryDto } from "../dtos/notification-query.dto.js";
-import { canReadEvent } from "../queries/event-visibility.js";
-import { isInboxEvent } from "../rules/inbox-policy.js";
-import { lockNotificationActor } from "../queries/lock-notification-actor.js";
-import { notificationDestination } from "../queries/notification-destination.js";
-import { reconciliationVersion } from "../queries/reconciliation-version.js";
+import { Injectable, Inject } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { queryRows } from '../../database/query.js';
+import type { ActorContext } from '../../users/interfaces/actor-context.js';
+import { DomainError } from '../../common/errors/domain-error.js';
+import { In } from 'typeorm';
+import { Notification } from '../entities/notification.entity.js';
+import type { DeliveryEvent } from '../interfaces/delivery-event.js';
+import type { NotificationQueryDto } from '../dtos/notification-query.dto.js';
+import { canReadEvent } from '../queries/event-visibility.js';
+import { isInboxEvent } from '../rules/inbox-policy.js';
+import { lockNotificationActor } from '../queries/lock-notification-actor.js';
+import { notificationDestination } from '../queries/notification-destination.js';
+import { reconciliationVersion } from '../queries/reconciliation-version.js';
 
 @Injectable()
 export class NotificationsService {
@@ -23,7 +23,7 @@ export class NotificationsService {
       const ids = await queryRows<{ id: string }>(
         manager,
         `select n.id from notifications_uuid_rows n where n.user_id=$1 and n.dismissed_at is null
-   and ($2::uuid is null or (n.created_at,n.id)${input.sortOrder === "ASC" ? ">" : "<"}(select created_at,id from notifications_uuid_rows where id=$2 and user_id=$1))
+   and ($2::uuid is null or (n.created_at,n.id)${input.sortOrder === 'ASC' ? '>' : '<'}(select created_at,id from notifications_uuid_rows where id=$2 and user_id=$1))
    and ($3::text is null or n.title ilike '%'||$3||'%') order by n.created_at ${input.sortOrder},n.id ${input.sortOrder} offset $4 limit $5`,
         [
           actor.userId,
@@ -58,7 +58,7 @@ export class NotificationsService {
       const events = notifications.length
         ? await queryRows<DeliveryEvent>(
             manager,
-            "select * from audit_events_uuid_rows where id=any($1::uuid[])",
+            'select * from audit_events_uuid_rows where id=any($1::uuid[])',
             [notifications.map((notification) => notification.sourceEventId)],
           )
         : [];
@@ -93,7 +93,7 @@ export class NotificationsService {
           dismissedAt: notification.dismissedAt,
           createdAt: notification.createdAt,
           destination: await notificationDestination(manager, event),
-          ...(event.resource_type.endsWith("_INVITE")
+          ...(event.resource_type.endsWith('_INVITE')
             ? {
                 invitation: {
                   id: event.resource_id,
@@ -116,7 +116,7 @@ export class NotificationsService {
   async mark(
     actor: ActorContext,
     id: string,
-    action: "READ" | "DISMISS",
+    action: 'READ' | 'DISMISS',
   ): Promise<void> {
     await this.database.transaction(async (manager) => {
       await lockNotificationActor(manager, actor);
@@ -128,7 +128,7 @@ export class NotificationsService {
         ? (
             await queryRows<DeliveryEvent>(
               manager,
-              "select * from audit_events_uuid_rows where id=$1",
+              'select * from audit_events_uuid_rows where id=$1',
               [notification.sourceEventId],
             )
           )[0]
@@ -141,11 +141,11 @@ export class NotificationsService {
         }) ||
         !(await canReadEvent(manager, event, actor.userId))
       )
-        throw new DomainError("NOT_FOUND", 404);
+        throw new DomainError('NOT_FOUND', 404);
       await manager.update(
         Notification,
         { id },
-        action === "READ"
+        action === 'READ'
           ? { readAt: new Date() }
           : { dismissedAt: new Date() },
       );
@@ -154,7 +154,7 @@ export class NotificationsService {
 
   async summary(actor: ActorContext) {
     return this.database.dataSource.transaction(
-      "REPEATABLE READ",
+      'REPEATABLE READ',
       async (manager) => {
         await lockNotificationActor(manager, actor);
         let unreadCount = 0;

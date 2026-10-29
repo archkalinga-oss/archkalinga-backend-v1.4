@@ -1,10 +1,10 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
 import {
   computeProjectProgress,
   type ProgressTask,
   type ProgressChecklistEntry,
-} from "../rules/progress-rollup.js";
+} from '../rules/progress-rollup.js';
 
 export async function loadProjectProgress(
   manager: EntityManager,

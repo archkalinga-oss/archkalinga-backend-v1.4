@@ -1,33 +1,33 @@
-import { projectRoleRead } from "../queries/relation-reads.js";
-import { projectInviteRead } from "../queries/relation-reads.js";
-import { projectRead } from "../queries/relation-reads.js";
-import { workspaceMemberRead } from "../../workspaces/queries/relation-reads.js";
-import { projectMembershipRead } from "../queries/relation-reads.js";
-import { resolveProject } from "../queries/resolve-project.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { IsNull } from "typeorm";
-import { Database } from "../../database/database.js";
-import { lockIdentity, lockProject } from "../../database/locks.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+import { projectRoleRead } from '../queries/relation-reads.js';
+import { projectInviteRead } from '../queries/relation-reads.js';
+import { projectRead } from '../queries/relation-reads.js';
+import { workspaceMemberRead } from '../../workspaces/queries/relation-reads.js';
+import { projectMembershipRead } from '../queries/relation-reads.js';
+import { resolveProject } from '../queries/resolve-project.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
+import { Database } from '../../database/database.js';
+import { lockIdentity, lockProject } from '../../database/locks.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from "../../tasks/queries/access.js";
-import { User } from "../../users/entities/user.entity.js";
+} from '../../tasks/queries/access.js';
+import { User } from '../../users/entities/user.entity.js';
 import {
   encryptDeliverySecret,
   hashToken,
   newSecret,
-} from "../../users/security/token-crypto.js";
-import { readEnvironment } from "../../configuration/environment.js";
-import { Project } from "../entities/project.entity.js";
-import { ProjectRole } from "../entities/project-role.entity.js";
-import { ProjectInvite } from "../entities/project-invite.entity.js";
-import { ProjectMembership } from "../entities/project-membership.entity.js";
-import { WorkspaceMember } from "../../workspaces/entities/workspace-member.entity.js";
-import type { InvitationDto } from "../../workspaces/dtos/workspace.dto.js";
+} from '../../users/security/token-crypto.js';
+import { readEnvironment } from '../../configuration/environment.js';
+import { Project } from '../entities/project.entity.js';
+import { ProjectRole } from '../entities/project-role.entity.js';
+import { ProjectInvite } from '../entities/project-invite.entity.js';
+import { ProjectMembership } from '../entities/project-membership.entity.js';
+import { WorkspaceMember } from '../../workspaces/entities/workspace-member.entity.js';
+import type { InvitationDto } from '../../workspaces/dtos/workspace.dto.js';
 
 @Injectable()
 export class ProjectInvitationsService {
@@ -40,16 +40,16 @@ export class ProjectInvitationsService {
       const access = await requireProjectAccess(manager, id, userId);
       const project = await resolveProject(manager, id);
       const inviter = await resolveUser(manager, userId);
-      if (!hasPermission(access.permissions, "members.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(access.permissions, 'members.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       const role = requireFound(
         await manager.findOne(ProjectRole, {
           ...projectRoleRead,
           where: { id: input.roleId, project: { id: id } },
         }),
       );
-      if (role.protected && role.name === "Owner")
-        throw new DomainError("PROTECTED_OWNER");
+      if (role.protected && role.name === 'Owner')
+        throw new DomainError('PROTECTED_OWNER');
       const recipient = await manager.findOne(User, {
         where: { email: input.email },
         select: { id: true, pkid: true },
@@ -70,20 +70,20 @@ export class ProjectInvitationsService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_INVITED",
-        resourceType: "PROJECT_INVITE",
+        eventType: 'PROJECT_INVITED',
+        resourceType: 'PROJECT_INVITE',
         resourceId: invite.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       await manager.query(
-        "insert into event_deliveries(event_type,project_pkid,payload) values ($1,$2,$3::jsonb)",
+        'insert into event_deliveries(event_type,project_pkid,payload) values ($1,$2,$3::jsonb)',
         [
-          "EMAIL_PROJECT_INVITATION",
+          'EMAIL_PROJECT_INVITATION',
           project.pkid,
           JSON.stringify({
-            kind: "EMAIL",
+            kind: 'EMAIL',
             to: input.email,
-            template: "project-invitation",
+            template: 'project-invitation',
             encryptedToken: encryptDeliverySecret(
               token,
               readEnvironment().jwtSecret,
@@ -124,8 +124,8 @@ export class ProjectInvitationsService {
 
           where: { tokenHash: hashToken(token) },
           lock: {
-            mode: "pessimistic_write",
-            tables: ["project_invites"],
+            mode: 'pessimistic_write',
+            tables: ['project_invites'],
           },
         }),
       );
@@ -134,14 +134,14 @@ export class ProjectInvitationsService {
         ((invite.intended?.id ?? null) &&
           (invite.intended?.id ?? null) !== userId)
       )
-        throw new DomainError("INVITE_RECIPIENT_MISMATCH", 403);
+        throw new DomainError('INVITE_RECIPIENT_MISMATCH', 403);
       if (!actor.emailVerifiedAt)
-        throw new DomainError("EMAIL_VERIFICATION_REQUIRED", 403);
-      const desired = accept ? "ACCEPTED" : "REJECTED";
+        throw new DomainError('EMAIL_VERIFICATION_REQUIRED', 403);
+      const desired = accept ? 'ACCEPTED' : 'REJECTED';
       if (invite.status === desired)
         return { id: invite.id, status: invite.status };
-      if (invite.status !== "PENDING" || invite.expiresAt <= new Date())
-        throw new DomainError("INVITE_UNAVAILABLE");
+      if (invite.status !== 'PENDING' || invite.expiresAt <= new Date())
+        throw new DomainError('INVITE_UNAVAILABLE');
       const project = requireFound(
         await manager.findOne(Project, {
           ...projectRead,
@@ -173,8 +173,8 @@ export class ProjectInvitationsService {
               where: { id: requireFound(member.role).id },
             }),
           );
-          if (role.protected && role.name === "Owner")
-            throw new DomainError("PROTECTED_OWNER");
+          if (role.protected && role.name === 'Owner')
+            throw new DomainError('PROTECTED_OWNER');
         }
         await manager.upsert(
           ProjectMembership,
@@ -195,7 +195,7 @@ export class ProjectInvitationsService {
             active: true,
             updatedAt: new Date(),
           },
-          ["project", "user"],
+          ['project', 'user'],
         );
       }
       await manager.update(
@@ -212,9 +212,9 @@ export class ProjectInvitationsService {
         actorUserId: userId,
         projectId: requireFound(invite.project).id,
         eventType: `PROJECT_INVITE_${desired}`,
-        resourceType: "PROJECT_INVITE",
+        resourceType: 'PROJECT_INVITE',
         resourceId: invite.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
       return { id: invite.id, status: desired };
     });
@@ -225,28 +225,28 @@ export class ProjectInvitationsService {
       await lockIdentity(manager, userId);
       await lockProject(manager, id);
       const access = await requireProjectAccess(manager, id, userId);
-      if (!hasPermission(access.permissions, "members.manage"))
-        throw new DomainError("FORBIDDEN", 403);
+      if (!hasPermission(access.permissions, 'members.manage'))
+        throw new DomainError('FORBIDDEN', 403);
       const invite = requireFound(
         await manager.findOne(ProjectInvite, {
           ...projectInviteRead,
 
           where: { id: inviteId, project: { id: id } },
           lock: {
-            mode: "pessimistic_write",
-            tables: ["project_invites"],
+            mode: 'pessimistic_write',
+            tables: ['project_invites'],
           },
         }),
       );
-      if (invite.status === "REVOKED")
+      if (invite.status === 'REVOKED')
         return { id: invite.id, status: invite.status };
-      if (invite.status !== "PENDING")
-        throw new DomainError("INVITE_UNAVAILABLE");
+      if (invite.status !== 'PENDING')
+        throw new DomainError('INVITE_UNAVAILABLE');
       await manager.update(
         ProjectInvite,
         { id: invite.id },
         {
-          status: "REVOKED",
+          status: 'REVOKED',
           decidedAt: new Date(),
           revision: invite.revision + 1,
         },
@@ -254,12 +254,12 @@ export class ProjectInvitationsService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: userId,
         projectId: id,
-        eventType: "PROJECT_INVITE_REVOKED",
-        resourceType: "PROJECT_INVITE",
+        eventType: 'PROJECT_INVITE_REVOKED',
+        resourceType: 'PROJECT_INVITE',
         resourceId: invite.id,
-        visibility: "PROJECT",
+        visibility: 'PROJECT',
       });
-      return { id: invite.id, status: "REVOKED" };
+      return { id: invite.id, status: 'REVOKED' };
     });
   }
 }

@@ -1,1 +1,1 @@
-export { AuditEvent } from "./audit-event.entity.js";
+export { AuditEvent } from './audit-event.entity.js';

@@ -1,32 +1,32 @@
-import { Injectable } from "@nestjs/common";
-import type { EntityManager } from "typeorm";
-import { Database } from "../../database/database.js";
-import { Storage } from "../../file-storage/storage.js";
-import { lockProject } from "../../database/query.js";
-import { lockDocumentActor } from "../queries/document-access.js";
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import { Database } from '../../database/database.js';
+import { Storage } from '../../file-storage/storage.js';
+import { lockProject } from '../../database/query.js';
+import { lockDocumentActor } from '../queries/document-access.js';
 import {
   defineDocument,
   reviseDocument,
   deleteDocument,
-} from "./document-definitions.js";
+} from './document-definitions.js';
 import {
   attachmentAccess,
   referenceDocument,
   tombstoneAttachment,
   uploadDocument,
-} from "./document-files.js";
+} from './document-files.js';
 import {
   documentHistory,
   listTaskDocuments,
-} from "../queries/document-queries.js";
-import { DomainError } from "../../common/errors/domain-error.js";
+} from '../queries/document-queries.js';
+import { DomainError } from '../../common/errors/domain-error.js';
 import type {
   DefineDocumentDto,
   ReviseDocumentDto,
   ReferenceDocumentDto,
   DocumentListDto,
-} from "../dtos/document.dto.js";
-import type { UploadedDocument } from "../interfaces/uploaded-document.js";
+} from '../dtos/document.dto.js';
+import type { UploadedDocument } from '../interfaces/uploaded-document.js';
 
 @Injectable()
 export class DocumentsService {
@@ -146,14 +146,14 @@ export class DocumentsService {
     );
     try {
       const object = await this.storage.get(attachment.storageKey);
-      if (!object.Body) throw new DomainError("ATTACHMENT_UNAVAILABLE", 410);
+      if (!object.Body) throw new DomainError('ATTACHMENT_UNAVAILABLE', 410);
       return {
         attachment,
         body: Buffer.from(await object.Body.transformToByteArray()),
       };
     } catch (error) {
       if (error instanceof DomainError) throw error;
-      throw new DomainError("ATTACHMENT_UNAVAILABLE", 410);
+      throw new DomainError('ATTACHMENT_UNAVAILABLE', 410);
     }
   }
 }

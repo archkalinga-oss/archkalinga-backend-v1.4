@@ -1,33 +1,33 @@
-import type { PublicResponseConstructor } from "../../common/serializers/interfaces/public-response-constructor.js";
-import { DefineDocumentResponseSerializer } from "./define-document-response-serializer.js";
-import { ListDocumentResponseItemSerializer } from "./list-document-response-item-serializer.js";
-import { ListDocumentResponseItemDocumentSerializer } from "./list-document-response-item-document-serializer.js";
-import { ListDocumentResponseItemDefinitionSerializer } from "./list-document-response-item-definition-serializer.js";
-import { HistoryDocumentResponseSerializer } from "./history-document-response-serializer.js";
-import { HistoryDocumentResponseVersionsItemSerializer } from "./history-document-response-versions-item-serializer.js";
-import { DeleteDefinitionDocumentResponseSerializer } from "./delete-definition-document-response-serializer.js";
-import { ReferenceDocumentResponseSerializer } from "./reference-document-response-serializer.js";
-import { UploadDocumentResponseSerializer } from "./upload-document-response-serializer.js";
-import { TombstoneDocumentResponseSerializer } from "./tombstone-document-response-serializer.js";
+import type { PublicResponseConstructor } from '../../common/serializers/interfaces/public-response-constructor.js';
+import { DefineDocumentResponseSerializer } from './define-document-response-serializer.js';
+import { ListDocumentResponseItemSerializer } from './list-document-response-item-serializer.js';
+import { ListDocumentResponseItemDocumentSerializer } from './list-document-response-item-document-serializer.js';
+import { ListDocumentResponseItemDefinitionSerializer } from './list-document-response-item-definition-serializer.js';
+import { HistoryDocumentResponseSerializer } from './history-document-response-serializer.js';
+import { HistoryDocumentResponseVersionsItemSerializer } from './history-document-response-versions-item-serializer.js';
+import { DeleteDefinitionDocumentResponseSerializer } from './delete-definition-document-response-serializer.js';
+import { ReferenceDocumentResponseSerializer } from './reference-document-response-serializer.js';
+import { UploadDocumentResponseSerializer } from './upload-document-response-serializer.js';
+import { TombstoneDocumentResponseSerializer } from './tombstone-document-response-serializer.js';
 
 export const DocumentsResponseSchemas: Readonly<
   Record<string, PublicResponseConstructor>
 > = {
   DocumentsController_define: DefineDocumentResponseSerializer,
-  "DocumentsController_list.items": ListDocumentResponseItemSerializer,
-  "DocumentsController_list.items.properties.document":
+  'DocumentsController_list.items': ListDocumentResponseItemSerializer,
+  'DocumentsController_list.items.properties.document':
     ListDocumentResponseItemDocumentSerializer,
-  "DocumentsController_list.items.properties.definition":
+  'DocumentsController_list.items.properties.definition':
     ListDocumentResponseItemDefinitionSerializer,
   DocumentsController_revise: ListDocumentResponseItemDefinitionSerializer,
   DocumentsController_history: HistoryDocumentResponseSerializer,
-  "DocumentsController_history.properties.document":
+  'DocumentsController_history.properties.document':
     ListDocumentResponseItemDocumentSerializer,
-  "DocumentsController_history.properties.versions.items":
+  'DocumentsController_history.properties.versions.items':
     HistoryDocumentResponseVersionsItemSerializer,
-  "DocumentsController_history.properties.revisions.items":
+  'DocumentsController_history.properties.revisions.items':
     ListDocumentResponseItemDefinitionSerializer,
-  "DocumentsController_history.properties.currentVersion.anyOf.1":
+  'DocumentsController_history.properties.currentVersion.anyOf.1':
     HistoryDocumentResponseVersionsItemSerializer,
   DocumentsController_deleteDefinition:
     DeleteDefinitionDocumentResponseSerializer,

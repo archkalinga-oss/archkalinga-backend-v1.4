@@ -1,25 +1,25 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { argon2id, hash, verify } from "argon2";
-import { checkAccountCode } from "../operations/check-account-code.js";
-import { Database } from "../../database/database.js";
-import { DomainError } from "../../common/errors/domain-error.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { User } from "../entities/user.entity.js";
-import { UserSession } from "../entities/user-session.entity.js";
-import { hashToken, newVerificationCode } from "../security/token-crypto.js";
-import { queueSecurityEmail } from "../operations/security-email.js";
-import { lockActor } from "./session.service.js";
-import type { ActorContext } from "../interfaces/actor-context.js";
-import { PASSWORD_HASHER } from "../constants/password-hasher.ts";
-import { PasswordHasher } from "../interfaces/password-hasher.interface.ts";
-import { INVALID_CREDENTIALS } from "../constants/error.ts";
-import { PASSWORD_CHANGED } from "../constants/success.ts";
+import { Inject, Injectable } from '@nestjs/common';
+import { argon2id, hash, verify } from 'argon2';
+import { checkAccountCode } from '../operations/check-account-code.js';
+import { Database } from '../../database/database.js';
+import { DomainError } from '../../common/errors/domain-error.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { User } from '../entities/user.entity.js';
+import { UserSession } from '../entities/user-session.entity.js';
+import { hashToken, newVerificationCode } from '../security/token-crypto.js';
+import { queueSecurityEmail } from '../operations/security-email.js';
+import { lockActor } from './session.service.js';
+import type { ActorContext } from '../interfaces/actor-context.js';
+import { PASSWORD_HASHER } from '../constants/password-hasher.ts';
+import { PasswordHasher } from '../interfaces/password-hasher.interface.ts';
+import { INVALID_CREDENTIALS } from '../constants/error.ts';
+import { PASSWORD_CHANGED } from '../constants/success.ts';
 
 @Injectable()
 export class AccountService {
   constructor(
     @Inject(Database) private readonly database: Database,
-    @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher
+    @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
   ) {}
 
   async signup(input: {
@@ -42,23 +42,23 @@ export class AccountService {
           verificationExpiresAt: new Date(Date.now() + 600000),
         })
         .orIgnore()
-        .returning("id")
+        .returning('id')
         .execute();
       const returned: unknown = result.raw;
       const rows: unknown[] = Array.isArray(returned) ? returned : [];
       const row = rows[0];
       const id: unknown =
-        typeof row === "object" && row !== null && "id" in row
+        typeof row === 'object' && row !== null && 'id' in row
           ? row.id
           : undefined;
-      if (typeof id !== "string") return;
-      await queueSecurityEmail(manager, id, input.email, "verify-email", token);
+      if (typeof id !== 'string') return;
+      await queueSecurityEmail(manager, id, input.email, 'verify-email', token);
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: id,
-        eventType: "ACCOUNT_CREATED",
-        resourceType: "USER",
+        eventType: 'ACCOUNT_CREATED',
+        resourceType: 'USER',
         resourceId: id,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
       });
     });
     return { accepted: true as const };
@@ -70,7 +70,7 @@ export class AccountService {
         manager,
         email,
         token,
-        "verify-email",
+        'verify-email',
       );
       if (user instanceof DomainError) return user;
       await manager.update(
@@ -86,10 +86,10 @@ export class AccountService {
       );
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: user.id,
-        eventType: "EMAIL_VERIFIED",
-        resourceType: "USER",
+        eventType: 'EMAIL_VERIFIED',
+        resourceType: 'USER',
         resourceId: user.id,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
       });
     });
     if (result instanceof DomainError) throw result;
@@ -98,21 +98,21 @@ export class AccountService {
 
   async requestSecurityEmail(
     email: string,
-    kind: "verify-email" | "reset-password",
+    kind: 'verify-email' | 'reset-password',
   ) {
     await this.database.transaction(async (manager) => {
       const user = await manager.findOne(User, {
         where: { email },
-        lock: { mode: "pessimistic_write" },
+        lock: { mode: 'pessimistic_write' },
       });
       if (
         !user ||
         user.disabledAt ||
-        (kind === "verify-email" && user.emailVerifiedAt)
+        (kind === 'verify-email' && user.emailVerifiedAt)
       )
         return;
       const expiry =
-        kind === "verify-email"
+        kind === 'verify-email'
           ? user.verificationExpiresAt
           : user.resetExpiresAt;
       const lifetime = 600000;
@@ -126,7 +126,7 @@ export class AccountService {
       await manager.update(
         User,
         { id: user.id },
-        kind === "verify-email"
+        kind === 'verify-email'
           ? {
               verificationTokenHash: hashToken(token),
               verificationExpiresAt: new Date(Date.now() + lifetime),
@@ -152,7 +152,7 @@ export class AccountService {
         manager,
         email,
         token,
-        "reset-password",
+        'reset-password',
       );
       if (user instanceof DomainError) return user;
       await manager.update(
@@ -174,10 +174,10 @@ export class AccountService {
       );
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: user.id,
-        eventType: "PASSWORD_RESET",
-        resourceType: "USER",
+        eventType: 'PASSWORD_RESET',
+        resourceType: 'USER',
         resourceId: user.id,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
       });
     });
     if (result instanceof DomainError) throw result;
@@ -195,13 +195,13 @@ export class AccountService {
 
       const valid = await this.passwordHasher.verify(
         user.passwordHash,
-        currentPassword
+        currentPassword,
       );
 
       if (!valid) {
         throw new DomainError(INVALID_CREDENTIALS, 401);
       }
-        
+
       await manager.update(
         User,
         { id: user.id },
@@ -222,9 +222,9 @@ export class AccountService {
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: user.id,
         eventType: PASSWORD_CHANGED,
-        resourceType: "USER",
+        resourceType: 'USER',
         resourceId: user.id,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
       });
     });
   }

@@ -1,13 +1,13 @@
-import { queryRows } from "../../database/query.js";
-import { DomainError } from "../../common/errors/domain-error.js";
-import { workspaceAccess } from "../../workspaces/queries/access.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
-import { Inject, Injectable } from "@nestjs/common";
-import { Database } from "../../database/database.js";
-import { User } from "../entities/user.entity.js";
-import { lockActor } from "./session.service.js";
-import type { ActorContext } from "../interfaces/actor-context.js";
-import type { ProfileDto } from "../dtos/account.dto.js";
+import { queryRows } from '../../database/query.js';
+import { DomainError } from '../../common/errors/domain-error.js';
+import { workspaceAccess } from '../../workspaces/queries/access.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { Database } from '../../database/database.js';
+import { User } from '../entities/user.entity.js';
+import { lockActor } from './session.service.js';
+import type { ActorContext } from '../interfaces/actor-context.js';
+import type { ProfileDto } from '../dtos/account.dto.js';
 
 function ownProfile(user: User) {
   return {
@@ -62,10 +62,10 @@ export class ProfileService {
       );
       await recordActivityAndQueueDelivery(manager, {
         actorUserId: actor.userId,
-        eventType: "PROFILE_UPDATED",
-        resourceType: "USER",
+        eventType: 'PROFILE_UPDATED',
+        resourceType: 'USER',
         resourceId: actor.userId,
-        visibility: "SECURITY",
+        visibility: 'SECURITY',
         metadata: { fields: Object.keys(input) },
       });
       return ownProfile(
@@ -84,8 +84,8 @@ export class ProfileService {
     return this.database.transaction(async (manager) => {
       const access = await workspaceAccess(manager, workspaceId, actor.userId);
       if (!access.workspace.discoveryEnabled)
-        throw new DomainError("DISCOVERY_UNAVAILABLE", 403);
-      const escaped = q.replace(/[\\%_]/g, "\\$&");
+        throw new DomainError('DISCOVERY_UNAVAILABLE', 403);
+      const escaped = q.replace(/[\\%_]/g, '\\$&');
       return queryRows<{
         id: string;
         displayName: string;

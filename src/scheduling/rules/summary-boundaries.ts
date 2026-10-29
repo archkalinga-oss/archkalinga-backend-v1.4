@@ -2,8 +2,8 @@ import type {
   ScheduleDependency,
   ScheduleInput,
   ScheduleTarget,
-} from "./types.js";
-import type { ScheduleEdge } from "./graph.js";
+} from './types.js';
+import type { ScheduleEdge } from './graph.js';
 
 /** Finish gates need one witness because max(finish) >= bound is disjunctive. */
 export function selectFinishWitnesses(
@@ -35,11 +35,11 @@ export function selectBoundaryEdges(
     const original = originals.get(edge.id);
     if (!original) return false;
     if (
-      (edge.type === "FF" || edge.type === "SF") &&
+      (edge.type === 'FF' || edge.type === 'SF') &&
       finishWitnesses.get(edge.id) !== edge.successorId
     )
       return false;
-    if (edge.type !== "SS" && edge.type !== "SF") return true;
+    if (edge.type !== 'SS' && edge.type !== 'SF') return true;
     const candidates = [...leaves(original.predecessorId)].sort(
       (a, b) =>
         (times.get(a)?.early ?? 0) - (times.get(b)?.early ?? 0) ||
@@ -55,8 +55,8 @@ export function edgeWeight(
 ): number {
   const from = items.get(edge.predecessorId)?.durationDays ?? 0;
   const to = items.get(edge.successorId)?.durationDays ?? 0;
-  if (edge.type === "FS") return from + edge.lagDays;
-  if (edge.type === "SS") return edge.lagDays;
-  if (edge.type === "FF") return from - to + edge.lagDays;
+  if (edge.type === 'FS') return from + edge.lagDays;
+  if (edge.type === 'SS') return edge.lagDays;
+  if (edge.type === 'FF') return from - to + edge.lagDays;
   return -to + edge.lagDays;
 }

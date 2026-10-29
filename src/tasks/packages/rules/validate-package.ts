@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
-import { DomainError } from "../../../common/errors/domain-error.js";
-import type { PackageInput } from "../dtos/package.dto.js";
-import type { PackageFile } from "../interfaces/package-file.js";
-import type { PackageLimits } from "../interfaces/package-limits.js";
+import { createHash } from 'node:crypto';
+import { DomainError } from '../../../common/errors/domain-error.js';
+import type { PackageInput } from '../dtos/package.dto.js';
+import type { PackageFile } from '../interfaces/package-file.js';
+import type { PackageLimits } from '../interfaces/package-limits.js';
 
 /** Validate local graph before taking a project lock or uploading bytes. CPM revalidates the resolved global graph. */
 export function validatePackage(
@@ -15,32 +15,32 @@ export function validatePackage(
     files.length > limits.PACKAGE_MAX_FILES ||
     Buffer.byteLength(JSON.stringify(input)) > limits.PACKAGE_MAX_JSON_BYTES
   )
-    throw new DomainError("PACKAGE_TOO_LARGE", 413);
+    throw new DomainError('PACKAGE_TOO_LARGE', 413);
   for (const document of input.starterDocuments) {
     if (
-      document.mode === "UPLOAD" &&
+      document.mode === 'UPLOAD' &&
       (document.sourceAttachmentId !== undefined ||
         document.sourceTaskId !== undefined ||
         document.sourceDocumentId !== undefined)
     )
-      throw new DomainError("INVALID_DOCUMENT_SOURCE", 400);
-    if (document.mode === "FROM_DELIVERABLE" && document.fileKey !== undefined)
-      throw new DomainError("INVALID_DOCUMENT_SOURCE", 400);
+      throw new DomainError('INVALID_DOCUMENT_SOURCE', 400);
+    if (document.mode === 'FROM_DELIVERABLE' && document.fileKey !== undefined)
+      throw new DomainError('INVALID_DOCUMENT_SOURCE', 400);
   }
   const ids = new Set(input.checklists.map((entry) => entry.localId));
   if (ids.size !== input.checklists.length)
-    throw new DomainError("DUPLICATE_LOCAL_ID", 400);
+    throw new DomainError('DUPLICATE_LOCAL_ID', 400);
   if (input.branchFrom && (!input.checklists.length || input.task.parentTaskId))
-    throw new DomainError("INVALID_BRANCH_PACKAGE", 400);
+    throw new DomainError('INVALID_BRANCH_PACKAGE', 400);
   const edges = new Set<string>();
   const graph = new Map<string, string[]>();
   for (const edge of input.dependencies) {
     if (!ids.has(edge.predecessor) || !ids.has(edge.successor))
-      throw new DomainError("UNKNOWN_LOCAL_ID", 400);
+      throw new DomainError('UNKNOWN_LOCAL_ID', 400);
     if (edge.predecessor === edge.successor)
-      throw new DomainError("SELF_DEPENDENCY", 400);
+      throw new DomainError('SELF_DEPENDENCY', 400);
     const key = `${edge.predecessor}:${edge.successor}:${edge.type}`;
-    if (edges.has(key)) throw new DomainError("DUPLICATE_DEPENDENCY", 400);
+    if (edges.has(key)) throw new DomainError('DUPLICATE_DEPENDENCY', 400);
     edges.add(key);
     graph.set(edge.predecessor, [
       ...(graph.get(edge.predecessor) ?? []),
@@ -50,7 +50,7 @@ export function validatePackage(
   const visiting = new Set<string>(),
     visited = new Set<string>();
   function visit(id: string): void {
-    if (visiting.has(id)) throw new DomainError("DEPENDENCY_CYCLE", 400);
+    if (visiting.has(id)) throw new DomainError('DEPENDENCY_CYCLE', 400);
     if (visited.has(id)) return;
     visiting.add(id);
     for (const next of graph.get(id) ?? []) visit(next);
@@ -59,22 +59,22 @@ export function validatePackage(
   }
   for (const id of ids) visit(id);
   const requested = input.starterDocuments.flatMap((doc) =>
-    doc.mode === "UPLOAD" && doc.fileKey ? [doc.fileKey] : [],
+    doc.mode === 'UPLOAD' && doc.fileKey ? [doc.fileKey] : [],
   );
   if (
     new Set(requested).size !== requested.length ||
     new Set(files.map((file) => file.fileKey)).size !== files.length
   )
-    throw new DomainError("DUPLICATE_FILE_KEY", 400);
+    throw new DomainError('DUPLICATE_FILE_KEY', 400);
   if (
     requested.length !== files.length ||
     files.some((file) => !requested.includes(file.fileKey))
   )
-    throw new DomainError("FILE_PART_MISMATCH", 400);
+    throw new DomainError('FILE_PART_MISMATCH', 400);
   for (const file of files) {
-    if (!file.bytes.length) throw new DomainError("EMPTY_FILE", 400);
+    if (!file.bytes.length) throw new DomainError('EMPTY_FILE', 400);
     if (file.bytes.length > limits.PACKAGE_MAX_FILE_BYTES)
-      throw new DomainError("FILE_TOO_LARGE", 413);
+      throw new DomainError('FILE_TOO_LARGE', 413);
   }
   return files
     .map((file) => ({
@@ -82,7 +82,7 @@ export function validatePackage(
       name: file.name,
       contentType: file.contentType,
       byteSize: file.bytes.length,
-      sha256: createHash("sha256").update(file.bytes).digest("hex"),
+      sha256: createHash('sha256').update(file.bytes).digest('hex'),
     }))
     .sort((a, b) => a.fileKey.localeCompare(b.fileKey));
 }

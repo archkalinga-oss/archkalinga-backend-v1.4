@@ -1,11 +1,11 @@
 import {
   ValidatorConstraint,
   type ValidatorConstraintInterface,
-} from "class-validator";
-import type { JsonValue } from "../../database/interfaces/json-value.js";
+} from 'class-validator';
+import type { JsonValue } from '../../database/interfaces/json-value.js';
 
 function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function json(value: unknown): boolean {
@@ -15,11 +15,11 @@ function json(value: unknown): boolean {
     const entry = pending.pop();
     if (
       entry === null ||
-      typeof entry === "string" ||
-      typeof entry === "boolean"
+      typeof entry === 'string' ||
+      typeof entry === 'boolean'
     )
       continue;
-    if (typeof entry === "number") {
+    if (typeof entry === 'number') {
       if (!Number.isFinite(entry)) return false;
       continue;
     }
@@ -38,7 +38,7 @@ function attributes(value: unknown): boolean {
 function typed(value: unknown): value is Record<string, unknown> {
   return (
     record(value) &&
-    typeof value.type === "string" &&
+    typeof value.type === 'string' &&
     value.type.length > 0 &&
     value.type.length <= 100
   );
@@ -49,11 +49,11 @@ function keys(value: Record<string, unknown>, allowed: string[]): boolean {
 }
 
 export function validTaskDescription(value: unknown): value is JsonValue {
-  if (typeof value === "string") return value.length <= 20000;
+  if (typeof value === 'string') return value.length <= 20000;
   if (
     !record(value) ||
-    value.type !== "doc" ||
-    !keys(value, ["type", "content", "attrs"]) ||
+    value.type !== 'doc' ||
+    !keys(value, ['type', 'content', 'attrs']) ||
     !attributes(value.attrs) ||
     !Array.isArray(value.content)
   )
@@ -72,14 +72,14 @@ export function validTaskDescription(value: unknown): value is JsonValue {
       ++count > 1000 ||
       item.depth > 20 ||
       !typed(item.node) ||
-      !keys(item.node, ["type", "text", "attrs", "marks", "content"]) ||
+      !keys(item.node, ['type', 'text', 'attrs', 'marks', 'content']) ||
       !attributes(item.node.attrs)
     )
       return false;
     const node = item.node;
     if (
-      node.type === "text"
-        ? typeof node.text !== "string" || node.content !== undefined
+      node.type === 'text'
+        ? typeof node.text !== 'string' || node.content !== undefined
         : node.text !== undefined
     )
       return false;
@@ -90,7 +90,7 @@ export function validTaskDescription(value: unknown): value is JsonValue {
         !node.marks.every(
           (mark) =>
             typed(mark) &&
-            keys(mark, ["type", "attrs"]) &&
+            keys(mark, ['type', 'attrs']) &&
             attributes(mark.attrs),
         ))
     )
@@ -104,19 +104,19 @@ export function validTaskDescription(value: unknown): value is JsonValue {
   return true;
 }
 
-@ValidatorConstraint({ name: "taskDescription", async: false })
+@ValidatorConstraint({ name: 'taskDescription', async: false })
 export class TaskDescriptionValidator implements ValidatorConstraintInterface {
   validate(value: unknown): boolean {
     return validTaskDescription(value);
   }
 
   defaultMessage(): string {
-    return "description must be plain text or a bounded valid rich-text document (maximum 20000 characters)";
+    return 'description must be plain text or a bounded valid rich-text document (maximum 20000 characters)';
   }
 }
 
 export function normalizeTaskDescription(value: unknown): unknown {
-  return record(value) && value.type === "doc" && value.content === undefined
+  return record(value) && value.type === 'doc' && value.content === undefined
     ? { ...value, content: [] }
     : value;
 }

@@ -1,10 +1,5 @@
-
-
 export interface PasswordHasher {
-    hash(password: string): Promise<string>;
+  hash(password: string): Promise<string>;
 
-    verify(
-        passwordHash: string,
-        password: string
-    ): Promise<boolean>;
+  verify(passwordHash: string, password: string): Promise<boolean>;
 }

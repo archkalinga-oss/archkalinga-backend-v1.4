@@ -1,8 +1,8 @@
-import type { Stage } from "./checklist-stage.js";
+import type { Stage } from './checklist-stage.js';
 
 export interface ChecklistEntryTransition {
   stage: Stage;
   statusId: string;
-  attemptAction: "NONE" | "CREATE" | "ACCEPT" | "REJECT" | "WITHDRAW";
+  attemptAction: 'NONE' | 'CREATE' | 'ACCEPT' | 'REJECT' | 'WITHDRAW';
   reopenedAttemptId?: string;
 }

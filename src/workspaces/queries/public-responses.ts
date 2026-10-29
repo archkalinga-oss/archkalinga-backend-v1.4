@@ -1,7 +1,7 @@
-import { requireFound } from "../../common/errors/domain-error.js";
-import type { Workspace } from "../entities/workspace.entity.js";
-import type { WorkspaceRole } from "../entities/workspace-role.entity.js";
-import type { WorkspaceMember } from "../entities/workspace-member.entity.js";
+import { requireFound } from '../../common/errors/domain-error.js';
+import type { Workspace } from '../entities/workspace.entity.js';
+import type { WorkspaceRole } from '../entities/workspace-role.entity.js';
+import type { WorkspaceMember } from '../entities/workspace-member.entity.js';
 
 /** Established UUID public fields; relation objects and internal keys stay private. */
 export function workspaceResponse(row: Workspace) {

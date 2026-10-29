@@ -1,26 +1,26 @@
-import type { SubmissionRow } from "../interfaces/submission-row.js";
-import type { StatusRow } from "../interfaces/status-row.js";
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
+import type { SubmissionRow } from '../interfaces/submission-row.js';
+import type { StatusRow } from '../interfaces/status-row.js';
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
 import {
   assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import type { RequestResultScope } from "../../request-retries/interfaces/request-result-scope.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+} from '../../request-retries/saved-request-results.js';
+import type { RequestResultScope } from '../../request-retries/interfaces/request-result-scope.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   evaluateChecklistTransition,
   type ChecklistAction,
   type Stage,
-} from "../../tasks/rules/checklist-transitions.js";
-import { captureSubmissionEvidence } from "../queries/capture-submission-evidence.js";
-import { executionAdvisories } from "../../scheduling/queries/execution-advisories.js";
-import { loadProjectProgress } from "../../tasks/queries/calculate-project-progress.js";
-import type { ChecklistEntryRow } from "../interfaces/checklist-entry-row.js";
-import type { ChecklistActionDto } from "../dtos/checklist-action.dto.js";
+} from '../../tasks/rules/checklist-transitions.js';
+import { captureSubmissionEvidence } from '../queries/capture-submission-evidence.js';
+import { executionAdvisories } from '../../scheduling/queries/execution-advisories.js';
+import { loadProjectProgress } from '../../tasks/queries/calculate-project-progress.js';
+import type { ChecklistEntryRow } from '../interfaces/checklist-entry-row.js';
+import type { ChecklistActionDto } from '../dtos/checklist-action.dto.js';
 
 export async function applyChecklistAction(
   manager: EntityManager,
@@ -33,7 +33,7 @@ export async function applyChecklistAction(
     (
       await queryRows<ChecklistEntryRow>(
         manager,
-        "select *,earliest_start_date::text as earliest_start_date,manual_start_date::text as manual_start_date,manual_finish_date::text as manual_finish_date from checklist_entries_uuid_rows where id=$1 and project_id=$2 and deleted_at is null for update",
+        'select *,earliest_start_date::text as earliest_start_date,manual_start_date::text as manual_start_date,manual_finish_date::text as manual_finish_date from checklist_entries_uuid_rows where id=$1 and project_id=$2 and deleted_at is null for update',
         [entryId, projectId],
       )
     )[0],
@@ -48,7 +48,7 @@ export async function applyChecklistAction(
     projectId,
     actorUserId: userId,
     operationName: input.action,
-    scope: "CHECKLIST",
+    scope: 'CHECKLIST',
     checklistEntryId: entryId,
     idempotencyKey: input.idempotencyKey,
   };
@@ -65,17 +65,17 @@ export async function applyChecklistAction(
   }
   assertRevision(entry.revision, input.expectedRevision);
   if (entry.linked_child_task_id)
-    throw new DomainError("BRANCHED_SOURCE_NOT_EXECUTABLE");
+    throw new DomainError('BRANCHED_SOURCE_NOT_EXECUTABLE');
   const attempts = await queryRows<SubmissionRow>(
     manager,
-    "select id,outcome,attempt_number from checklist_submissions_uuid_rows where checklist_entry_id=$1 order by attempt_number desc",
+    'select id,outcome,attempt_number from checklist_submissions_uuid_rows where checklist_entry_id=$1 order by attempt_number desc',
     [entryId],
   );
-  const pending = attempts.find((attempt) => attempt.outcome === "PENDING");
-  const accepted = attempts.find((attempt) => attempt.outcome === "ACCEPTED");
+  const pending = attempts.find((attempt) => attempt.outcome === 'PENDING');
+  const accepted = attempts.find((attempt) => attempt.outcome === 'ACCEPTED');
   const statuses = await queryRows<StatusRow>(
     manager,
-    "select id,stage,canonical from project_statuses_uuid_rows where project_id=$1 and active",
+    'select id,stage,canonical from project_statuses_uuid_rows where project_id=$1 and active',
     [projectId],
   );
   const canonical = (stage: Stage) =>
@@ -83,14 +83,14 @@ export async function applyChecklistAction(
       statuses.find((status) => status.canonical && status.stage === stage),
     ).id;
   const action = buildAction(input, statuses, canonical);
-  if (input.action === "PLACE" && !access.isAssignee && !access.isReportee)
-    throw new DomainError("PLACEMENT_AUTHORITY_REQUIRED", 403);
+  if (input.action === 'PLACE' && !access.isAssignee && !access.isReportee)
+    throw new DomainError('PLACEMENT_AUTHORITY_REQUIRED', 403);
   const transition =
-    input.action === "PLACE"
+    input.action === 'PLACE'
       ? {
           stage: entry.effective_stage,
           statusId: entry.status_id,
-          attemptAction: "NONE" as const,
+          attemptAction: 'NONE' as const,
         }
       : evaluateChecklistTransition(
           {
@@ -108,7 +108,7 @@ export async function applyChecklistAction(
           action,
         );
   let submissionId = pending?.id;
-  if (transition.attemptAction === "CREATE") {
+  if (transition.attemptAction === 'CREATE') {
     const attempt = requireFound(
       (
         await queryRows<{ id: string }>(
@@ -126,13 +126,13 @@ export async function applyChecklistAction(
     );
     submissionId = attempt.id;
     await captureSubmissionEvidence(manager, projectId, entryId, attempt.id);
-  } else if (transition.attemptAction !== "NONE") {
+  } else if (transition.attemptAction !== 'NONE') {
     const outcome =
-      transition.attemptAction === "ACCEPT"
-        ? "ACCEPTED"
-        : transition.attemptAction === "REJECT"
-          ? "REJECTED"
-          : "WITHDRAWN";
+      transition.attemptAction === 'ACCEPT'
+        ? 'ACCEPTED'
+        : transition.attemptAction === 'REJECT'
+          ? 'REJECTED'
+          : 'WITHDRAWN';
     await manager.query(
       `update checklist_submissions set outcome=$1,decided_by_user_pkid=(select pkid from users where id=$2),decided_at=now(),decision_reason=$3 where id=$4 and outcome='PENDING'`,
       [outcome, userId, input.note ?? null, requireFound(pending).id],
@@ -159,10 +159,10 @@ export async function applyChecklistAction(
     actorUserId: userId,
     taskId: entry.task_id,
     eventType:
-      input.action === "REOPEN"
-        ? "CHECKLIST_REOPENED"
+      input.action === 'REOPEN'
+        ? 'CHECKLIST_REOPENED'
         : `CHECKLIST_${input.action}`,
-    resourceType: "CHECKLIST",
+    resourceType: 'CHECKLIST',
     resourceId: entryId,
     metadata: { submissionId, acceptedAttemptId: transition.reopenedAttemptId },
   });
@@ -189,22 +189,22 @@ function buildAction(
   statuses: StatusRow[],
   canonical: (stage: Stage) => string,
 ): ChecklistAction {
-  if (input.action === "SUBMIT")
-    return { action: "SUBMIT", reviewStatusId: canonical("IN_REVIEW") };
-  if (input.action === "ACCEPT")
-    return { action: "ACCEPT", doneStatusId: canonical("DONE") };
-  if (input.action === "REOPEN")
-    return { action: "REOPEN", inProgressStatusId: canonical("IN_PROGRESS") };
+  if (input.action === 'SUBMIT')
+    return { action: 'SUBMIT', reviewStatusId: canonical('IN_REVIEW') };
+  if (input.action === 'ACCEPT')
+    return { action: 'ACCEPT', doneStatusId: canonical('DONE') };
+  if (input.action === 'REOPEN')
+    return { action: 'REOPEN', inProgressStatusId: canonical('IN_PROGRESS') };
   const target = requireFound(
     statuses.find(
       (status) =>
-        status.id === (input.targetStatusId ?? canonical("IN_PROGRESS")),
+        status.id === (input.targetStatusId ?? canonical('IN_PROGRESS')),
     ),
   );
-  if (target.stage !== "TODO" && target.stage !== "IN_PROGRESS")
-    throw new DomainError("INVALID_ACTIVE_STATUS");
+  if (target.stage !== 'TODO' && target.stage !== 'IN_PROGRESS')
+    throw new DomainError('INVALID_ACTIVE_STATUS');
   return {
-    action: input.action === "PLACE" ? "MOVE" : input.action,
+    action: input.action === 'PLACE' ? 'MOVE' : input.action,
     target: { id: target.id, stage: target.stage, custom: !target.canonical },
   };
 }
@@ -217,24 +217,24 @@ async function resolveRank(
   statusId: string,
 ): Promise<number> {
   if (input.rank !== undefined && input.placement !== undefined)
-    throw new DomainError("AMBIGUOUS_PLACEMENT");
-  if (input.action === "PLACE" && input.rank === undefined && !input.placement)
-    throw new DomainError("PLACEMENT_AUTHORITY_REQUIRED", 403);
+    throw new DomainError('AMBIGUOUS_PLACEMENT');
+  if (input.action === 'PLACE' && input.rank === undefined && !input.placement)
+    throw new DomainError('PLACEMENT_AUTHORITY_REQUIRED', 403);
   if (!input.placement) return input.rank ?? entry.rank;
   const entries = await queryRows<{ id: string; rank: number }>(
     manager,
-    "select id,rank from checklist_entries_uuid_rows where project_id=$1 and task_id=$2 and status_id=$3 and deleted_at is null and id<>$4 order by rank,id",
+    'select id,rank from checklist_entries_uuid_rows where project_id=$1 and task_id=$2 and status_id=$3 and deleted_at is null and id<>$4 order by rank,id',
     [projectId, entry.task_id, statusId, entry.id],
   );
   const index =
     input.placement.beforeItemId === null
       ? entries.length
       : entries.findIndex((row) => row.id === input.placement!.beforeItemId);
-  if (index < 0) throw new DomainError("NOT_FOUND", 404);
+  if (index < 0) throw new DomainError('NOT_FOUND', 404);
   entries.splice(index, 0, { id: entry.id, rank: index });
   for (let rank = 0; rank < entries.length; rank++)
     if (entries[rank]?.id !== entry.id)
-      await manager.query("update checklist_entries set rank=$1 where id=$2", [
+      await manager.query('update checklist_entries set rank=$1 where id=$2', [
         rank,
         entries[rank]?.id,
       ]);

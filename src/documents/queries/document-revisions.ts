@@ -1,17 +1,17 @@
-import type { EntityManager } from "typeorm";
-import { requireFound } from "../../common/errors/domain-error.js";
-import { TaskDocumentRevision } from "../entities/task-document-revision.entity.js";
+import type { EntityManager } from 'typeorm';
+import { requireFound } from '../../common/errors/domain-error.js';
+import { TaskDocumentRevision } from '../entities/task-document-revision.entity.js';
 
 /** Definition content plus identity-only relations; no related user's security fields. */
 export function documentRevisionQuery(manager: EntityManager) {
   return manager
-    .createQueryBuilder(TaskDocumentRevision, "revision")
-    .leftJoin("revision.project", "revisionProject")
-    .addSelect(["revisionProject.pkid", "revisionProject.id"])
-    .leftJoin("revision.document", "revisionDocument")
-    .addSelect(["revisionDocument.pkid", "revisionDocument.id"])
-    .leftJoin("revision.author", "revisionAuthor")
-    .addSelect(["revisionAuthor.pkid", "revisionAuthor.id"]);
+    .createQueryBuilder(TaskDocumentRevision, 'revision')
+    .leftJoin('revision.project', 'revisionProject')
+    .addSelect(['revisionProject.pkid', 'revisionProject.id'])
+    .leftJoin('revision.document', 'revisionDocument')
+    .addSelect(['revisionDocument.pkid', 'revisionDocument.id'])
+    .leftJoin('revision.author', 'revisionAuthor')
+    .addSelect(['revisionAuthor.pkid', 'revisionAuthor.id']);
 }
 
 export function revisionResponse(revision: TaskDocumentRevision) {

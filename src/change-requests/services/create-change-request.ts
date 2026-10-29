@@ -1,22 +1,22 @@
-import { taskDocumentRead } from "../../documents/queries/relation-reads.js";
-import { changeRequestRead } from "../queries/relation-reads.js";
-import { IsNull, type EntityManager } from "typeorm";
-import { Task } from "../../tasks/entities/task.entity.js";
-import { resolveProject } from "../../projects/queries/resolve-project.js";
-import { resolveUser } from "../../users/queries/resolve-user.js";
-import { ChangeRequest } from "../entities/change-request.entity.js";
-import { ChangeRequestDocument } from "../entities/change-request-document.entity.js";
-import { TaskDocument } from "../../documents/entities/task-document.entity.js";
-import { ChecklistEntry } from "../../checklists/entities/checklist-entry.entity.js";
-import { requireTaskAccess } from "../../tasks/queries/access.js";
-import { recordActivityAndQueueDelivery } from "../../activity/record-activity.js";
+import { taskDocumentRead } from '../../documents/queries/relation-reads.js';
+import { changeRequestRead } from '../queries/relation-reads.js';
+import { IsNull, type EntityManager } from 'typeorm';
+import { Task } from '../../tasks/entities/task.entity.js';
+import { resolveProject } from '../../projects/queries/resolve-project.js';
+import { resolveUser } from '../../users/queries/resolve-user.js';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { ChangeRequestDocument } from '../entities/change-request-document.entity.js';
+import { TaskDocument } from '../../documents/entities/task-document.entity.js';
+import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { requireTaskAccess } from '../../tasks/queries/access.js';
+import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
-} from "../../request-retries/saved-request-results.js";
-import { DomainError, requireFound } from "../../common/errors/domain-error.js";
-import { getChangeRequestAccess, requestResponse } from "../queries/access.js";
-import type { CreateChangeRequestDto } from "../dtos/change-request.dto.js";
+} from '../../request-retries/saved-request-results.js';
+import { DomainError, requireFound } from '../../common/errors/domain-error.js';
+import { getChangeRequestAccess, requestResponse } from '../queries/access.js';
+import type { CreateChangeRequestDto } from '../dtos/change-request.dto.js';
 
 export async function createChangeRequest(
   manager: EntityManager,
@@ -29,20 +29,20 @@ export async function createChangeRequest(
   const scope = {
     projectId,
     actorUserId: userId,
-    operationName: "CREATE_CHANGE_REQUEST",
-    scope: "TASK" as const,
+    operationName: 'CREATE_CHANGE_REQUEST',
+    scope: 'TASK' as const,
     taskId,
     idempotencyKey: input.idempotencyKey,
   };
   const previous = await findSavedRequestResult(manager, scope, input);
   if (previous !== undefined) {
     if (
-      typeof previous !== "object" ||
+      typeof previous !== 'object' ||
       previous === null ||
-      !("requestId" in previous) ||
-      typeof previous.requestId !== "string"
+      !('requestId' in previous) ||
+      typeof previous.requestId !== 'string'
     )
-      throw new Error("INVALID_SAVED_REQUEST_RESULT");
+      throw new Error('INVALID_SAVED_REQUEST_RESULT');
     await getChangeRequestAccess(
       manager,
       projectId,
@@ -52,13 +52,13 @@ export async function createChangeRequest(
     return previous;
   }
   if (!access.isAssignee && !access.isReportee)
-    throw new DomainError("TASK_PARTICIPANT_REQUIRED", 403);
+    throw new DomainError('TASK_PARTICIPANT_REQUIRED', 403);
   const project = await resolveProject(manager, projectId);
   const user = await resolveUser(manager, userId);
   const task = requireFound(
     await manager
-      .createQueryBuilder(Task, "task")
-      .where("task.id=:taskId and task.project_pkid=:projectPkid", {
+      .createQueryBuilder(Task, 'task')
+      .where('task.id=:taskId and task.project_pkid=:projectPkid', {
         taskId,
         projectPkid: project.pkid,
       })
@@ -75,7 +75,7 @@ export async function createChangeRequest(
       )
     : null;
   if (new Set(input.documentIds).size !== input.documentIds.length)
-    throw new DomainError("DUPLICATE_AFFECTED_DOCUMENT", 400);
+    throw new DomainError('DUPLICATE_AFFECTED_DOCUMENT', 400);
   const documents: TaskDocument[] = [];
   for (const id of input.documentIds)
     documents.push(
@@ -123,8 +123,8 @@ export async function createChangeRequest(
     workspaceId: access.project.workspaceId,
     projectId,
     taskId,
-    eventType: "CHANGE_REQUEST_CREATED",
-    resourceType: "CHANGE_REQUEST",
+    eventType: 'CHANGE_REQUEST_CREATED',
+    resourceType: 'CHANGE_REQUEST',
     resourceId: request.id,
     after: requestResponse(current),
   });

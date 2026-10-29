@@ -1,12 +1,12 @@
-import type { EntityManager } from "typeorm";
-import { queryRows } from "../../database/query.js";
-import type { DeliveryEvent } from "../interfaces/delivery-event.js";
-import { invitationRecipient } from "./event-visibility.js";
+import type { EntityManager } from 'typeorm';
+import { queryRows } from '../../database/query.js';
+import type { DeliveryEvent } from '../interfaces/delivery-event.js';
+import { invitationRecipient } from './event-visibility.js';
 import {
   isInboxEvent,
   isTaskActivityEvent,
   isStatusChangeEvent,
-} from "../rules/inbox-policy.js";
+} from '../rules/inbox-policy.js';
 
 async function participants(
   manager: EntityManager,
@@ -30,7 +30,7 @@ export async function eventRecipients(
     !isInboxEvent({ eventType: event.event_type, visibility: event.visibility })
   )
     return [];
-  if (event.resource_type.endsWith("_INVITE")) {
+  if (event.resource_type.endsWith('_INVITE')) {
     const id = await invitationRecipient(manager, event);
     return id ? [id] : [];
   }
@@ -43,34 +43,34 @@ export async function eventRecipients(
     ids = await participants(manager, event.task_id);
     const submissionId =
       event.metadata?.submissionId ?? event.metadata?.acceptedAttemptId;
-    if (typeof submissionId === "string")
+    if (typeof submissionId === 'string')
       ids.push(
         ...(
           await queryRows<{ id: string }>(
             manager,
-            "select submitted_by_user_id as id from checklist_submissions_uuid_rows where id=$1",
+            'select submitted_by_user_id as id from checklist_submissions_uuid_rows where id=$1',
             [submissionId],
           )
         ).map((row) => row.id),
       );
-  } else if (event.event_type === "TASK_REPORTEE_CHANGED")
+  } else if (event.event_type === 'TASK_REPORTEE_CHANGED')
     ids = [event.before, event.after].filter(
-      (v): v is string => typeof v === "string",
+      (v): v is string => typeof v === 'string',
     );
-  else if (event.event_type === "TASK_ASSIGNED") {
+  else if (event.event_type === 'TASK_ASSIGNED') {
     ids = Array.isArray(event.after)
-      ? event.after.filter((v): v is string => typeof v === "string")
+      ? event.after.filter((v): v is string => typeof v === 'string')
       : [];
     if (Array.isArray(event.before))
       for (const value of event.before)
         if (
           value &&
-          typeof value === "object" &&
-          "userId" in value &&
-          typeof value.userId === "string"
+          typeof value === 'object' &&
+          'userId' in value &&
+          typeof value.userId === 'string'
         )
           ids.push(value.userId);
-  } else if (event.event_type === "COMMENT_CREATED") {
+  } else if (event.event_type === 'COMMENT_CREATED') {
     ids = (
       await queryRows<{ id: string }>(
         manager,
@@ -78,7 +78,7 @@ export async function eventRecipients(
         [event.resource_id],
       )
     ).map((row) => row.id);
-  } else if (event.event_type.startsWith("CHANGE_REQUEST_")) {
+  } else if (event.event_type.startsWith('CHANGE_REQUEST_')) {
     const rows = await queryRows<{ id: string }>(
       manager,
       `select cr.id from change_requests_uuid_rows cr where cr.id=case when $2='CHANGE_REQUEST_MESSAGE' then (select change_request_id from change_request_thread_messages_uuid_rows where id=$1) else $1::uuid end`,
@@ -94,7 +94,7 @@ export async function eventRecipients(
         review_round: number;
       }>(
         manager,
-        "select cr.*,t.reportee_user_id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id where cr.id=$1",
+        'select cr.*,t.reportee_user_id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id where cr.id=$1',
         [requestId],
       )
     )[0];
@@ -102,26 +102,26 @@ export async function eventRecipients(
     const reviewers = (
       await queryRows<{ id: string }>(
         manager,
-        "select reviewer_user_id as id from change_request_reviews_uuid_rows where change_request_id=$1 and review_round=$2 and decision is null",
+        'select reviewer_user_id as id from change_request_reviews_uuid_rows where change_request_id=$1 and review_round=$2 and decision is null',
         [requestId, request.review_round],
       )
     ).map((row) => row.id);
     switch (event.event_type) {
-      case "CHANGE_REQUEST_ESCALATE":
+      case 'CHANGE_REQUEST_ESCALATE':
         ids = request.escalated_to_user_id
           ? [request.escalated_to_user_id]
           : [];
         break;
-      case "CHANGE_REQUEST_ASSIGN_REVIEWER":
-      case "CHANGE_REQUEST_SUBMIT_REVISION":
-      case "CHANGE_REQUEST_REOPEN":
+      case 'CHANGE_REQUEST_ASSIGN_REVIEWER':
+      case 'CHANGE_REQUEST_SUBMIT_REVISION':
+      case 'CHANGE_REQUEST_REOPEN':
         ids = reviewers.length ? reviewers : [request.reportee_user_id];
         break;
-      case "CHANGE_REQUEST_RETURN":
-      case "CHANGE_REQUEST_RESOLVE":
+      case 'CHANGE_REQUEST_RETURN':
+      case 'CHANGE_REQUEST_RESOLVE':
         ids = [request.created_by_user_id];
         break;
-      case "CHANGE_REQUEST_MESSAGE_ADDED":
+      case 'CHANGE_REQUEST_MESSAGE_ADDED':
         ids = [
           request.created_by_user_id,
           request.reportee_user_id,
@@ -129,7 +129,7 @@ export async function eventRecipients(
           ...(
             await queryRows<{ id: string }>(
               manager,
-              "select distinct author_user_id as id from change_request_thread_messages_uuid_rows where change_request_id=$1 and deleted_at is null",
+              'select distinct author_user_id as id from change_request_thread_messages_uuid_rows where change_request_id=$1 and deleted_at is null',
               [requestId],
             )
           ).map((row) => row.id),

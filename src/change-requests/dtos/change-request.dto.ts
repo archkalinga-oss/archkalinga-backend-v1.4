@@ -1,4 +1,4 @@
-import { Transform, Type } from "class-transformer";
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -15,20 +15,20 @@ import {
   Min,
   MinLength,
   ValidateIf,
-} from "class-validator";
+} from 'class-validator';
 import type {
   RequestAction,
   RequestStatus,
-} from "../workflows/change-request.workflow.js";
+} from '../workflows/change-request.workflow.js';
 
 const trim = ({ value }: { value: unknown }) =>
-  typeof value === "string" ? value.trim() : value;
+  typeof value === 'string' ? value.trim() : value;
 
 export class CreateChangeRequestDto {
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(300) title!: string;
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(10000) reason!: string;
-  @IsIn(["SCOPE", "TIME", "COST", "QUALITY", "OTHER"]) impactType!: string;
-  @IsIn(["LOW", "NORMAL", "HIGH", "URGENT"]) priority = "NORMAL";
+  @IsIn(['SCOPE', 'TIME', 'COST', 'QUALITY', 'OTHER']) impactType!: string;
+  @IsIn(['LOW', 'NORMAL', 'HIGH', 'URGENT']) priority = 'NORMAL';
   @IsOptional()
   @IsNumber({ allowNaN: false, allowInfinity: false })
   @Min(-1e12)
@@ -55,24 +55,24 @@ export class CreateChangeRequestDto {
 
 export class ChangeRequestActionDto {
   @IsIn([
-    "ASSIGN_REVIEWER",
-    "REVIEW",
-    "RESOLVE",
-    "REOPEN",
-    "ESCALATE",
-    "SUBMIT_REVISION",
+    'ASSIGN_REVIEWER',
+    'REVIEW',
+    'RESOLVE',
+    'REOPEN',
+    'ESCALATE',
+    'SUBMIT_REVISION',
   ])
   action!: RequestAction;
   @IsInt() @Min(1) expectedRevision!: number;
   @IsString() @MinLength(8) @MaxLength(200) idempotencyKey!: string;
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(5000) reason!: string;
-  @ValidateIf((dto) => dto.action === "ASSIGN_REVIEWER")
+  @ValidateIf((dto) => dto.action === 'ASSIGN_REVIEWER')
   @IsUUID()
   reviewerUserId?: string;
-  @ValidateIf((dto) => dto.action === "REVIEW" || dto.action === "RESOLVE")
-  @IsIn(["APPROVED", "REJECTED", "RETURNED_FOR_REVISION", "CANCELLED"])
+  @ValidateIf((dto) => dto.action === 'REVIEW' || dto.action === 'RESOLVE')
+  @IsIn(['APPROVED', 'REJECTED', 'RETURNED_FOR_REVISION', 'CANCELLED'])
   decision?: RequestStatus;
-  @ValidateIf((dto) => dto.action === "SUBMIT_REVISION")
+  @ValidateIf((dto) => dto.action === 'SUBMIT_REVISION')
   @Transform(trim)
   @IsString()
   @MinLength(1)
@@ -82,7 +82,7 @@ export class ChangeRequestActionDto {
 
 export class AddRequestMessageDto {
   @IsInt() @Min(1) expectedRevision!: number;
-  @Transform(trim) @IsString() @MaxLength(20000) body = "";
+  @Transform(trim) @IsString() @MaxLength(20000) body = '';
   @IsString() @MinLength(8) @MaxLength(200) idempotencyKey!: string;
 }
 
@@ -104,18 +104,18 @@ export class ChangeRequestListDto {
   @IsOptional() @IsString() @MaxLength(300) search?: string;
   @IsOptional()
   @IsIn([
-    "NEW",
-    "UNDER_REVIEW",
-    "ESCALATED",
-    "APPROVED",
-    "REJECTED",
-    "RETURNED_FOR_REVISION",
-    "CANCELLED",
+    'NEW',
+    'UNDER_REVIEW',
+    'ESCALATED',
+    'APPROVED',
+    'REJECTED',
+    'RETURNED_FOR_REVISION',
+    'CANCELLED',
   ])
   status?: RequestStatus;
-  @IsIn(["createdAt", "updatedAt", "title"]) sortBy:
-    "createdAt" | "updatedAt" | "title" = "createdAt";
-  @IsIn(["asc", "desc"]) sortOrder: "asc" | "desc" = "desc";
+  @IsIn(['createdAt', 'updatedAt', 'title']) sortBy:
+    'createdAt' | 'updatedAt' | 'title' = 'createdAt';
+  @IsIn(['asc', 'desc']) sortOrder: 'asc' | 'desc' = 'desc';
 }
 
 export class UploadRequestFileDto extends AddRequestMessageDto {
