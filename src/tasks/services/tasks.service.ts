@@ -1,36 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Database } from '../../database/database.ts';
-import { lockTaskMembers } from './lock-task-members.ts';
-import { lockProject } from '../../database/query.ts';
-import { createTask } from './create-task.ts';
-import { applyTaskUpdate, type TaskUpdate } from './task-updates.ts';
+import { withLockedProject } from '../helpers/transactions/with-locked-project.js';
+import { taskUpdateMemberships } from '../helpers/updates/task-update-memberships.js';
+import type { TaskMemberLocksOperations } from '../interfaces/providers/task-member-locks.js';
+import type { TaskReadsOperations } from '../interfaces/providers/task-reads.js';
+import type { TaskUpdatesOperations } from '../interfaces/providers/task-updates.js';
+import { TASK_READS } from '../providers/tasks/task-reads.provider.js';
+import { TASK_MEMBER_LOCKS } from '../providers/updates/task-member-locks.provider.js';
+import { TASK_UPDATES } from '../providers/updates/task-updates.provider.js';
+
 import type {
+  AddChecklistEntryDto,
   AssignTaskDto,
   ChangeTaskReporteeDto,
   UpdateTaskDto,
-  AddChecklistEntryDto,
-} from '../dtos/task-mutation.dto.ts';
-import { listTasks, readTask } from '../queries/read-tasks.ts';
-import type { CreateTaskDto } from '../dtos/create-task.dto.ts';
-import type { TaskListDto } from '../dtos/task-list.dto.ts';
+} from '../dtos/updates/task-mutation.dto.ts';
+import { type TaskUpdate } from './updates/task-updates.ts';
+
+import type { TaskListDto } from '../dtos/tasks/task-list.dto.ts';
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly database: Database) {}
-
-  createTask(projectId: string, userId: string, input: CreateTaskDto) {
-    return this.database.transaction(async (manager) => {
-      await lockTaskMembers(
-        manager,
-        projectId,
-        userId,
-        input.assigneeMembershipIds ?? [],
-        input.assignedMembers?.map((member) => member.userId) ?? [],
-      );
-      const result = await createTask(manager, projectId, userId, input);
-      return readTask(manager, projectId, result.taskId, userId);
-    });
-  }
+  constructor(
+    private readonly database: Database,
+    @Inject(TASK_READS) private readonly taskReads: TaskReadsOperations,
+    @Inject(TASK_MEMBER_LOCKS)
+    private readonly taskMemberLocks: TaskMemberLocksOperations,
+    @Inject(TASK_UPDATES) private readonly taskUpdates: TaskUpdatesOperations,
+  ) {}
 
   updateTask(
     projectId: string,
@@ -87,14 +84,14 @@ export class TasksService {
     operation: TaskUpdate,
   ) {
     return this.database.transaction(async (manager) => {
-      const ids =
-        operation.operationName === 'ASSIGN_TASK'
-          ? operation.input.assigneeMembershipIds
-          : operation.operationName === 'CHANGE_REPORTEE'
-            ? [operation.input.membershipId]
-            : [];
-      await lockTaskMembers(manager, projectId, userId, ids);
-      const result = await applyTaskUpdate(
+      const ids = taskUpdateMemberships(operation);
+      await this.taskMemberLocks.lockTaskMembers(
+        manager,
+        projectId,
+        userId,
+        ids,
+      );
+      const result = await this.taskUpdates.applyTaskUpdate(
         manager,
         projectId,
         taskId,
@@ -105,22 +102,25 @@ export class TasksService {
         return { ...result, taskId };
       return {
         ...result,
-        current: await readTask(manager, projectId, taskId, userId),
+        current: await this.taskReads.readTask(
+          manager,
+          projectId,
+          taskId,
+          userId,
+        ),
       };
     });
   }
 
   listTasks(projectId: string, userId: string, page: TaskListDto) {
-    return this.database.transaction(async (manager) => {
-      await lockProject(manager, projectId);
-      return listTasks(manager, projectId, userId, page);
-    });
+    return withLockedProject(this.database, projectId, userId, (manager) =>
+      this.taskReads.listTasks(manager, projectId, userId, page),
+    );
   }
 
   getTask(projectId: string, taskId: string, userId: string) {
-    return this.database.transaction(async (manager) => {
-      await lockProject(manager, projectId);
-      return readTask(manager, projectId, taskId, userId);
-    });
+    return withLockedProject(this.database, projectId, userId, (manager) =>
+      this.taskReads.readTask(manager, projectId, taskId, userId),
+    );
   }
 }

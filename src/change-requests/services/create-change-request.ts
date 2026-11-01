@@ -7,13 +7,13 @@ import { resolveUser } from '../../users/queries/resolve-user.js';
 import { ChangeRequest } from '../entities/change-request.entity.js';
 import { ChangeRequestDocument } from '../entities/change-request-document.entity.js';
 import { TaskDocument } from '../../documents/entities/task-document.entity.js';
-import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
-import { requireTaskAccess } from '../../tasks/queries/access.js';
+import { Checklist } from '../../tasks/entities/checklist.entity.js';
+import { requireTaskAccess } from '../../tasks/queries/shared/access.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
-} from '../../request-retries/saved-request-results.js';
+} from '../../common/request-deduplication/saved-request-results.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { getChangeRequestAccess, requestResponse } from '../queries/access.js';
 import type { CreateChangeRequestDto } from '../dtos/change-request.dto.js';
@@ -66,7 +66,7 @@ export async function createChangeRequest(
   );
   const entry = input.checklistItemId
     ? requireFound(
-        await manager.findOneBy(ChecklistEntry, {
+        await manager.findOneBy(Checklist, {
           id: input.checklistItemId,
           task: { pkid: task.pkid },
           project: { pkid: project.pkid },

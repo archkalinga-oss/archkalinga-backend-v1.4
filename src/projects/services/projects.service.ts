@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { projectResponse } from '../queries/public-responses.js';
 import { projectMembershipResponse } from '../queries/public-responses.js';
 import { projectStatusResponse } from '../queries/public-responses.js';
@@ -11,18 +12,18 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Database } from '../../database/database.js';
 import { lockIdentity, lockProject } from '../../database/locks.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
+
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { workspaceAccess } from '../../workspaces/queries/access.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from '../../tasks/queries/access.js';
+} from '../../tasks/queries/shared/access.js';
 import { Project } from '../entities/project.entity.js';
 import { ProjectRole } from '../entities/project-role.entity.js';
 import { ProjectMembership } from '../entities/project-membership.entity.js';
 import { ProjectStatus } from '../entities/project-status.entity.js';
-import { ProjectCalendar } from '../../scheduling/entities/project-calendar.entity.js';
+import { ProjectCalendar } from '../../tasks/entities/project-calendar.entity.js';
 import type {
   CreateProjectDto,
   UpdateProjectDto,

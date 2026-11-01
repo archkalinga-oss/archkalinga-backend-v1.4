@@ -12,7 +12,7 @@ import { ChangeRequestReview } from '../entities/change-request-review.entity.js
 import { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
 import { ChangeRequestMessageAttachment } from '../entities/change-request-message-attachment.entity.js';
 import { getChangeRequestAccess, requestResponse } from './access.js';
-import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { requireProjectAccess } from '../../tasks/queries/shared/access.js';
 import {
   canApplyRequestAction,
   type RequestStatus,

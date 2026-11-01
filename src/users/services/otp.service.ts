@@ -6,7 +6,7 @@ import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { User } from '../entities/user.entity.js';
 import { UserSession } from '../entities/user-session.entity.js';
-import { hashToken, verifyToken } from '../security/token-crypto.js';
+import { hashToken, verifyToken } from './token-crypto.js';
 import { issueTokens, lockActor } from './session.service.js';
 import {
   assertRecentReauthentication,

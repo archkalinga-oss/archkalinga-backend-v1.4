@@ -1,21 +1,22 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { taskDocumentAttachmentRead } from '../queries/relation-reads.js';
 import { resolveUser } from '../../users/queries/resolve-user.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
-import { compensateUpload } from '../../file-storage/compensate-upload.js';
+import { compensateUpload } from '../../common/storage/compensate-upload.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import { Database } from '../../database/database.js';
 import { lockProject } from '../../database/query.js';
-import { Storage } from '../../file-storage/storage.js';
+import { Storage } from '../../common/storage/storage.js';
 import { TaskDocumentAttachment } from '../entities/task-document-attachment.entity.js';
 import {
   documentAccess,
   requireExecutableDocument,
   lockDocumentActor,
 } from '../queries/document-access.js';
-import { requireManager } from '../../tasks/queries/access.js';
+import { requireManager } from '../../tasks/queries/shared/access.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
+
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import type { UploadedDocument } from '../interfaces/uploaded-document.js';
 import type { ReferenceDocumentDto } from '../dtos/document.dto.js';

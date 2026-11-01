@@ -439,8 +439,8 @@
       }
     }
   },
-  "checklist_entries": {
-    "entity": "ChecklistEntry",
+  "checklists": {
+    "entity": "Checklist",
     "columns": {
       "project_id": {
         "property": "projectId",
@@ -528,8 +528,8 @@
         "property": "predecessorId",
         "pkidColumn": "predecessor_pkid",
         "pkidProperty": "predecessorPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": false,
         "relation": "predecessor"
       },
@@ -537,8 +537,8 @@
         "property": "successorId",
         "pkidColumn": "successor_pkid",
         "pkidProperty": "successorPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": false,
         "relation": "successor"
       }
@@ -619,8 +619,8 @@
         "property": "checklistEntryId",
         "pkidColumn": "checklist_entry_pkid",
         "pkidProperty": "checklistEntryPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": true,
         "relation": "checklistEntry"
       },
@@ -751,8 +751,8 @@
         "property": "checklistEntryId",
         "pkidColumn": "checklist_entry_pkid",
         "pkidProperty": "checklistEntryPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": false,
         "relation": "checklistEntry"
       }
@@ -892,8 +892,8 @@
         "property": "checklistEntryId",
         "pkidColumn": "checklist_entry_pkid",
         "pkidProperty": "checklistEntryPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": true,
         "relation": "checklistEntry"
       }
@@ -1121,8 +1121,8 @@
         "property": "checklistEntryId",
         "pkidColumn": "checklist_entry_pkid",
         "pkidProperty": "checklistEntryPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": true,
         "relation": "checklistEntry"
       }
@@ -1162,8 +1162,8 @@
         "property": "checklistEntryId",
         "pkidColumn": "checklist_entry_pkid",
         "pkidProperty": "checklistEntryPkid",
-        "targetTable": "checklist_entries",
-        "targetEntity": "ChecklistEntry",
+        "targetTable": "checklists",
+        "targetEntity": "Checklist",
         "nullable": true,
         "relation": "checklistEntry"
       }
@@ -1211,7 +1211,7 @@
     }
   },
   "event_deliveries": {
-    "entity": "EventDelivery",
+    "entity": "BackgroundJob",
     "columns": {
       "project_id": {
         "property": "projectId",

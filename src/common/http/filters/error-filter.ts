@@ -31,7 +31,7 @@ export function publicError(error: unknown): {
   if (code === '23505') return { status: 409, code: 'CONFLICT' };
   if (code === '23503') return { status: 409, code: 'REFERENCE_IN_USE' };
   if (code === '23514') return { status: 409, code: 'INVARIANT_VIOLATION' };
-  if (code === '55P03' || code === '57014')
+  if (code === '55P03' || code === '57014' || code === '40P01')
     return { status: 503, code: 'DATABASE_BUSY' };
   if (error instanceof HttpException) {
     const status = error.getStatus();
@@ -40,7 +40,7 @@ export function publicError(error: unknown): {
       401: 'UNAUTHENTICATED',
       403: 'FORBIDDEN',
       404: 'NOT_FOUND',
-      413: 'PACKAGE_TOO_LARGE',
+      413: 'REQUEST_TOO_LARGE',
       429: 'RATE_LIMITED',
     };
     return { status, code: codes[status] ?? 'REQUEST_FAILED' };

@@ -4,7 +4,7 @@ Prepared from current uncommitted 1.4 source. Public IDs/JWT claims remain UUIDs
 
 ## Writes and query sites
 
-### src/users/operations/security-email.ts
+### src/users/services/queue-security-email.ts
 
 - `13: await manager.query(`
 

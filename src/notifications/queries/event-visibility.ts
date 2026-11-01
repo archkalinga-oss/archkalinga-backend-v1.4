@@ -4,7 +4,7 @@ import { DomainError } from '../../common/errors/domain-error.js';
 import {
   requireProjectAccess,
   requireTaskAccess,
-} from '../../tasks/queries/access.js';
+} from '../../tasks/queries/shared/access.js';
 import type { DeliveryEvent } from '../interfaces/delivery-event.js';
 
 export async function invitationRecipient(

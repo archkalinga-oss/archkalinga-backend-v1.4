@@ -23,7 +23,7 @@ Do not restore excluded templates, resources/materials, watchers, offline synchr
 
 STACK
 
-Use NestJS with Express, TypeORM, PostgreSQL, class-validator/class-transformer DTO classes, and XState for genuine workflow transitions. Preserve other necessary existing integrations after identifying their purpose. Do not substitute Drizzle, Fastify or another stack without a demonstrated need and explicit approval. Verify compatible package versions.
+Use NestJS with Express, TypeORM, PostgreSQL, class-validator/class-transformer DTO classes, and XState for genuine workflow transitions. Preserve other necessary existing integrations after identifying their purpose. Do not substitute Drizzle, Fastify or another stack without a demonstrated need and explicit approval. Verify compatible dependency versions.
 
 REFERENCE SOURCES
 
@@ -50,11 +50,11 @@ Declare meaningful TypeORM relationships and retain useful foreign-key IDs. An I
 
 NAMES AND STRUCTURE
 
-Use recognizable business modules such as users, workspaces, projects, tasks, checklists, documents, change-requests and scheduling. Within modules, use clear controllers/, services/, dtos/, entities/, interfaces/ and meaningful workflow/support folders only when real responsibilities justify them.
+Use recognizable business modules such as users, workspaces, projects, tasks, documents and change-requests. Checklists and scheduling are task functionality, not separate business modules. Place their controllers, services, DTOs, entities, interfaces, queries, rules and serializers directly in the existing tasks folders; do not create scheduling or checklists subfolders. Within modules, use clear controllers/, services/, dtos/, entities/, interfaces/ and meaningful workflow/support folders only when real responsibilities justify them.
 
 Use names that state the subject and action: createTask, assignTask, changeTaskReportee, submitChecklist, approveChangeRequest, saveRequestResult. Keep vocabulary small, consistent and predictable across folders, files, classes, methods and tables.
 
-Do not introduce vague packages, commands, receipts, engines or generic items where precise ordinary language explains the purpose. Understand each concept before renaming it; preserve a checklist-versus-entry distinction if the model genuinely contains both.
+Do not introduce vague technical labels, commands, receipts, engines or generic items where precise ordinary language explains the purpose. Understand each concept before renaming it; preserve a checklist-versus-entry distinction if the model genuinely contains both.
 
 Preserve retry tracking even if its old command-receipt terminology changes. Its purpose is to remember a previous request’s outcome and prevent duplicate actions. Keep supporting infrastructure distinct from business functionality without hiding its purpose behind broad names.
 
@@ -123,3 +123,6 @@ Deliver:
 - Exact checks run, results and remaining genuine ambiguities.
 - Operational readiness gaps, such as real email, private storage and deployment configuration, separately from functional coverage.
 Proceed with confirmed scope rather than blocking independent work on unresolved details. Do not restore imports/reporting or other excluded features. Do not claim completion from compilation, table count or tidy folders alone. Preserve the reduced model and coherent behavior while making the backend clear and inviting for a developer to own.
+Task comments, tree/board views, search, dependency reads and activity are task functionality. Keep their files directly in the existing tasks controllers/, services/, dtos/, queries/ and serializers/ folders. Use descriptive task/comment/view names rather than a collaboration module or folder.
+
+Keep feature-specific adapters and transaction helpers in the owning feature services/ folder, HTTP cookie writers with its controllers/, pure task request rules in tasks/rules/, and audit-field allowlists in each feature serializers/. Health checks belong to common HTTP infrastructure. Keep genuinely shared database, runtime configuration, storage, audit persistence, retry, delivery and notification foundations separate; do not merge them into one product area or add nested feature modules.

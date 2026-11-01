@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { signToken } from '../src/users/security/token-crypto.js';
+import { signToken } from '../src/users/services/token-crypto.js';
 import { isolatedDatabase } from './support/isolated-database.js';
 import {
   assertSourceResponse,
@@ -73,20 +73,26 @@ it('preserves source response contracts across compiled HTTP create, read, submi
     .expect(201);
   const projectId = stringField(project.body, 'id');
   const prefix = `/projects/${projectId}`;
+  const membership = await database.source.query(
+    'select id from project_memberships_uuid_rows where project_id=$1 and user_id=$2',
+    [projectId, user],
+  );
   const input = {
-    title: 'API task',
-    assignedMembers: [{ userId: user }],
-    checklistItems: [{ text: 'Review work', orderIndex: 0 }],
+    task: {
+      title: 'API task',
+      assigneeMembershipIds: [stringField(membership[0], 'id')],
+    },
+    checklists: [{ localId: 'review', title: 'Review work', description: '' }],
     idempotencyKey: randomUUID(),
   };
   const created = await request(app.getHttpServer())
-    .post(`${prefix}/tasks`)
+    .post(`${prefix}/task-submissions`)
     .auth(token, { type: 'bearer' })
     .send(input)
     .expect(201);
-  assertSourceResponse('WorkController_create', created.body);
-  const taskId = stringField(created.body, 'id');
-  const entries = objectBody(created.body).checklist;
+  assertSourceResponse('WorkController_detail', created.body.current);
+  const taskId = stringField(created.body.current, 'id');
+  const entries = objectBody(created.body.current).checklist;
   if (!Array.isArray(entries) || !entries.length)
     throw new Error('MISSING_CHECKLIST');
   const entryId = stringField(entries[0], 'id');
@@ -134,12 +140,12 @@ it('preserves source response contracts across compiled HTTP create, read, submi
     .expect(200);
   assertSourceResponse('DocumentsController_list', documents.body);
   const replay = await request(app.getHttpServer())
-    .post(`${prefix}/tasks`)
+    .post(`${prefix}/task-submissions`)
     .auth(token, { type: 'bearer' })
     .send(input)
     .expect(201);
-  assertSourceResponse('WorkController_create', replay.body);
-  expect(stringField(replay.body, 'id')).toBe(taskId);
+  assertSourceResponse('WorkController_detail', replay.body.current);
+  expect(stringField(replay.body.current, 'id')).toBe(taskId);
   const detail = await request(app.getHttpServer())
     .get(`${prefix}/tasks/${taskId}`)
     .auth(token, { type: 'bearer' })

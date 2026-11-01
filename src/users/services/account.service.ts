@@ -1,13 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { argon2id, hash, verify } from 'argon2';
-import { checkAccountCode } from '../operations/check-account-code.js';
+import { checkAccountCode } from './check-account-code.js';
 import { Database } from '../../database/database.js';
 import { DomainError } from '../../common/errors/domain-error.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { User } from '../entities/user.entity.js';
 import { UserSession } from '../entities/user-session.entity.js';
-import { hashToken, newVerificationCode } from '../security/token-crypto.js';
-import { queueSecurityEmail } from '../operations/security-email.js';
+import { hashToken, newVerificationCode } from './token-crypto.js';
+import { queueSecurityEmail } from './queue-security-email.js';
 import { lockActor } from './session.service.js';
 import type { ActorContext } from '../interfaces/actor-context.js';
 import { PASSWORD_HASHER } from '../constants/password-hasher.ts';

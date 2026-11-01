@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import {
   documentRevisionQuery,
   revisionResponse,
@@ -6,7 +7,7 @@ import { taskDocumentRead } from '../queries/relation-reads.js';
 import type { EntityManager } from 'typeorm';
 import { TaskDocument } from '../entities/task-document.entity.js';
 import { TaskDocumentRevision } from '../entities/task-document-revision.entity.js';
-import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { Checklist } from '../../tasks/entities/checklist.entity.js';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
 import { resolveUser } from '../../users/queries/resolve-user.js';
@@ -18,9 +19,9 @@ import {
 import {
   requireManager,
   requireTaskAccess,
-} from '../../tasks/queries/access.js';
+} from '../../tasks/queries/shared/access.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
+
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import type {
   DefineDocumentDto,
@@ -50,7 +51,7 @@ export async function defineDocument(
   );
   const entry = input.checklistItemId
     ? requireFound(
-        await manager.findOneBy(ChecklistEntry, {
+        await manager.findOneBy(Checklist, {
           id: input.checklistItemId,
           project: { pkid: project.pkid },
           task: { pkid: task.pkid },

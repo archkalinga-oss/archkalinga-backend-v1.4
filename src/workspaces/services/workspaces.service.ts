@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { workspaceResponse } from '../queries/public-responses.js';
 import { workspaceRoleResponse } from '../queries/public-responses.js';
 import { workspaceMemberResponse } from '../queries/public-responses.js';
@@ -7,7 +8,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Database } from '../../database/database.js';
 import { lockIdentity } from '../../database/locks.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
+
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Workspace } from '../entities/workspace.entity.js';

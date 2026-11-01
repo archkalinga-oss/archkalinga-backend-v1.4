@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { userSessionRead } from '../../users/queries/relation-reads.js';
 import { workspaceRoleRead } from '../queries/relation-reads.js';
 import { Inject, Injectable } from '@nestjs/common';
@@ -5,17 +6,17 @@ import { Database } from '../../database/database.js';
 import { lockIdentity } from '../../database/locks.js';
 import { queryRows } from '../../database/query.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
-import { requestHash } from '../../request-retries/request-hash.js';
+
+import { requestHash } from '../../common/request-deduplication/request-hash.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { lockActor } from '../../users/services/session.service.js';
 import { assertRecentReauthentication } from '../../users/rules/session-rules.js';
 import { UserSession } from '../../users/entities/user-session.entity.js';
-import { workspaceAccess } from '../../workspaces/queries/access.js';
+import { workspaceAccess } from '../queries/access.js';
 import { WorkspaceRole } from '../entities/workspace-role.entity.js';
 import { WorkspaceMember } from '../entities/workspace-member.entity.js';
 import type { ActorContext } from '../../users/interfaces/actor-context.js';
-import type { OwnershipDto } from '../../workspaces/dtos/ownership.dto.js';
+import type { OwnershipDto } from '../dtos/ownership.dto.js';
 
 @Injectable()
 export class WorkspaceOwnershipService {

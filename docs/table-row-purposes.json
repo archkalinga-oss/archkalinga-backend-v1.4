@@ -17,7 +17,7 @@
   "tasks": "One task with its parent relationship, current reportee, description, classifications and scheduling inputs. Status and percentage are calculated, not stored here.",
   "task_assignees": "One person assigned to one task.",
   "task_labels": "One label applied to one task.",
-  "checklist_entries": "One ordered entry in a task\u2019s checklist, with execution/review state or a link to the child task created by branching it.",
+  "checklists": "One ordered entry in a task\u2019s checklist, with execution/review state or a link to the child task created by branching it.",
   "task_dependencies": "One predecessor/successor scheduling relationship between two tasks, including dependency type and lag.",
   "checklist_dependencies": "One predecessor/successor scheduling relationship between two checklist entries.",
   "task_comments": "One task discussion comment or reply, with author, current body and deletion marker.",

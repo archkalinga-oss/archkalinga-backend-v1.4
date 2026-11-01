@@ -7,21 +7,22 @@
     "node": ">=24.15 <25"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-migration-assets.mjs",
+    "build": "npm run api:export && tsc -p tsconfig.build.json && node scripts/copy-migration-assets.mjs",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src test",
-    "test": "vitest run --exclude \"**/*.integration.spec.ts\"",
+    "test": "vitest run --exclude \"**/*.integration.spec.ts\" --exclude \"scripts/**/*.test.mjs\" && node --test scripts/*.test.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "migration:run": "node --env-file-if-exists=.env dist/database/migrate.js",
     "start:worker": "node --env-file-if-exists=.env dist/worker.js",
     "api:export": "node scripts/preserve-api-contract.mjs",
     "api:check": "node scripts/preserve-api-contract.mjs --check",
-    "format": "prettier --write src test scripts docs *.json *.ts && node scripts/format-spacing.mjs",
-    "format:check": "prettier --check src test scripts docs *.json *.ts && node scripts/format-spacing.mjs --check",
+    "format": "node scripts/format-spacing.mjs",
+    "format:check": "node scripts/format-spacing.mjs --check",
     "serializers:generate": "node scripts/generate-response-serializers.mjs",
     "serializers:check": "node scripts/generate-response-serializers.mjs --check",
-    "start:dev": "nest start --watch"
+    "start:dev": "nest start --watch",
+    "prestart:dev": "npm run api:export"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1152.0",

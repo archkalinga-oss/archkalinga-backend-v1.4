@@ -1,0 +1,27 @@
+{
+  "dependencyDelete": {
+    "taskStatus": 500,
+    "checklistStatus": 500,
+    "code": "REQUEST_FAILED"
+  },
+  "jsonVsMultipart": {
+    "bytes": 108798,
+    "jsonStatus": 413,
+    "multipartStatus": 201
+  },
+  "fractionalInputs": {
+    "dtoValid": true,
+    "durationStatus": 400,
+    "durationCode": "INVALID_DURATION",
+    "lagStatus": 400,
+    "lagCode": "INVALID_DEPENDENCY"
+  },
+  "emptyBranch": {
+    "wizardStatus": 400,
+    "directStatus": 201
+  },
+  "deletedStatusFilter": {
+    "taskMatches": 1,
+    "boardMatches": 0
+  }
+}

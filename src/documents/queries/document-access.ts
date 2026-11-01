@@ -1,11 +1,12 @@
+import { lockIdentity } from '../../database/locks.js';
 import { taskDocumentRead } from './relation-reads.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
 import type { EntityManager } from 'typeorm';
 import { TaskDocument } from '../entities/task-document.entity.js';
-import { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import { Checklist } from '../../tasks/entities/checklist.entity.js';
 import { Task } from '../../tasks/entities/task.entity.js';
-import { requireTaskAccess } from '../../tasks/queries/access.js';
-import { loadProjectProgress } from '../../tasks/queries/calculate-project-progress.js';
+import { requireTaskAccess } from '../../tasks/queries/shared/access.js';
+import { loadProjectProgress } from '../../tasks/queries/tasks/calculate-project-progress.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 
 export async function documentAccess(
@@ -63,7 +64,7 @@ export async function requireExecutableDocument(
   }
   if (document.checklistEntry?.id) {
     const entry = requireFound(
-      await manager.findOne(ChecklistEntry, {
+      await manager.findOne(Checklist, {
         relations: { linkedChildTask: true },
         select: {
           pkid: true,
@@ -109,5 +110,5 @@ export async function lockDocumentActor(
   manager: EntityManager,
   userId: string,
 ): Promise<void> {
-  await manager.query('select id from users where id=$1 for update', [userId]);
+  await lockIdentity(manager, userId);
 }

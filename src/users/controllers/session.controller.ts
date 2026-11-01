@@ -28,7 +28,7 @@ import {
   clearSessionCookies,
   refreshFromRequest,
   writeSessionCookies,
-} from '../http/session-cookies.js';
+} from './session-cookies.js';
 
 @Controller('identity/sessions')
 export class SessionController {

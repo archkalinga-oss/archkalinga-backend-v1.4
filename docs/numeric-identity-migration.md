@@ -45,3 +45,13 @@ The migration's `down` refuses destructive guessing. A pre-commit failure rolls 
 Additional cases prove readonly projection DML rejection, row locking, immutable public/internal identity, sequence-backed later inserts, cross-workspace role rejection, immutable accepted history/results and deferred workflow rollback. A deliberately late populated migration failure proves all old rows/UUID relationships, nine migration records and enabled source guards remain intact after rollback. This evidence is separate from application deployment or applying migration 0010 to any existing database.
 
 Large existing-data query plans and the cost of selective relation joins/read projections have not been benchmarked under production load. Rehearsal must include real dataset sizes and query budgets as well as schema/data invariants. No performance or provider readiness claim is implied by the isolated correctness tests.
+
+## Checklist storage rename (0011)
+
+`RenameChecklists1800000000011` follows the unchanged 0010 migration. The current entity is `Checklist` in `src/tasks/entities/checklist.entity.ts`, mapped to `checklists`; focused UUID queries use `checklists_uuid_rows`. Existing relationship column names, public request/response fields and immutable snapshot payloads are preserved.
+
+The transactional migration renames the physical table and UUID projection and updates the reviewed workflow trigger function's textual table references, including `%ROWTYPE` and `TG_TABLE_NAME`. PostgreSQL preserves the underlying relation identity, foreign keys, constraints, indexes, sequences, view dependencies and read-only triggers. Existing constraint/index/sequence labels are intentionally retained. The reverse migration restores both names and the workflow function without rewriting data.
+
+Migrations 1–10 and the UUID-schema population fixture retain the names used at their historical migration stage. The current key-conversion inventory names `checklists`; the 0010 preparation script maps that name back to its historical input so it does not fold the rename into the numeric-identity migration.
+
+Upgrade and rollback verification uses fresh testcontainers-created PostgreSQL databases only. No existing application database was migrated.

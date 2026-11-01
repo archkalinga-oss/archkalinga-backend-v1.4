@@ -1,7 +1,7 @@
 import { NumericEntity } from '../../common/entities/base.entity.js';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { ChecklistEntry } from '../../checklists/entities/checklist-entry.entity.js';
+import type { Checklist } from '../../tasks/entities/checklist.entity.js';
 import type { Project } from '../../projects/entities/project.entity.js';
 import type { Task } from '../../tasks/entities/task.entity.js';
 import type { TaskDocumentRevision } from './task-document-revision.entity.js';
@@ -52,14 +52,14 @@ export class TaskDocument extends NumericEntity {
   @JoinColumn({ name: 'task_pkid' })
   task?: Relation<Task>;
 
-  @ManyToOne('ChecklistEntry', {
+  @ManyToOne('Checklist', {
     eager: false,
     cascade: false,
     onDelete: 'RESTRICT',
     nullable: true,
   })
   @JoinColumn({ name: 'checklist_entry_pkid' })
-  checklistEntry?: Relation<ChecklistEntry> | null;
+  checklistEntry?: Relation<Checklist> | null;
 
   @ManyToOne('TaskDocument', {
     eager: false,

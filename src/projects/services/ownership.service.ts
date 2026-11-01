@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { userSessionRead } from '../../users/queries/relation-reads.js';
 import { projectRead } from '../queries/relation-reads.js';
 import { projectMembershipRead } from '../queries/relation-reads.js';
@@ -7,10 +8,9 @@ import { Database } from '../../database/database.js';
 import { lockIdentity, lockProject } from '../../database/locks.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
-  assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from '../../request-retries/saved-request-results.js';
+} from '../../common/request-deduplication/saved-request-results.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { lockActor } from '../../users/services/session.service.js';
 import { assertRecentReauthentication } from '../../users/rules/session-rules.js';

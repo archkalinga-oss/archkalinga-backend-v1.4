@@ -91,7 +91,7 @@ beforeAll(async () => {
       [project, task, user],
     );
     await manager.query(
-      "insert into checklist_entries(id,project_pkid,task_pkid,title,status_pkid,effective_stage) values($1,(select pkid from projects where id=$2),(select pkid from tasks where id=$3),'Entry',(select pkid from project_statuses where id=$4),'TODO')",
+      "insert into checklists(id,project_pkid,task_pkid,title,status_pkid,effective_stage) values($1,(select pkid from projects where id=$2),(select pkid from tasks where id=$3),'Entry',(select pkid from project_statuses where id=$4),'TODO')",
       [entry, project, task, statuses.TODO],
     );
   });
@@ -236,7 +236,7 @@ it('keeps specialists within assigned authority and preserves prior round decisi
     ),
   );
   const entries: unknown = await database.source.query(
-    'select effective_stage from checklist_entries_uuid_rows where id=$1',
+    'select effective_stage from checklists_uuid_rows where id=$1',
     [entry],
   );
   expect(entries).toEqual([{ effective_stage: 'TODO' }]);

@@ -1,11 +1,10 @@
-import { tasksAuditFields } from './fields/tasks.js';
-import { projectsAuditFields } from './fields/projects.js';
-import { workspacesAuditFields } from './fields/workspaces.js';
-import { documentsAuditFields } from './fields/documents.js';
-import { changeRequestsAuditFields } from './fields/change-requests.js';
-import { usersAuditFields } from './fields/users.js';
+import { tasksAuditFields } from '../tasks/serializers/shared/audit-fields.js';
+import { projectsAuditFields } from '../projects/serializers/audit-fields.js';
+import { workspacesAuditFields } from '../workspaces/serializers/audit-fields.js';
+import { documentsAuditFields } from '../documents/serializers/audit-fields.js';
+import { changeRequestsAuditFields } from '../change-requests/serializers/audit-fields.js';
+import { usersAuditFields } from '../users/serializers/audit-fields.js';
 
-/** Audits use public UUID facts and no loaded relations or internal numeric keys. */
 export const publicAuditFields: Readonly<Record<string, readonly string[]>> = {
   ...tasksAuditFields,
   ...projectsAuditFields,

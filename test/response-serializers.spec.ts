@@ -15,7 +15,7 @@ import {
   responseSchemas,
 } from '../src/common/serializers/public-response-contract.js';
 import type { ResponseSchema } from '../src/common/serializers/interfaces/response-schema.js';
-import { TaskResponseSerializer } from '../src/tasks/serializers/task-response-serializer.js';
+import { TaskResponseSerializer } from '../src/tasks/serializers/tasks/task-response-serializer.js';
 import { serializeLiveEventData } from '../src/notifications/serializers/serialize-live-event.js';
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -113,8 +113,8 @@ function assertPrivateAbsent(value: unknown): void {
   }
 }
 
-it('has a response policy for all 121 operations, with deliberate binary/SSE exceptions', () => {
-  expect(publicResponseOperations()).toHaveLength(121);
+it('has a response policy for all 120 operations, with deliberate binary/SSE exceptions', () => {
+  expect(publicResponseOperations()).toHaveLength(120);
   const openapi: unknown = JSON.parse(
     readFileSync(
       new URL('../docs/api-contract-baseline.json', import.meta.url),
@@ -232,6 +232,7 @@ it('preserves intentional rich text JSON while never serializing arbitrary entit
   ).toHaveProperty('description', description);
   class PrivateEntity {
     pkid = 1;
+
     passwordHash = 'private';
   }
   expect(() =>
@@ -317,4 +318,12 @@ it('rejects circular authored JSON while ignoring excluded private circular rela
       cyclic,
     ),
   ).toThrow('INVALID_PUBLIC_RESPONSE');
+});
+
+it('normalizes PostgreSQL deadlock victims as recoverable database contention', () => {
+  expect(
+    publicError({
+      driverError: { code: '40P01', detail: 'private database details' },
+    }),
+  ).toEqual({ status: 503, code: 'DATABASE_BUSY' });
 });

@@ -4,15 +4,15 @@ import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import { isolatedDatabase } from './support/isolated-database.js';
 import { lockIdentity, lockProject } from '../src/database/locks.js';
-import { changeProjectCalendar } from '../src/scheduling/services/change-project-calendar.js';
-import { changeProjectPlanning } from '../src/scheduling/services/change-project-planning.js';
+import { changeProjectCalendar } from '../src/tasks/services/scheduling/change-project-calendar.js';
+import { changeProjectPlanning } from '../src/tasks/services/scheduling/change-project-planning.js';
 import {
   addDependency,
   changeScheduleInputs,
-} from '../src/scheduling/services/schedule-inputs.js';
-import { restoreScheduleOverride } from '../src/scheduling/services/restore-schedule-override.js';
-import { readProjectCalendar } from '../src/scheduling/queries/read-project-calendar.js';
-import { readGantt } from '../src/scheduling/queries/read-gantt.js';
+} from '../src/tasks/services/scheduling/schedule-inputs.js';
+import { restoreScheduleOverride } from '../src/tasks/services/scheduling/restore-schedule-override.js';
+import { readProjectCalendar } from '../src/tasks/queries/scheduling/read-project-calendar.js';
+import { readGantt } from '../src/tasks/queries/scheduling/read-gantt.js';
 
 let db: Awaited<ReturnType<typeof isolatedDatabase>>;
 

@@ -4,15 +4,15 @@ Read-only source audit; no real `.env` values read, copied or printed. No extern
 
 ## Existing integrations to preserve
 
-- `src/file-storage/storage.ts`: AWS SDK v3 S3Client with default credential provider chain (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, optional session/provider credentials supplied externally), configured `S3_REGION`, optional `S3_ENDPOINT`, endpoint-driven path-style access, `S3_BUCKET`. Put uses `IfNoneMatch: '*'` to avoid overwriting object identity. Get streams authenticated backend content; Delete is compensation/cleanup, not a public bucket operation.
+- `src/common/storage/storage.ts`: AWS SDK v3 S3Client with default credential provider chain (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, optional session/provider credentials supplied externally), configured `S3_REGION`, optional `S3_ENDPOINT`, endpoint-driven path-style access, `S3_BUCKET`. Put uses `IfNoneMatch: '*'` to avoid overwriting object identity. Get streams authenticated backend content; Delete is compensation/cleanup, not a public bucket operation.
 - `src/documents/operations/document-files.ts`: enforce 10 MiB/nonempty file; authorize before upload and reauthorize under identity/project locks before attachment insert; random project-scoped storage identity; persist SHA-256, content type, size and filename; compensate upload on failed SQL operation. Attachment access rechecks current document authority and returns 410 for tombstone.
-- `src/file-storage/compensation.ts`: storage advisory transaction lock and live-reference check prevent deleting newly referenced object. Failed cleanup persists durable `STORAGE_CLEANUP` event; if SQL unavailable, writes mode-0600 local recovery record beneath `PACKAGE_CLEANUP_DIRECTORY` (default `.data/package-cleanup`). TypeORM port must retain this recovery behavior, not replace it with swallowed errors.
-- `src/event-delivery/email.ts`: Resend integration (current dependency `resend` 6.34.1) and in-memory test adapter. Resend sends use event ID as provider idempotency key. 429/5xx are transient; other provider errors permanent. Provider defaults to test in development/test and resend in production, with key required for resend.
-- `src/event-delivery/email-content.ts`: verification/reset/OTP/workspace/project invitation templates; token is entered at fixed same-origin frontend destination rather than embedded in URL. Workflow emails link to inbox without exposing domain content.
-- `src/event-delivery/deliver-event.ts`: decrypt queued security secret only during delivery, recheck current token hash/expiry/account/session/invitation before send. Recheck current event authority before workflow email. Cleanup checks both document and change-request attachment references under object lock.
-- `src/event-delivery/process-event.ts`: durable delivery row lock, bounded attempts, savepoint around delivery, stable event identity, sanitized failure code, exponential retry capped at one hour, permanent/exhausted parking. Port using caller transaction-scoped EntityManager and savepoints; no global repositories inside operation.
-- `src/event-delivery/publisher.ts`: SKIP LOCKED leasing of due events, durable 60s claim and five-minute republish windows survive Redis loss. Queue failures reschedule with sanitized code. Internal batch 50 is worker throughput bound, not user-list pagination.
-- `src/event-delivery/queue.ts`: BullMQ/Redis queue with stable event job IDs, retry/backoff and retained completed/failed bounds. New 1.4 queue name must differ from `archkalinga-v13-delivery`; use separate Redis namespace/DB or instance so 1.3 cannot consume 1.4 jobs.
+- `src/common/storage/compensate-upload.ts`: storage advisory transaction lock and live-reference check prevent deleting newly referenced object. Failed cleanup persists durable `STORAGE_CLEANUP` event; if SQL unavailable, writes mode-0600 local recovery record beneath `STORAGE_CLEANUP_DIRECTORY` (default `.data/storage-cleanup`). TypeORM port must retain this recovery behavior, not replace it with swallowed errors.
+- `src/common/background-jobs/email.ts`: Resend integration (current dependency `resend` 6.34.1) and in-memory test adapter. Resend sends use event ID as provider idempotency key. 429/5xx are transient; other provider errors permanent. Provider defaults to test in development/test and resend in production, with key required for resend.
+- `src/common/background-jobs/email-content.ts`: verification/reset/OTP/workspace/project invitation templates; token is entered at fixed same-origin frontend destination rather than embedded in URL. Workflow emails link to inbox without exposing domain content.
+- `src/common/background-jobs/execute-background-job.ts`: decrypt queued security secret only during delivery, recheck current token hash/expiry/account/session/invitation before send. Recheck current event authority before workflow email. Cleanup checks both document and change-request attachment references under object lock.
+- `src/common/background-jobs/process-background-job.ts`: durable delivery row lock, bounded attempts, savepoint around delivery, stable event identity, sanitized failure code, exponential retry capped at one hour, permanent/exhausted parking. Port using caller transaction-scoped EntityManager and savepoints; no global repositories inside operation.
+- `src/common/background-jobs/enqueue-background-jobs.ts`: SKIP LOCKED leasing of due events, durable 60s claim and five-minute republish windows survive Redis loss. Queue failures reschedule with sanitized code. Internal batch 50 is worker throughput bound, not user-list pagination.
+- `src/common/background-jobs/background-job-queue.ts`: BullMQ/Redis queue with stable event job IDs, retry/backoff and retained completed/failed bounds. New 1.4 queue name must differ from `archkalinga-v13-delivery`; use separate Redis namespace/DB or instance so 1.3 cannot consume 1.4 jobs.
 - `src/worker.ts`: dedicated Nest context; queue concurrency 4, heartbeat, periodic durable publisher, safe shutdown, readiness checks and sanitized logs. Existing worker is not a stub and should be ported.
 - `src/monitoring/monitoring.ts`: OpenTelemetry starts only with explicit OTLP endpoint; sanitize errors and propagate only traceparent/tracestate. Preserve observability, rename service/tracer defaults for 1.4.
 
@@ -51,7 +51,7 @@ EMAIL_PROVIDER=test
 # RESEND_API_KEY=replace-through-secure-configuration
 EMAIL_FROM=notifications@example.test
 PLATFORM_ADMIN_USER_IDS=
-PACKAGE_CLEANUP_DIRECTORY=.data/package-cleanup
+STORAGE_CLEANUP_DIRECTORY=.data/storage-cleanup
 # OTEL_EXPORTER_OTLP_ENDPOINT=https://replace-with-collector
 OTEL_SERVICE_NAME=archkalinga-v1.4
 ```
@@ -65,3 +65,15 @@ Inspected `src/local-leader/{controllers,dtos,entities,interfaces,services}/` wi
 ## Test isolation/runtime observation
 
 Docker binary found `/opt/homebrew/bin/docker`; default Node `/Users/mutanganaedgar/.nvm/versions/node/v22.22.0/bin/node`; pnpm same Node installation. `docker info --format` failed with permission denied accessing `/Users/mutanganaedgar/.docker/run/docker.sock` in sandbox. This does not establish daemon is down; local-network/socket escalation is needed to verify disposable container access. Existing tests use testcontainers PostgreSQL `postgres:18-alpine`, and storage tests use a local S3rver with fake fixture credentials and container-returned connection URI. Reuse this isolated strategy and never fall back to ambient DATABASE_URL. No isolated integration tests were run in this audit.
+
+## Background job ownership
+
+Shared asynchronous processing lives in `src/common/background-jobs`. `BackgroundJob` maps the existing `event_deliveries` table; `PendingBackgroundJob` describes its readonly worker projection. `enqueueDueBackgroundJobs`, `BackgroundJobQueue`, `processBackgroundJob` and `executeBackgroundJob` own leasing, queueing, attempts and execution respectively. The compiled entry point remains `src/worker.ts`.
+
+This organizational rename preserves the physical table/projection names, SQL migration assets, stored status/error vocabulary, queue payload `eventId`, Redis queue name `archkalinga-v14-delivery` and heartbeat key `archkalinga:v14:delivery:heartbeat`. Existing queued work retains its routing and retry identity. No database or Redis migration is required or applied. Email delivery and notification event names still describe their actual business actions.
+
+## Request deduplication and concurrent edits
+
+`src/common/request-deduplication` stores and reuses committed operation results for repeated client requests. It does not schedule or send retries. Callers recheck current authorization before looking up a saved result, and use the same transaction manager for business writes and saved results. Input hashing, scope, idempotency keys and public responses are unchanged. `SavedRequestResult` continues to map `saved_request_results`; no schema migration is required.
+
+`src/common/concurrency/assert-revision.ts` rejects stale edits using the existing `STALE_REVISION` error. Revision checks are independent of repeated-request detection.

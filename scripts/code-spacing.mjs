@@ -7,7 +7,7 @@ export function addCodeSpacing(text, fileName = 'source.ts') {
     ts.ScriptTarget.Latest,
     true,
   );
-  const positions = new Set();
+  const edits = new Map();
   const isImport = (node) =>
     ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node);
   const isMethod = (node) =>
@@ -24,7 +24,10 @@ export function addCodeSpacing(text, fileName = 'source.ts') {
       const between = text.slice(previous.end, current.getStart(source));
       const newline = between.indexOf('\n');
       if (newline < 0 || /\n[ \t]*\r?\n/.test(between)) continue;
-      positions.add(previous.end + newline + 1);
+      edits.set(previous.end + newline + 1, {
+        end: previous.end + newline + 1,
+        text: '\n',
+      });
     }
   }
 
@@ -36,14 +39,36 @@ export function addCodeSpacing(text, fileName = 'source.ts') {
     if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) {
       separate(
         node.members,
-        (previous, current) => isMethod(previous) || isMethod(current),
+        (previous, current) =>
+          isMethod(previous) ||
+          isMethod(current) ||
+          ts.isPropertyDeclaration(previous) ||
+          ts.isPropertyDeclaration(current),
       );
+      for (const member of node.members) {
+        if (!ts.isPropertyDeclaration(member)) continue;
+        const decorators = ts.getDecorators(member) ?? [];
+        const start = member.getStart(source);
+        const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+        const indent = text.slice(lineStart, start).match(/^[ \t]*/)[0];
+        for (const decorator of decorators) {
+          const gap = text.slice(decorator.end).match(/^[ \t]+/);
+          if (!gap || /[\r\n]/.test(text[decorator.end + gap[0].length] ?? ''))
+            continue;
+          edits.set(decorator.end, {
+            end: decorator.end + gap[0].length,
+            text: '\n' + indent,
+          });
+        }
+      }
     }
     ts.forEachChild(node, visit);
   }
   visit(source);
-  for (const position of [...positions].sort((left, right) => right - left)) {
-    text = text.slice(0, position) + '\n' + text.slice(position);
+  for (const [position, edit] of [...edits].sort(
+    ([left], [right]) => right - left,
+  )) {
+    text = text.slice(0, position) + edit.text + text.slice(edit.end);
   }
   return text;
 }

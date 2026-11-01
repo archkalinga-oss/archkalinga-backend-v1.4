@@ -1,3 +1,5 @@
+import { updateControllerOperation } from './openapi-controller-contracts.mjs';
+import { createRequestSchemas } from './openapi-request-schemas.mjs';
 import ts from 'typescript';
 import { format } from 'prettier';
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
@@ -85,6 +87,13 @@ function literal(node) {
   if (!node) return undefined;
   if (ts.isStringLiteral(node)) return node.text;
   if (ts.isNumericLiteral(node)) return Number(node.text);
+  if (
+    ts.isPrefixUnaryExpression(node) &&
+    node.operator === ts.SyntaxKind.MinusToken
+  )
+    return -literal(node.operand);
+  if (node.getText() === 'Number.MIN_VALUE') return Number.MIN_VALUE;
+  if (node.kind === ts.SyntaxKind.NullKeyword) return null;
   if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
   if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
   if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal);
@@ -112,54 +121,24 @@ const classes = new Map(
   ),
 );
 
-function queryProperties(name, seen = new Set()) {
-  if (seen.has(name)) throw new Error('Circular DTO inheritance');
-  seen.add(name);
-  const node = classes.get(name);
-  if (!node) return new Map();
-  const parent = node.heritageClauses
-    ?.flatMap((clause) => clause.types)
-    .find(Boolean)
-    ?.expression.getText();
-  const result = parent ? queryProperties(parent, seen) : new Map();
-  for (const member of node.members) {
-    if (!ts.isPropertyDeclaration(member)) continue;
-    const property = member.name.getText();
-    const inherited = result.get(property);
-    let schema = { ...inherited?.schema };
-    for (const type of ['IsString', 'IsUUID', 'IsIn', 'Matches'])
-      if (call(member, type)) schema.type = 'string';
-    if (call(member, 'IsUUID')) schema.format = 'uuid';
-    if (call(member, 'IsInt')) schema.type = 'integer';
-    if (call(member, 'IsNumber')) schema.type = 'number';
-    if (call(member, 'IsBoolean')) schema.type = 'boolean';
-    const enumeration = call(member, 'IsIn');
-    if (enumeration) schema.enum = literal(enumeration.arguments[0]);
-    for (const [decorator, key] of [
-      ['Min', 'minimum'],
-      ['Max', 'maximum'],
-      ['MinLength', 'minLength'],
-      ['MaxLength', 'maxLength'],
-    ]) {
-      const constraint = call(member, decorator);
-      if (constraint) schema[key] = literal(constraint.arguments[0]);
-    }
-    const initial = literal(member.initializer);
-    if (initial !== undefined) schema.default = initial;
-    if (Object.keys(schema).length)
-      result.set(property, {
-        name: property,
-        in: 'query',
-        required:
-          member.exclamationToken !== undefined &&
-          !call(member, 'IsOptional') &&
-          !call(member, 'ValidateIf') &&
-          initial === undefined,
-        schema,
-      });
-  }
-  return result;
-}
+const requestSchemas = createRequestSchemas(classes, {
+  call,
+  literal,
+  aliases: new Map(
+    sources.flatMap((entry) =>
+      entry.parsed.statements
+        .filter(ts.isTypeAliasDeclaration)
+        .map((node) => [node.name.text, node.type]),
+    ),
+  ),
+  richDescription: document.components.schemas.TaskDescriptionInput,
+});
+
+const sourceOperations = new Set();
+
+const currentPaths = {};
+
+const tags = new Set();
 
 const normalize = (path) =>
   path.replace(/:[^/]+/g, '{}').replace(/\{[^}]+\}/g, '{}');
@@ -192,18 +171,39 @@ for (const entry of sources) {
         );
         if (!operation)
           throw new Error(`Missing retained API contract: ${method} ${path}`);
-        const query = member.parameters?.find(
-          (parameter) => call(parameter, 'Query')?.arguments.length === 0,
+        const operationId = literal(
+          call(member, 'ApiOperation')?.arguments[0]?.properties?.find(
+            (property) => property.name?.getText() === 'operationId',
+          )?.initializer,
         );
-        const dto = query?.type?.getText();
-        if (dto) {
-          const properties = queryProperties(dto);
-          operation.parameters = (operation.parameters ?? []).filter(
-            (parameter) =>
-              parameter.in !== 'query' || !properties.has(parameter.name),
+        if (!operationId && !process.argv.includes('--annotate'))
+          throw new Error(
+            `Missing response operation identity: ${method} ${path}`,
           );
-          operation.parameters.push(...properties.values());
-        }
+        if (operationId && operation.operationId !== operationId)
+          throw new Error(
+            `Operation identity drift: ${method} ${path}: ${operationId} != ${operation.operationId}`,
+          );
+        const identity = `${method === 'Sse' ? 'GET' : method.toUpperCase()} ${normalize(path)}`;
+        if (sourceOperations.has(identity))
+          throw new Error(`Duplicate API operation: ${identity}`);
+        sourceOperations.add(identity);
+        const publicPath = path.replace(/:([^/]+)/g, '{$1}');
+        (currentPaths[publicPath] ??= {})[
+          method === 'Sse' ? 'get' : method.toLowerCase()
+        ] = operation;
+        updateControllerOperation({
+          operation,
+          node,
+          member,
+          entry,
+          root,
+          call,
+          literal,
+          requestSchemas,
+          document,
+        });
+        tags.add(operation.tags[0]);
         if (
           process.argv.includes('--annotate') &&
           !call(member, 'ApiOperation')
@@ -225,12 +225,39 @@ for (const entry of sources) {
   }
 }
 
+if (sourceOperations.size !== operations.size) {
+  const missing = [...operations.keys()].filter(
+    (key) => !sourceOperations.has(key),
+  );
+  throw new Error(`Stale retained API operations: ${missing.join(', ')}`);
+}
+
+document.paths = currentPaths;
+
+document.tags = [...tags].sort().map((name) => ({ name }));
+
+document.components.schemas = {
+  ...document.components.schemas,
+  ...requestSchemas.schemas,
+};
+
+document.components.securitySchemes = {
+  ...document.components.securitySchemes,
+  bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+  refreshCookie: { type: 'apiKey', in: 'cookie', name: 'refresh' },
+  csrfCookie: { type: 'apiKey', in: 'cookie', name: 'csrf' },
+};
+
 const output = await format(JSON.stringify(document), { parser: 'json' });
 
 const outputPath = join(root, 'docs/openapi.json');
 
 if (process.argv.includes('--check')) {
-  if (readFileSync(outputPath, 'utf8') !== output)
+  if (
+    [outputPath, join(root, 'src/common/http/contracts/openapi.json')].some(
+      (file) => readFileSync(file, 'utf8') !== output,
+    )
+  )
     throw new Error('API contract drift: run npm run api:export');
 } else writeFileSync(outputPath, output);
 
@@ -240,5 +267,5 @@ if (!process.argv.includes('--check'))
   writeFileSync(join(root, 'src/common/http/contracts/openapi.json'), output);
 
 console.log(
-  `Verified ${operations.size} retained API operations; request/response baseline and current list query contracts.`,
+  `Verified ${operations.size} retained API operations; reviewed responses and current controller/DTO request contracts in both Swagger artifacts.`,
 );
