@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
-import { signToken } from '../src/users/security/token-crypto.js';
+import { signToken } from '../src/users/services/token-crypto.js';
 import { isolatedDatabase } from './support/isolated-database.js';
 
 let database: Awaited<ReturnType<typeof isolatedDatabase>>;

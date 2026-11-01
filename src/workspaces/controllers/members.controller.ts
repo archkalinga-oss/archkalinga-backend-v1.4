@@ -1,6 +1,6 @@
 import { ApiOperation } from '@nestjs/swagger';
 import { WorkspaceOwnershipService } from '../services/ownership.service.js';
-import { OwnershipDto } from '../../workspaces/dtos/ownership.dto.js';
+import { OwnershipDto } from '../dtos/ownership.dto.js';
 import {
   Body,
   Controller,
@@ -23,7 +23,7 @@ import {
   RoleDto,
   UpdateRoleDto,
   RevisionDto,
-} from '../../workspaces/dtos/workspace.dto.js';
+} from '../dtos/workspace.dto.js';
 import {
   WorkspaceMembersService,
   WorkspaceRolesService,

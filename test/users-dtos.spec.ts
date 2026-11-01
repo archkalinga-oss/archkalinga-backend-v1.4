@@ -20,14 +20,14 @@ async function errors<T extends object>(type: new () => T, input: unknown) {
 
 it('normalizes email/display names and rejects blank or extra identity fields', async () => {
   const input = plainToInstance(SignupDto, {
-    email: 'Person@Example.test',
+    email: ' Person@Example.test ',
     password: 'long-enough-password',
     displayName: ' Person ',
   });
   expect(await validate(input)).toEqual([]);
   expect(
     await errors(SignupDto, {
-      email: ' Person@Example.test ',
+      email: 'person at example.test',
       password: 'long-enough-password',
       displayName: 'Person',
     }),

@@ -8,7 +8,7 @@ The initial migration declares **41 application tables**. Migrations 0002–0009
 
 No import-specific or reporting-specific table exists. Excluding those features does not justify deleting calendar, immutable calculation run/result, audit, retries, delivery or notification tables. All 41 inherited tables support selected product functionality or its foundations.
 
-One task owns a checklist collection; there is no checklist header table. `checklist_entries` contains independently executable entries or retained sources linked to child tasks. A submission is one review attempt, evidence freezes exact definition/file identities, review notes are append-only note revisions. Document definitions and uploaded file versions have different lifecycles.
+One task owns a checklist collection; there is no checklist header table. `checklists` contains independently executable entries or retained sources linked to child tasks. A submission is one review attempt, evidence freezes exact definition/file identities, review notes are append-only note revisions. Document definitions and uploaded file versions have different lifecycles.
 
 ## Mapping conventions
 
@@ -485,7 +485,7 @@ Foreign keys:
 - `(project_id, task_id)` → `tasks (project_id, id)`.
 - `(project_id, label_id)` → `project_labels (project_id, id)`.
 
-### 19. `checklist_entries` → `ChecklistEntry`
+### 19. `checklists` → `Checklist`
 
 One ordered entry in a task’s checklist, with execution/review state or a link to the child task created by branching it.
 
@@ -565,8 +565,8 @@ One predecessor/successor scheduling relationship between two checklist entries.
 Foreign keys:
 
 - `(project_id)` → `projects (id)`.
-- `(project_id, predecessor_id)` → `checklist_entries (project_id, id)`.
-- `(project_id, successor_id)` → `checklist_entries (project_id, id)`.
+- `(project_id, predecessor_id)` → `checklists (project_id, id)`.
+- `(project_id, successor_id)` → `checklists (project_id, id)`.
 
 ### 22. `task_comments` → `TaskComment`
 
@@ -620,7 +620,7 @@ Foreign keys:
 - `(project_id)` → `projects (id)`.
 - `(created_by_user_id)` → `users (id)`.
 - `(project_id, task_id)` → `tasks (project_id, id)`.
-- `(project_id, task_id, checklist_entry_id)` → `checklist_entries (project_id, task_id, id)`.
+- `(project_id, task_id, checklist_entry_id)` → `checklists (project_id, task_id, id)`.
 - `(project_id, source_document_id)` → `task_documents (project_id, id)`.
 - `(project_id, id, current_revision_id)` → `task_document_revisions (project_id, document_id, id)` (DEFERRABLE INITIALLY DEFERRED).
 
@@ -704,7 +704,7 @@ Foreign keys:
 - `(project_id)` → `projects (id)`.
 - `(submitted_by_user_id)` → `users (id)`.
 - `(decided_by_user_id)` → `users (id)`.
-- `(project_id, checklist_entry_id)` → `checklist_entries (project_id, id)`.
+- `(project_id, checklist_entry_id)` → `checklists (project_id, id)`.
 
 ### 27. `checklist_submission_evidence` → `ChecklistSubmissionEvidence`
 
@@ -788,7 +788,7 @@ Foreign keys:
 - `(escalated_to_user_id)` → `users (id)`.
 - `(resolved_by_user_id)` → `users (id)`.
 - `(project_id, task_id)` → `tasks (project_id, id)`.
-- `(project_id, task_id, checklist_entry_id)` → `checklist_entries (project_id, task_id, id)`.
+- `(project_id, task_id, checklist_entry_id)` → `checklists (project_id, task_id, id)`.
 
 ### 30. `change_request_documents` → `ChangeRequestDocument`
 
@@ -981,7 +981,7 @@ Foreign keys:
 - `(project_id)` → `projects (id)`.
 - `(project_id, run_id)` → `task_schedule_calculation_runs (project_id, id)`.
 - `(project_id, task_id)` → `tasks (project_id, id)`.
-- `(project_id, checklist_entry_id)` → `checklist_entries (project_id, id)`.
+- `(project_id, checklist_entry_id)` → `checklists (project_id, id)`.
 
 ### 38. `saved_request_results` → `SavedRequestResult`
 
@@ -1007,7 +1007,7 @@ Foreign keys:
 - `(project_id)` → `projects (id)`.
 - `(actor_user_id)` → `users (id)`.
 - `(project_id, task_id)` → `tasks (project_id, id)`.
-- `(project_id, checklist_entry_id)` → `checklist_entries (project_id, id)`.
+- `(project_id, checklist_entry_id)` → `checklists (project_id, id)`.
 
 ### 39. `audit_events` → `AuditEvent`
 
@@ -1038,7 +1038,7 @@ Foreign keys:
 - `(workspace_id, project_id)` → `projects (workspace_id, id)`.
 - `(project_id, task_id)` → `tasks (project_id, id)`.
 
-### 40. `event_deliveries` → `EventDelivery`
+### 40. `event_deliveries` → `BackgroundJob`
 
 One committed event’s durable delivery state, including retry attempts, publication, delivery or parking; payload identity stays unchanged.
 
@@ -1096,7 +1096,7 @@ CREATE INDEX sessions_user_idx ON user_sessions(user_id);
 CREATE INDEX workspace_members_user_idx ON workspace_members(user_id, workspace_id);
 CREATE INDEX project_memberships_user_idx ON project_memberships(user_id, project_id);
 CREATE INDEX tasks_parent_rank_idx ON tasks(project_id, parent_task_id, rank);
-CREATE INDEX checklist_entries_task_status_rank_idx ON checklist_entries(task_id, status_id, rank);
+CREATE INDEX checklists_task_status_rank_idx ON checklists(task_id, status_id, rank);
 CREATE UNIQUE INDEX statuses_one_canonical_stage ON project_statuses(project_id, stage) WHERE canonical;
 CREATE UNIQUE INDEX submissions_one_pending ON checklist_submissions(checklist_entry_id) WHERE outcome = 'PENDING';
 CREATE UNIQUE INDEX evidence_attachment_unique ON checklist_submission_evidence(submission_id, attachment_id) WHERE attachment_id IS NOT NULL;

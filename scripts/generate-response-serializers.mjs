@@ -1,3 +1,4 @@
+import { taskSerializerGroup } from './task-serializer-path.mjs';
 import {
   readFileSync,
   writeFileSync,
@@ -6,7 +7,7 @@ import {
   unlinkSync,
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { format } from 'prettier';
+import { format, resolveConfig } from 'prettier';
 import { addCodeSpacing } from './code-spacing.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -28,7 +29,7 @@ const kebab = (value) =>
   value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
 const modules = {
-  Health: 'health',
+  Health: 'common',
   Otp: 'users',
   Session: 'users',
   Account: 'users',
@@ -40,13 +41,13 @@ const modules = {
   Configuration: 'projects',
   Work: 'tasks',
   Structure: 'tasks',
-  Checklist: 'checklists',
-  Package: 'tasks/packages',
-  Collaboration: 'tasks/collaboration',
+  Checklist: 'tasks',
+  TaskCreation: 'tasks',
+  Collaboration: 'tasks',
   Documents: 'documents',
-  Scheduling: 'scheduling',
-  ScheduleItems: 'scheduling',
-  SchedulePlanning: 'scheduling',
+  Scheduling: 'tasks',
+  ScheduleItems: 'tasks',
+  SchedulePlanning: 'tasks',
   ChangeRequests: 'change-requests',
   ChangeRequestFiles: 'change-requests',
   Notifications: 'notifications',
@@ -66,8 +67,8 @@ const subjects = {
   Work: 'Task',
   Structure: 'TaskStructure',
   Checklist: 'Checklist',
-  Package: 'TaskPackage',
-  Collaboration: 'TaskCollaboration',
+  TaskCreation: 'TaskSubmission',
+  Collaboration: 'Task',
   Documents: 'Document',
   Scheduling: 'Schedule',
   ScheduleItems: 'ScheduleItem',
@@ -78,9 +79,9 @@ const subjects = {
 };
 
 const names = {
+  TaskCreationController_createTask: 'CreateTaskSubmissionResponseSerializer',
   ApiError: 'ApiErrorResponseSerializer',
-  WorkController_create: 'TaskResponseSerializer',
-  WorkController_detail: 'TaskDetailsResponseSerializer',
+  WorkController_detail: 'TaskResponseSerializer',
   WorkController_workflow: 'ChecklistActionResponseSerializer',
   ProfileController_me: 'CurrentUserResponseSerializer',
   ProfileController_users: 'UserDirectoryResponseSerializer',
@@ -142,7 +143,7 @@ function collect(schema, key, module, className) {
           `Private property cannot be allowlisted: ${key}.${property}`,
         );
     if (
-      module === 'tasks/collaboration' &&
+      module === 'tasks' &&
       Object.keys(schema.properties).sort().join(',') === 'displayName,id'
     )
       className = 'PublicTaskUserSerializer';
@@ -160,7 +161,7 @@ function collect(schema, key, module, className) {
         module,
         className,
         schema,
-        file: `src/${module}/serializers/${kebab(className)}.ts`,
+        file: `src/${module}/serializers/${module === 'tasks' ? taskSerializerGroup(className) + '/' : ''}${kebab(className)}.ts`,
       };
       definitionsByShape.set(shapeKey, definition);
     }
@@ -338,7 +339,7 @@ for (const module of new Set(
     entries
       .map(
         (object) =>
-          `export { ${object.className} } from './${kebab(object.className)}.js';`,
+          `export { ${object.className} } from '${importPath(`src/${module}/serializers/index.ts`, object.file)}';`,
       )
       .join('\n') +
       '\n' +
@@ -364,7 +365,7 @@ for (const module of new Set(
   const file = `src/${module}/serializers/response-schema-registry.ts`;
   const exportName = `${pascal(module)}ResponseSchemas`;
   featureRegistries.push({ file, exportName });
-  const source = `import type { PublicResponseConstructor } from '${importPath(file, 'src/common/serializers/interfaces/public-response-constructor.ts')}';\n${imports.map((object) => `import { ${object.className} } from './${kebab(object.className)}.js';`).join('\n')}\n\nexport const ${exportName}: Readonly<Record<string, PublicResponseConstructor>> = {\n${entries.map(([key, object]) => ` '${key}': ${object.className},`).join('\n')}\n};\n`;
+  const source = `import type { PublicResponseConstructor } from '${importPath(file, 'src/common/serializers/interfaces/public-response-constructor.ts')}';\n${imports.map((object) => `import { ${object.className} } from '${importPath(file, object.file)}';`).join('\n')}\n\nexport const ${exportName}: Readonly<Record<string, PublicResponseConstructor>> = {\n${entries.map(([key, object]) => ` '${key}': ${object.className},`).join('\n')}\n};\n`;
   outputs.set(file, source);
 }
 
@@ -417,7 +418,10 @@ if (!check) stale.forEach((file) => unlinkSync(file));
 let drift = [];
 
 for (const [file, raw] of outputs) {
-  const text = await format(addCodeSpacing(raw), { parser: 'typescript' });
+  const config = await resolveConfig(join(root, file));
+  const text = addCodeSpacing(
+    await format(raw, { ...config, parser: 'typescript' }),
+  );
   if (check) {
     try {
       if (readFileSync(join(root, file), 'utf8') !== text) drift.push(file);

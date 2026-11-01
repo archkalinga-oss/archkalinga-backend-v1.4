@@ -4,14 +4,15 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { isolatedDatabase } from './support/isolated-database.js';
 import { Database } from '../src/database/database.js';
 import { AccountService } from '../src/users/services/account.service.js';
+import { ArgonPasswordHasher } from '../src/users/services/argon-password-hasher.js';
 import { SessionService } from '../src/users/services/session.service.js';
 import { User } from '../src/users/entities/user.entity.js';
 import { UserSession } from '../src/users/entities/user-session.entity.js';
-import { EventDelivery } from '../src/event-delivery/entities/event-delivery.entity.js';
+import { BackgroundJob } from '../src/common/background-jobs/entities/background-job.entity.js';
 import {
   decryptDeliverySecret,
   verifyToken,
-} from '../src/users/security/token-crypto.js';
+} from '../src/users/services/token-crypto.js';
 import { readEnvironment } from '../src/configuration/environment.js';
 
 let isolated: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -28,8 +29,9 @@ beforeAll(async () => {
   isolated = await isolatedDatabase();
   const db = new Database();
   Object.defineProperty(db, 'dataSource', { value: isolated.source });
-  accounts = new AccountService(db);
-  sessions = new SessionService(db);
+  const passwordHasher = new ArgonPasswordHasher();
+  accounts = new AccountService(db, passwordHasher);
+  sessions = new SessionService(db, passwordHasher);
 });
 
 afterAll(async () => {
@@ -37,7 +39,7 @@ afterAll(async () => {
 });
 
 async function securityToken(email: string, template: string): Promise<string> {
-  const rows = await isolated.source.manager.find(EventDelivery, {
+  const rows = await isolated.source.manager.find(BackgroundJob, {
     where: { eventType: 'SECURITY_EMAIL' },
     order: { createdAt: 'DESC' },
   });
@@ -97,7 +99,7 @@ it('consumes account verification once across concurrent decisions and stores no
   const user = await isolated.source.manager.findOneByOrFail(User, { email });
   expect(user.verificationTokenHash).toBeNull();
   expect(user.emailVerifiedAt).toBeInstanceOf(Date);
-  const rows = await isolated.source.manager.find(EventDelivery, {
+  const rows = await isolated.source.manager.find(BackgroundJob, {
     where: { eventType: 'SECURITY_EMAIL' },
   });
   expect(JSON.stringify(rows)).not.toContain(token);

@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { SessionGuard } from '../../users/guards/session.guard.js';
 import type { AuthenticatedRequest } from '../../users/interfaces/authenticated-request.js';
-import { PageDto } from '../../workspaces/dtos/workspace.dto.js';
+import { PageDto } from '../dtos/workspace.dto.js';
 import {
   CreateWorkspaceDto,
   UpdateWorkspaceDto,

@@ -28,9 +28,9 @@ import { WorkspaceRole } from '../src/workspaces/entities/workspace-role.entity.
 import { ProjectRole } from '../src/projects/entities/project-role.entity.js';
 import { ProjectMembership } from '../src/projects/entities/project-membership.entity.js';
 import { ProjectStatus } from '../src/projects/entities/project-status.entity.js';
-import { ProjectCalendar } from '../src/scheduling/entities/project-calendar.entity.js';
-import { EventDelivery } from '../src/event-delivery/entities/event-delivery.entity.js';
-import { decryptDeliverySecret } from '../src/users/security/token-crypto.js';
+import { ProjectCalendar } from '../src/tasks/entities/project-calendar.entity.js';
+import { BackgroundJob } from '../src/common/background-jobs/entities/background-job.entity.js';
+import { decryptDeliverySecret } from '../src/users/services/token-crypto.js';
 import { readEnvironment } from '../src/configuration/environment.js';
 import { PageDto } from '../src/workspaces/dtos/workspace.dto.js';
 
@@ -84,7 +84,7 @@ afterAll(async () => {
 });
 
 async function inviteToken(invitationId: string) {
-  const rows = await isolated.source.manager.find(EventDelivery, {
+  const rows = await isolated.source.manager.find(BackgroundJob, {
     where: { eventType: 'EMAIL_WORKSPACE_INVITATION' },
   });
   for (const row of rows) {

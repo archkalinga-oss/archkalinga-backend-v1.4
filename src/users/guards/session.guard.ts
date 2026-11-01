@@ -10,7 +10,7 @@ import { readEnvironment } from '../../configuration/environment.js';
 import { DomainError } from '../../common/errors/domain-error.js';
 import { User } from '../entities/user.entity.js';
 import { UserSession } from '../entities/user-session.entity.js';
-import { verifyToken } from '../security/token-crypto.js';
+import { verifyToken } from '../services/token-crypto.js';
 import { assertSessionActive } from '../rules/session-rules.js';
 import type { AuthenticatedRequest } from '../interfaces/authenticated-request.js';
 import {

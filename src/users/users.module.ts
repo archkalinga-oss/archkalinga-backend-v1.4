@@ -11,7 +11,7 @@ import { SessionService } from './services/session.service.js';
 import { ProfileService } from './services/profile.service.js';
 import { SessionGuard } from './guards/session.guard.js';
 import { PASSWORD_HASHER } from './constants/password-hasher.ts';
-import { ArgonPasswordHasher } from './security/argon-password-hasher.ts';
+import { ArgonPasswordHasher } from './services/argon-password-hasher.ts';
 
 @Module({
   controllers: [

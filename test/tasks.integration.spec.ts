@@ -4,11 +4,11 @@ import { beforeAll, afterAll, it, expect } from 'vitest';
 import type { EntityManager } from 'typeorm';
 import { isolatedDatabase } from './support/isolated-database.js';
 import { lockProject, queryRows } from '../src/database/query.js';
-import { createTask } from '../src/tasks/services/create-task.js';
-import { applyChecklistAction } from '../src/checklists/workflows/apply-checklist-action.js';
-import { loadProjectProgress } from '../src/tasks/queries/calculate-project-progress.js';
-import { CreateTaskDto } from '../src/tasks/dtos/create-task.dto.js';
-import { ChecklistActionDto } from '../src/checklists/dtos/checklist-action.dto.js';
+import { writeSubmissionTask as createTask } from '../src/tasks/services/creation/write-submission-task.js';
+import { applyChecklistAction } from '../src/tasks/workflows/apply-checklist-action.js';
+import { loadProjectProgress } from '../src/tasks/queries/tasks/calculate-project-progress.js';
+import type { TaskRecordInput } from '../src/tasks/interfaces/task-record-input.js';
+import { ChecklistActionDto } from '../src/tasks/dtos/checklists/checklist-action.dto.js';
 
 let db: Awaited<ReturnType<typeof isolatedDatabase>>;
 
@@ -79,13 +79,16 @@ afterAll(async () => {
   await db?.close();
 });
 
-function taskInput(key = randomUUID()): CreateTaskDto {
-  return Object.assign(new CreateTaskDto(), {
-    title: 'Task',
-    assignedMembers: [{ userId: assignee }],
-    checklist: [{ title: 'Entry', description: '' }],
-    idempotencyKey: key,
-  });
+function taskInput(key = randomUUID()): TaskRecordInput {
+  return Object.assign(
+    { description: '' },
+    {
+      title: 'Task',
+      assignedMembers: [{ userId: assignee }],
+      checklist: [{ title: 'Entry', description: '' }],
+      idempotencyKey: key,
+    },
+  );
 }
 
 function action(
@@ -110,7 +113,7 @@ it('rolls back invalid assignments and dependencies including audit, saved outco
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   for (const table of [
     'tasks',
-    'checklist_entries',
+    'checklists',
     'saved_request_results',
     'audit_events',
     'event_deliveries',
@@ -148,7 +151,7 @@ it('serializes review decisions, preserves accepted evidence on reopening and lo
   );
   const entry = (
     await db.source.query(
-      'select id from checklist_entries_uuid_rows where task_id=$1',
+      'select id from checklists_uuid_rows where task_id=$1',
       [created.taskId],
     )
   )[0] as { id: string };
@@ -285,7 +288,7 @@ it('rolls back a dependency cycle and preserves the successful immutable run poi
     createTask(manager, project, owner, taskInput()),
   );
   const { addDependency } =
-    await import('../src/scheduling/services/schedule-inputs.js');
+    await import('../src/tasks/services/scheduling/schedule-inputs.js');
   const revision = async () =>
     (
       await queryRows<{
@@ -350,15 +353,16 @@ it('rolls back a dependency cycle and preserves the successful immutable run poi
 
 it('counts a branched checklist once and uses live reportee authority for descendant reopening', async () => {
   const { branchChecklistEntry } =
-    await import('../src/tasks/services/branch-checklist-entry.js');
-  const { reopenTask } = await import('../src/tasks/services/reopen-task.js');
+    await import('../src/tasks/services/structure/branch-checklist-entry.js');
+  const { reopenTask } =
+    await import('../src/tasks/services/structure/reopen-task.js');
   const parent = await run((manager) =>
     createTask(manager, project, owner, taskInput()),
   );
   const source = (
     await queryRows<{ id: string }>(
       db.source.manager,
-      'select id from checklist_entries_uuid_rows where task_id=$1',
+      'select id from checklists_uuid_rows where task_id=$1',
       [parent.taskId],
     )
   )[0]!;
@@ -382,7 +386,7 @@ it('counts a branched checklist once and uses live reportee authority for descen
   const entry = (
     await queryRows<{ id: string }>(
       db.source.manager,
-      'select id from checklist_entries_uuid_rows where task_id=$1',
+      'select id from checklists_uuid_rows where task_id=$1',
       [childId],
     )
   )[0]!;
@@ -436,14 +440,14 @@ it('freezes exact evidence and immutable review-note revisions through the real 
   const { appendAttachment } =
     await import('../src/documents/services/document-files.js');
   const { saveReviewNote } =
-    await import('../src/checklists/services/save-review-note.js');
+    await import('../src/tasks/services/checklists/save-review-note.js');
   const created = await run((manager) =>
     createTask(manager, project, owner, taskInput()),
   );
   const entry = (
     await queryRows<{ id: string }>(
       db.source.manager,
-      'select id from checklist_entries_uuid_rows where task_id=$1',
+      'select id from checklists_uuid_rows where task_id=$1',
       [created.taskId],
     )
   )[0]!;
@@ -534,9 +538,9 @@ it('freezes exact evidence and immutable review-note revisions through the real 
 
 it('replaces multiple resolved assignee relations, replays once and permits clearing the set', async () => {
   const { applyTaskUpdate } =
-    await import('../src/tasks/services/task-updates.js');
+    await import('../src/tasks/services/updates/task-updates.js');
   const { AssignTaskDto } =
-    await import('../src/tasks/dtos/task-mutation.dto.js');
+    await import('../src/tasks/dtos/updates/task-mutation.dto.js');
   const created = await run((manager) =>
     createTask(manager, project, owner, taskInput()),
   );

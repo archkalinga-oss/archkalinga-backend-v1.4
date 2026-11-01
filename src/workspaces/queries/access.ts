@@ -7,7 +7,7 @@ import { User } from '../../users/entities/user.entity.js';
 import { Workspace } from '../entities/workspace.entity.js';
 import { WorkspaceMember } from '../entities/workspace-member.entity.js';
 import { WorkspaceRole } from '../entities/workspace-role.entity.js';
-import { hasPermission } from '../../tasks/queries/access.js';
+import { hasPermission } from '../../tasks/queries/shared/access.js';
 
 export async function workspaceAccess(
   manager: EntityManager,

@@ -14,13 +14,13 @@ import { recordActivityAndQueueDelivery } from '../../activity/record-activity.j
 import {
   requireProjectAccess,
   hasPermission,
-} from '../../tasks/queries/access.js';
+} from '../../tasks/queries/shared/access.js';
 import { User } from '../../users/entities/user.entity.js';
 import {
   encryptDeliverySecret,
   hashToken,
   newSecret,
-} from '../../users/security/token-crypto.js';
+} from '../../users/services/token-crypto.js';
 import { readEnvironment } from '../../configuration/environment.js';
 import { Project } from '../entities/project.entity.js';
 import { ProjectRole } from '../entities/project-role.entity.js';

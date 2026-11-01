@@ -6,7 +6,7 @@ import { ChangeRequest } from '../entities/change-request.entity.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
 import type { EntityManager } from 'typeorm';
 import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
-import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { requireProjectAccess } from '../../tasks/queries/shared/access.js';
 import { DomainError } from '../../common/errors/domain-error.js';
 
 export async function assignReviewer(

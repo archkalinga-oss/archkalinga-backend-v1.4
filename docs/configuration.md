@@ -13,3 +13,11 @@ The real `.env` is ignored by Git and has owner-only mode 0600. `.env.example` c
 Verified configuration values privately against the source, then verified a sign/verify round trip using the compiled code without printing the token. A read-only connection attempt to `archkalinga_v14` returned PostgreSQL 3D000: the database does not exist. Database creation/schema initialization remains pending. No existing application database was migrated or modified.
 
 After the separate database is explicitly provisioned, use the documented explicit migration procedure for its fresh schema. Integration tests continue to use disposable testcontainers and test-only email/storage settings, independent of the real local configuration.
+
+## Task submission limits and upload recovery
+
+The complete task creation request uses `POST /projects/:projectId/task-submissions`. Configure `TASK_SUBMISSION_MAX_CHECKLISTS`, `TASK_SUBMISSION_MAX_FILES`, `TASK_SUBMISSION_MAX_FILE_BYTES` and `TASK_SUBMISSION_MAX_JSON_BYTES` within the ceilings in `.env.example`. Upload cleanup recovery records use `STORAGE_CLEANUP_DIRECTORY` (default `.data/storage-cleanup`).
+
+The task terminology update changes the HTTP path and operation identifier (`TaskCreationController_createTask`), request schema (`TaskSubmissionInput`), task-specific error codes, retry operation (`CREATE_TASK_SUBMISSION`), internal retry-key prefix (`task-submission:`), schedule reason/activity event (`TASK_SUBMISSION_CREATED`) and new object-key prefix (`task-submissions/`). Consumers must adopt these names together. Existing object references and historical snapshots are not rewritten. Previously persisted retry records require a reviewed compatibility plan before adopting this version against populated application data; no existing-data migration is included or applied.
+
+Task creation accepts only the complete wizard request at `POST /projects/:projectId/task-submissions`. The former simple `POST /projects/:projectId/tasks` route has been removed and returns 404. Callers must send `TaskSubmissionDto` with nested `task` details and checklist/document/dependency inputs; there is no simple-input adapter or override.

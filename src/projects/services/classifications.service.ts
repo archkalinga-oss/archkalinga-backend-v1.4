@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { projectLabelResponse } from '../queries/public-responses.js';
 import { projectLabelRead } from '../queries/relation-reads.js';
 import { resolveProject } from '../queries/resolve-project.js';
@@ -9,8 +10,8 @@ import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import {
   requireProjectAccess,
   hasPermission,
-} from '../../tasks/queries/access.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
+} from '../../tasks/queries/shared/access.js';
+
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { ProjectLabel } from '../entities/project-label.entity.js';
 import { ProjectPriority } from '../entities/project-priority.entity.js';

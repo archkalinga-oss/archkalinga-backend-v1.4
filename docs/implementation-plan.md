@@ -1,5 +1,7 @@
 # Implementation plan
 
+Architecture decision — 1 November 2026: retain the modular monolith and its existing feature ownership and transaction boundaries. Do not introduce microservice extraction as part of verification repairs.
+
 1. Inventory current 1.3 requirements, migrations, contracts/tests/integrations; inspect 1.2 configuration and REIMS organization. Confirm target absent; create separate 1.4 without changing source repositories.
 2. Preserve41 application tables through explicit feature-owned TypeORM entities and byte-preserved SQL migration assets. Keep constraints, triggers, precision, explicit join identities and disabled synchronization.
 3. Establish compatible Express/TypeORM/class DTO/XState runtime, isolated test harness, separate DB/queue settings and real provider adapters without credentials.
@@ -21,3 +23,69 @@ All phases are authorized. Current evidence is in progress.md. Provider configur
 11. Remove234 duplicate FK declarations from117 relations across40 entities; preserve all41 identities and physical mappings. Review actual REIMS convention read-only.
 12. Adapt scoped reads/writes, authorization, UUID response/history mapping and fixtures to named relations with explicit fields, pagination and lock ordering; no global eager loading or scalar aliases.
 13. Verify computed TypeORM metadata, safe nested/nullable/array/circular serialization, unchanged API contracts and isolated PostgreSQL behavior. Update current navigation and exact progress. No schema migration or existing database operation is authorized for this refactor.
+
+## Wizard task creation consolidation — 1 November 2026
+
+14. Make the complete wizard submission the canonical task creation orchestration. Move the nested task submissions code into tasks controllers/services/DTOs/rules/interfaces/serializers. Preserve existing URLs and response policies; adapt simple creation into the submission flow. Share task details and schedule DTO validation, preserve transaction managers, current authorization, upload compensation, atomic history/retries/delivery and one final scheduling run. Verify compiled privacy, contracts, unit behavior and disposable PostgreSQL integration.
+
+15. Replace the remaining task creation terminology with task submission throughout source, test filenames, HTTP/serializer contracts, environment examples and documentation. Rename the wizard endpoint to task-submissions, regenerate contracts/serializers and verify fresh-container creation/retry/compensation/HTTP behavior. Preserve required npm manifest names and original SQL migration assets.
+
+## Checklist ownership consolidation — 1 November 2026
+
+16. Move checklist files into the shared tasks controllers, services, DTOs, entities, interfaces, queries, workflows and serializers folders. Register checklist HTTP handlers and services in TasksModule and remove ChecklistsModule. Update references and navigation, preserve API/database behavior, regenerate serializers and verify the existing checks with disposable testcontainers only.
+
+## Scheduling ownership consolidation — 1 November 2026
+
+17. Treat scheduling as task functionality. Move its controllers, services, DTOs, entities, interfaces, queries, rules and serializers directly into existing tasks folders, remove SchedulingModule and register its handlers/providers in TasksModule. Preserve routes, response policies, calculation behavior, transaction boundaries and all database assets. Update documentation and generated ownership maps; verify static, contract, privacy and disposable PostgreSQL checks.
+
+## Task views and comments ownership — 1 November 2026
+
+18. Flatten collaboration into existing tasks folders. Separate task-comment and task-view controllers/services, give DTOs and read queries descriptive responsibility names, merge serializers into tasks ownership, preserve public routes/operation IDs and response policies, update documentation and verify static, contract, privacy and disposable PostgreSQL tests.
+
+## Remaining repository ownership review — 1 November 2026
+
+19. Review every remaining module and nested folder. Consolidate users security/operation functions into users/services and cookie HTTP helpers into users/controllers; task writer/recalculator adapters into tasks/services and request normalization into tasks/rules. Remove empty/superseded barrels. Move feature audit allowlists into owning serializers folders and health checks/serializers into common infrastructure. Preserve distinct shared foundations, public contracts, security semantics, transaction behavior and database assets. Document retained boundaries and verify static, serializer/privacy, unit and disposable PostgreSQL/API checks.
+
+## Shared storage infrastructure — 1 November 2026
+
+17. Move file-storage into common/storage, update source/test/build references and navigation, preserve provider and compensation behavior, and verify build, static checks, contracts and disposable integration suites.
+
+## Shared background job infrastructure — 1 November 2026
+
+20. Move asynchronous notification/email/cleanup processing to common/background-jobs. Rename the mapped entity, job processor/executor, queue, publisher, failure and pending-job types and related integration tests; update all imports and documentation. Preserve the 41 physical tables, original SQL assets, persisted row/payload identities and Redis queue/heartbeat keys. Verify static checks, compiled worker/HTTP privacy and disposable PostgreSQL/Redis behavior.
+
+## Shared request deduplication — 1 November 2026
+
+21. Move saved request results and normalized request hashing into common/request-deduplication. Extract revision assertions into common/concurrency, update every caller/import and navigation reference, and preserve stored request fingerprints/results and transaction/authorization behavior. Verify static checks, serializers/API privacy and disposable database tests.
+
+## Current Swagger request contracts — 1 November 2026
+
+22. Audit Swagger against current controllers and validated DTO classes. Generate inherited/nested body and query schemas, path parameters, current feature tags, summaries and guard-based authentication from source; preserve reviewed response allowlists and operation identities. Regenerate before builds, check both served/exported contracts, retain explicit multipart and rich-description boundaries, and verify DTO-generation regressions plus actual compiled Swagger/HTTP privacy against disposable PostgreSQL.
+
+## Wizard-only task creation — 1 November 2026
+
+23. Remove the separate simple task POST, TasksService wrapper, simple-input adapter and optional alternate task input from submission orchestration. Make createSubmissionTask the sole creation coordinator for wizard task records, retain authorization/transaction/branch/retry guarantees in focused internal persistence helpers, and remove the unused duplicate injectable creation service and public creation DTO. Deliberately remove the obsolete API policy, regenerate Swagger/serializers, update callers/tests/navigation and verify 404 on the retired endpoint plus complete wizard and workflow behavior.
+
+## Task service responsibility groups — 1 November 2026
+
+24. Group task service files into creation, scheduling, checklists, structure, updates, comments and views subfolders. Keep TasksService at the services root as the existing-task facade. Update static/dynamic imports, module/controller wiring, tests and documentation; preserve all behavior, routes, response policies and database assets. Remove stale generated output and verify static checks, contracts/privacy and disposable database suites.
+
+## Task controller, DTO, query and serializer responsibility groups — 1 November 2026
+
+25. Apply task responsibility groups to controllers, DTOs, queries and serializers, keeping reused task DTO/access/user/audit helpers in feature-local shared folders. Update source/static/dynamic imports, tests, navigation and serializer generation so output remains grouped. Retain root serializer registry/index integration, all current routes/DTOs/response policies, transaction and database behavior; clean stale build output and verify full static/contract/privacy/disposable database suites.
+
+## Task service dependency and helper readability — 1 November 2026
+
+26. Review task services and establish exactly 15 explicit custom capability providers with one typed interface per provider and 15 responsibility-focused helpers. Inject capabilities into existing service facades; factor repeated transaction/locking, replay guards, dependency/classification checks, schedule revision/response handling and update vocabulary without adding public creation flows. Preserve existing transaction managers, lock protocols, authorization/retry/history/response behavior. Verify provider overrides share active managers and late failure rolls back all effects, then run complete static, contract/privacy and disposable PostgreSQL/Redis suites.
+
+## Task API frontend-readiness audit — 1 November 2026
+
+27. Review the 38 task-module operations across requests/responses, role and workflow rules, retries, revisions, duplicated paths and query semantics. Reproduce suspected blockers through the compiled API on fresh disposable PostgreSQL, record exact findings and frontend contract notes, and distinguish existing-suite evidence from uncovered cases. Keep production behavior unchanged during this review; prioritize the confirmed fixes before integration sign-off.
+
+## Task API readiness fixes — 1 November 2026
+
+28. Resolve all five confirmed audit findings: dependency deletion projections, scoped JSON body limits, shared branch checklist invariant, active-only status filters and integer scheduling contracts. Add durable compiled HTTP regression coverage including rollback/retry and validation before storage staging; regenerate Swagger and verify full static, contract/privacy and disposable database suites.
+
+## Frontend integration contract — 1 November 2026
+
+29. Publish a frontend integration guide grounded in current request DTOs, reviewed OpenAPI response schemas and runtime session/workflow/retry rules. Include canonical wizard examples, upload mapping, revisions, cache projections, permissions, errors and a generated complete operation index with a staleness check. Verify examples, links, contract parity and focused formatting; record documentation-only validation separately from the prior full behavioral run.

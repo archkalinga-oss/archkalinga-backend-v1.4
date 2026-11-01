@@ -5,7 +5,7 @@ import { ChangeRequest } from '../entities/change-request.entity.js';
 import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { TaskAssignee } from '../../tasks/entities/task-assignee.entity.js';
-import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { requireProjectAccess } from '../../tasks/queries/shared/access.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { canReadRequest } from '../workflows/change-request.workflow.js';
 

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { Database } from '../../database/database.js';
-import { Storage } from '../../file-storage/storage.js';
-import { compensateUpload } from '../../file-storage/compensate-upload.js';
+import { Storage } from '../../common/storage/storage.js';
+import { compensateUpload } from '../../common/storage/compensate-upload.js';
 import { getChangeRequestAccess } from '../queries/access.js';
 import {
   addChangeRequestMessage,

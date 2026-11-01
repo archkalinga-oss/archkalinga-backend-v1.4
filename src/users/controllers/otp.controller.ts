@@ -14,7 +14,7 @@ import type { Response } from 'express';
 import { OtpService } from '../services/otp.service.js';
 import { ValidateOtpDto, ConfigureOtpDto } from '../dtos/otp.dto.js';
 import { SessionGuard } from '../guards/session.guard.js';
-import { writeSessionCookies } from '../http/session-cookies.js';
+import { writeSessionCookies } from './session-cookies.js';
 import type { AuthenticatedRequest } from '../interfaces/authenticated-request.js';
 
 @Controller('identity/sessions')

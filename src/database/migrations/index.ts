@@ -1,4 +1,5 @@
 import { InternalNumericIdentity1800000000010 } from './0010-internal-numeric-identity.js';
+import { RenameChecklists1800000000011 } from './0011-rename-checklists.js';
 import { PreserveSourceSchema1800000000001 } from './0001-preserve-source-schema.js';
 import { PreserveSourceSchema1800000000002 } from './0002-preserve-source-schema.js';
 import { PreserveSourceSchema1800000000003 } from './0003-preserve-source-schema.js';
@@ -20,4 +21,5 @@ export const applicationMigrations = [
   PreserveSourceSchema1800000000008,
   PreserveSourceSchema1800000000009,
   InternalNumericIdentity1800000000010,
+  RenameChecklists1800000000011,
 ];

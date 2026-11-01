@@ -1,7 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const inventory = JSON.parse(
-  readFileSync('docs/key-conversion-inventory.json', 'utf8'),
+  // Migration 0010 predates the table rename in 0011.
+  readFileSync('docs/key-conversion-inventory.json', 'utf8').replaceAll(
+    '"checklists"',
+    '"checklist_entries"',
+  ),
 );
 
 const tables = Object.keys(inventory).sort();

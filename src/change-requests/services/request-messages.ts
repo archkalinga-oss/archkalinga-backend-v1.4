@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { requestMessageResponse } from '../queries/request-message-response.js';
 import { changeRequestThreadMessageRead } from '../queries/relation-reads.js';
 import { changeRequestMessageAttachmentRead } from '../queries/relation-reads.js';
@@ -9,10 +10,9 @@ import { ChangeRequestMessageAttachment } from '../entities/change-request-messa
 import { getChangeRequestAccess } from '../queries/access.js';
 import { isFinalRequestStatus } from '../workflows/change-request.workflow.js';
 import {
-  assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from '../../request-retries/saved-request-results.js';
+} from '../../common/request-deduplication/saved-request-results.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import type {

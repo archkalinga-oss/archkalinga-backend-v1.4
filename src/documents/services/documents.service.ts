@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { Database } from '../../database/database.js';
-import { Storage } from '../../file-storage/storage.js';
+import { Storage } from '../../common/storage/storage.js';
 import { lockProject } from '../../database/query.js';
 import { lockDocumentActor } from '../queries/document-access.js';
 import {

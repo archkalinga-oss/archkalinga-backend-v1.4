@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { workspaceMemberResponse } from '../queries/public-responses.js';
 import { workspaceRoleResponse } from '../queries/public-responses.js';
 import { workspaceMemberRead } from '../queries/relation-reads.js';
@@ -10,8 +11,8 @@ import { Database } from '../../database/database.js';
 import { lockIdentity } from '../../database/locks.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import { assertRevision } from '../../request-retries/saved-request-results.js';
-import { workspaceAccess } from '../../workspaces/queries/access.js';
+
+import { workspaceAccess } from '../queries/access.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { Project } from '../../projects/entities/project.entity.js';
@@ -23,7 +24,7 @@ import type {
   MemberPageDto,
   RoleDto,
   UpdateRoleDto,
-} from '../../workspaces/dtos/workspace.dto.js';
+} from '../dtos/workspace.dto.js';
 
 async function accessScope(
   manager: EntityManager,

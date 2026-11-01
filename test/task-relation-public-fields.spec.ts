@@ -5,8 +5,8 @@ import { Task } from '../src/tasks/entities/task.entity.js';
 import { TaskComment } from '../src/tasks/entities/task-comment.entity.js';
 import { User } from '../src/users/entities/user.entity.js';
 import { Project } from '../src/projects/entities/project.entity.js';
-import { publicTaskFields } from '../src/tasks/queries/public-task-fields.js';
-import { publicTaskCommentFields } from '../src/tasks/queries/public-task-comment-fields.js';
+import { publicTaskFields } from '../src/tasks/queries/tasks/public-task-fields.js';
+import { publicTaskCommentFields } from '../src/tasks/queries/comments/public-task-comment-fields.js';
 
 describe('relation-centered task response projections', () => {
   it('uses resolved relation UUIDs and excludes poisoned duplicate fields and private users', () => {

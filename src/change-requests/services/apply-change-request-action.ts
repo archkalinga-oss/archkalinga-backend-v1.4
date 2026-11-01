@@ -1,3 +1,4 @@
+import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { changeRequestRead } from '../queries/relation-reads.js';
 import { resolveUser } from '../../users/queries/resolve-user.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
@@ -11,13 +12,12 @@ import {
   type RequestStatus,
 } from '../workflows/change-request.workflow.js';
 import {
-  assertRevision,
   findSavedRequestResult,
   saveRequestResult,
-} from '../../request-retries/saved-request-results.js';
+} from '../../common/request-deduplication/saved-request-results.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
-import { requireProjectAccess } from '../../tasks/queries/access.js';
+import { requireProjectAccess } from '../../tasks/queries/shared/access.js';
 import { assignReviewer, copyActiveReviewers } from './review-assignments.js';
 import type { ChangeRequestActionDto } from '../dtos/change-request.dto.js';
 

@@ -16,28 +16,28 @@ import { ProjectLabel } from '../projects/entities/project-label.entity.js';
 import { Task } from '../tasks/entities/task.entity.js';
 import { TaskAssignee } from '../tasks/entities/task-assignee.entity.js';
 import { TaskLabel } from '../tasks/entities/task-label.entity.js';
-import { ChecklistEntry } from '../checklists/entities/checklist-entry.entity.js';
-import { TaskDependency } from '../scheduling/entities/task-dependency.entity.js';
-import { ChecklistDependency } from '../scheduling/entities/checklist-dependency.entity.js';
+import { Checklist } from '../tasks/entities/checklist.entity.js';
+import { TaskDependency } from '../tasks/entities/task-dependency.entity.js';
+import { ChecklistDependency } from '../tasks/entities/checklist-dependency.entity.js';
 import { TaskComment } from '../tasks/entities/task-comment.entity.js';
 import { TaskDocument } from '../documents/entities/task-document.entity.js';
 import { TaskDocumentRevision } from '../documents/entities/task-document-revision.entity.js';
 import { TaskDocumentAttachment } from '../documents/entities/task-document-attachment.entity.js';
-import { ChecklistSubmission } from '../checklists/entities/checklist-submission.entity.js';
-import { ChecklistSubmissionEvidence } from '../checklists/entities/checklist-submission-evidence.entity.js';
-import { ChecklistReviewNote } from '../checklists/entities/checklist-review-note.entity.js';
+import { ChecklistSubmission } from '../tasks/entities/checklist-submission.entity.js';
+import { ChecklistSubmissionEvidence } from '../tasks/entities/checklist-submission-evidence.entity.js';
+import { ChecklistReviewNote } from '../tasks/entities/checklist-review-note.entity.js';
 import { ChangeRequest } from '../change-requests/entities/change-request.entity.js';
 import { ChangeRequestDocument } from '../change-requests/entities/change-request-document.entity.js';
 import { ChangeRequestThreadMessage } from '../change-requests/entities/change-request-thread-message.entity.js';
 import { ChangeRequestMessageAttachment } from '../change-requests/entities/change-request-message-attachment.entity.js';
 import { ChangeRequestReview } from '../change-requests/entities/change-request-review.entity.js';
-import { ProjectCalendar } from '../scheduling/entities/project-calendar.entity.js';
-import { ProjectCalendarException } from '../scheduling/entities/project-calendar-exception.entity.js';
-import { TaskScheduleCalculationRun } from '../scheduling/entities/task-schedule-calculation-run.entity.js';
-import { ScheduleResult } from '../scheduling/entities/schedule-result.entity.js';
-import { SavedRequestResult } from '../request-retries/entities/saved-request-result.entity.js';
+import { ProjectCalendar } from '../tasks/entities/project-calendar.entity.js';
+import { ProjectCalendarException } from '../tasks/entities/project-calendar-exception.entity.js';
+import { TaskScheduleCalculationRun } from '../tasks/entities/task-schedule-calculation-run.entity.js';
+import { ScheduleResult } from '../tasks/entities/schedule-result.entity.js';
+import { SavedRequestResult } from '../common/request-deduplication/entities/saved-request-result.entity.js';
 import { AuditEvent } from '../activity/entities/audit-event.entity.js';
-import { EventDelivery } from '../event-delivery/entities/event-delivery.entity.js';
+import { BackgroundJob } from '../common/background-jobs/entities/background-job.entity.js';
 import { Notification } from '../notifications/entities/notification.entity.js';
 
 export const applicationEntities = [
@@ -59,7 +59,7 @@ export const applicationEntities = [
   Task,
   TaskAssignee,
   TaskLabel,
-  ChecklistEntry,
+  Checklist,
   TaskDependency,
   ChecklistDependency,
   TaskComment,
@@ -80,6 +80,6 @@ export const applicationEntities = [
   ScheduleResult,
   SavedRequestResult,
   AuditEvent,
-  EventDelivery,
+  BackgroundJob,
   Notification,
 ] as const;

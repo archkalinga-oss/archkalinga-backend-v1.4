@@ -6,22 +6,22 @@ Read-only source inspection on 2026-10-27. This document records source and test
 
 The source OpenAPI has 125 HTTP operations. Existing public `identity` routes can remain while the implementation module becomes `users`. Existing public `commands`, `itemId`, `checklistItemId`, `receipt`, operation IDs and event names are compatibility boundaries; keep them even if internal operations use clearer business verbs. A task owns a checklist collection, and each independently executable row is a checklist entry. There is no separate checklist-header table.
 
-Exclude the four `/projects/{projectId}/schedule/import/*` POST endpoints and all source scheduling/imports code, test scenarios and workbook dependencies. `src/tasks/collaboration/dtos/collaboration.dto.ts` currently permits `views/dashboard`; remove this value and dashboard implementation. Retain task tree/board reads and derived operational progress. Schedule Gantt output is operational scheduling; it must not become a reporting module. There is no separate reporting module in AppModule. Keep audit/activity and history infrastructure because these support authorization and meaningful lifecycles.
+Exclude the four `/projects/{projectId}/schedule/import/*` POST endpoints and all source scheduling/imports code, test scenarios and workbook dependencies. `src/tasks/dtos/views/task-view.dto.ts` permits only task tree and board views; dashboards are excluded. Retain task tree/board reads and derived operational progress. Schedule Gantt output is operational scheduling; it must not become a reporting module. There is no separate reporting module in AppModule. Keep audit/activity and history infrastructure because these support authorization and meaningful lifecycles.
 
 ## Acceptance-to-API map
 
-| Scenario                                                  | API family                                                                                  | Existing decisive tests/source                                                                                                |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1. Single-use tokens and session revocation               | `/identity/accounts/*`, `/identity/sessions/*`                                              | `src/identity/identity.integration.spec.ts`; `test/session-bootstrap.integration.spec.ts`; token crypto/session rules tests   |
-| 2. Membership/default initialization and protected access | `/workspaces`, `/workspaces/{id}/projects`, project/workspace members/roles                 | membership and read-security integration suites; default role/status creation paths                                           |
-| 3. Invitation recipient/replay/revocation                 | workspace/project invitations create/decide/revoke                                          | `src/notifications/invitations.integration.spec.ts`; role/member access code                                                  |
-| 4. Atomic creation/assignment/dependencies/retries        | project tasks, assignees, checklist, task-packages, branch                                  | `test/create-task.integration.spec.ts`, `test/package.integration.spec.ts`, `test/membership-identifiers.integration.spec.ts` |
-| 5. Submission and current-reportee decision               | checklist commands/history/review-notes                                                     | `test/workflow.integration.spec.ts`, checklist transition unit tests, HTTP full review/reopen flow                            |
-| 6. Reportee-only reopening and immutable acceptance       | checklist commands REOPEN and task reopen                                                   | workflow, live-ownership and board-capabilities tests                                                                         |
-| 7. Count children/branches once                           | task detail/list, views/tree and views/board                                                | `src/tasks/rules/progress-rollup.spec.ts`, branch concurrency integration case                                                |
-| 8. Valid scheduling or atomic rollback                    | schedule planning/calendar/dependencies/overrides/runs                                      | scheduling integration suite excluding import cases; calculate-schedule pure tests                                            |
-| 9. Specialist review and reportee resolution              | change-request create/read/commands/messages/files                                          | `src/change-requests/change-requests.integration.spec.ts`, transition unit tests                                              |
-| 10. Exact evidence versions/current content access        | task document definitions/revisions/files/references/content/tombstones; submission history | document/read-security/package/change-request and naming-migration integration tests                                          |
+| Scenario                                                  | API family                                                                                  | Existing decisive tests/source                                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Single-use tokens and session revocation               | `/identity/accounts/*`, `/identity/sessions/*`                                              | `src/identity/identity.integration.spec.ts`; `test/session-bootstrap.integration.spec.ts`; token crypto/session rules tests           |
+| 2. Membership/default initialization and protected access | `/workspaces`, `/workspaces/{id}/projects`, project/workspace members/roles                 | membership and read-security integration suites; default role/status creation paths                                                   |
+| 3. Invitation recipient/replay/revocation                 | workspace/project invitations create/decide/revoke                                          | `src/notifications/invitations.integration.spec.ts`; role/member access code                                                          |
+| 4. Atomic creation/assignment/dependencies/retries        | project tasks, assignees, checklist, task-submissions, branch                               | `test/create-task.integration.spec.ts`, `test/task-submission.integration.spec.ts`, `test/membership-identifiers.integration.spec.ts` |
+| 5. Submission and current-reportee decision               | checklist commands/history/review-notes                                                     | `test/workflow.integration.spec.ts`, checklist transition unit tests, HTTP full review/reopen flow                                    |
+| 6. Reportee-only reopening and immutable acceptance       | checklist commands REOPEN and task reopen                                                   | workflow, live-ownership and board-capabilities tests                                                                                 |
+| 7. Count children/branches once                           | task detail/list, views/tree and views/board                                                | `src/tasks/rules/progress-rollup.spec.ts`, branch concurrency integration case                                                        |
+| 8. Valid scheduling or atomic rollback                    | schedule planning/calendar/dependencies/overrides/runs                                      | scheduling integration suite excluding import cases; calculate-schedule pure tests                                                    |
+| 9. Specialist review and reportee resolution              | change-request create/read/commands/messages/files                                          | `src/change-requests/change-requests.integration.spec.ts`, transition unit tests                                                      |
+| 10. Exact evidence versions/current content access        | task document definitions/revisions/files/references/content/tombstones; submission history | document/read-security/task-submission/change-request and naming-migration integration tests                                          |
 
 Supporting notification list/summary/update/SSE endpoints and worker retain current access checks and separate log-only/security events from human inbox notifications. Health remains supporting infrastructure.
 
@@ -97,10 +97,10 @@ The following inventory is copied from 1.3's docs/openapi.json and labels scope 
 - `POST /workspaces/{workspaceId}/invitations/{inviteId}/revoke` — foundations; operation ID `WorkspacesController_revoke`.
 - `POST /workspaces/{workspaceId}/projects` — foundations; operation ID `ProjectsController_create`.
 - `GET /workspaces/{workspaceId}/projects` — foundations; operation ID `ProjectsController_list`.
-- `GET /projects/{projectId}` — tasks/scheduling; operation ID `ProjectsController_detail`.
-- `PATCH /projects/{projectId}` — tasks/scheduling; operation ID `ProjectsController_update`.
+- `GET /projects/{projectId}` — tasks; operation ID `ProjectsController_detail`.
+- `PATCH /projects/{projectId}` — tasks; operation ID `ProjectsController_update`.
 - `GET /projects/{projectId}/members` — foundations; operation ID `ProjectsController_members`.
-- `GET /projects/{projectId}/assignment-members` — tasks/scheduling; operation ID `ProjectsMembersController_assignmentMembers`.
+- `GET /projects/{projectId}/assignment-members` — tasks; operation ID `ProjectsMembersController_assignmentMembers`.
 - `PATCH /projects/{projectId}/members/{userId}` — foundations; operation ID `ProjectsController_member`.
 - `POST /projects/{projectId}/ownership` — foundations; operation ID `ProjectsMembersController_transferOwnership`.
 - `POST /projects/{projectId}/roles` — foundations; operation ID `ProjectsController_role`.
@@ -116,32 +116,31 @@ The following inventory is copied from 1.3's docs/openapi.json and labels scope 
 - `POST /projects/{projectId}/statuses` — foundations; operation ID `ConfigurationController_status`.
 - `PATCH /projects/{projectId}/statuses/{id}` — foundations; operation ID `ConfigurationController_updateStatus`.
 - `DELETE /projects/{projectId}/statuses/{id}` — foundations; operation ID `ConfigurationController_removeStatus`.
-- `POST /projects/{projectId}/tasks` — tasks/scheduling; operation ID `WorkController_create`.
-- `GET /projects/{projectId}/tasks` — tasks/scheduling; operation ID `WorkController_list`.
-- `GET /projects/{projectId}/tasks/{taskId}` — tasks/scheduling; operation ID `WorkController_detail`.
-- `PATCH /projects/{projectId}/tasks/{taskId}` — tasks/scheduling; operation ID `WorkController_edit`.
-- `POST /projects/{projectId}/tasks/{taskId}/assignees` — tasks/scheduling; operation ID `WorkController_assign`.
-- `POST /projects/{projectId}/tasks/{taskId}/reportee` — tasks/scheduling; operation ID `WorkController_reportee`.
-- `POST /projects/{projectId}/tasks/{taskId}/checklist` — tasks/scheduling; operation ID `WorkController_checklist`.
-- `POST /projects/{projectId}/checklist/{id}/branch` — tasks/scheduling; operation ID `StructureController_branch`.
-- `POST /projects/{projectId}/tasks/{id}/move` — tasks/scheduling; operation ID `StructureController_move`.
-- `POST /projects/{projectId}/tasks/{id}/delete` — tasks/scheduling; operation ID `StructureController_delete`.
-- `POST /projects/{projectId}/tasks/{id}/remove-reportee` — tasks/scheduling; operation ID `StructureController_removeReportee`.
+- `GET /projects/{projectId}/tasks` — tasks; operation ID `WorkController_list`.
+- `GET /projects/{projectId}/tasks/{taskId}` — tasks; operation ID `WorkController_detail`.
+- `PATCH /projects/{projectId}/tasks/{taskId}` — tasks; operation ID `WorkController_edit`.
+- `POST /projects/{projectId}/tasks/{taskId}/assignees` — tasks; operation ID `WorkController_assign`.
+- `POST /projects/{projectId}/tasks/{taskId}/reportee` — tasks; operation ID `WorkController_reportee`.
+- `POST /projects/{projectId}/tasks/{taskId}/checklist` — tasks; operation ID `WorkController_checklist`.
+- `POST /projects/{projectId}/checklist/{id}/branch` — tasks; operation ID `StructureController_branch`.
+- `POST /projects/{projectId}/tasks/{id}/move` — tasks; operation ID `StructureController_move`.
+- `POST /projects/{projectId}/tasks/{id}/delete` — tasks; operation ID `StructureController_delete`.
+- `POST /projects/{projectId}/tasks/{id}/remove-reportee` — tasks; operation ID `StructureController_removeReportee`.
 - `POST /projects/{projectId}/tasks/{id}/classifications` — foundations; operation ID `StructureController_classify`.
-- `POST /projects/{projectId}/tasks/{id}/reopen` — tasks/scheduling; operation ID `StructureController_reopen`.
-- `GET /projects/{projectId}/checklist/{itemId}/history` — tasks/scheduling; operation ID `ChecklistController_history`.
-- `POST /projects/{projectId}/checklist/{itemId}/review-notes` — tasks/scheduling; operation ID `ChecklistController_note`.
-- `PATCH /projects/{projectId}/checklist/{itemId}` — tasks/scheduling; operation ID `ChecklistController_edit`.
-- `GET /projects/{projectId}/checklist/{itemId}/history/{submissionId}/{kind}` — tasks/scheduling; operation ID `ChecklistController_historyPage`.
-- `POST /projects/{projectId}/checklist/{itemId}/commands` — tasks/scheduling; operation ID `WorkController_workflow`.
-- `POST /projects/{projectId}/task-packages` — tasks/scheduling; operation ID `PackageController_create`.
-- `GET /projects/{projectId}/views/{kind}` — tasks/scheduling; operation ID `CollaborationController_view`.
-- `GET /projects/{projectId}/search` — tasks/scheduling; operation ID `CollaborationController_search`.
-- `GET /projects/{projectId}/dependencies` — tasks/scheduling; operation ID `CollaborationController_dependencies`.
-- `GET /projects/{projectId}/activity` — tasks/scheduling; operation ID `CollaborationController_activity`.
-- `GET /projects/{projectId}/tasks/{taskId}/comments` — tasks/scheduling; operation ID `CollaborationController_comments`.
-- `POST /projects/{projectId}/tasks/{taskId}/comments` — tasks/scheduling; operation ID `CollaborationController_comment`.
-- `PATCH /projects/{projectId}/tasks/{taskId}/comments/{id}` — tasks/scheduling; operation ID `CollaborationController_edit`.
+- `POST /projects/{projectId}/tasks/{id}/reopen` — tasks; operation ID `StructureController_reopen`.
+- `GET /projects/{projectId}/checklist/{itemId}/history` — tasks; operation ID `ChecklistController_history`.
+- `POST /projects/{projectId}/checklist/{itemId}/review-notes` — tasks; operation ID `ChecklistController_note`.
+- `PATCH /projects/{projectId}/checklist/{itemId}` — tasks; operation ID `ChecklistController_edit`.
+- `GET /projects/{projectId}/checklist/{itemId}/history/{submissionId}/{kind}` — tasks; operation ID `ChecklistController_historyPage`.
+- `POST /projects/{projectId}/checklist/{itemId}/commands` — tasks; operation ID `WorkController_workflow`.
+- `POST /projects/{projectId}/task-submissions` — tasks; operation ID `TaskCreationController_createTask`.
+- `GET /projects/{projectId}/views/{kind}` — tasks; operation ID `CollaborationController_view`.
+- `GET /projects/{projectId}/search` — tasks; operation ID `CollaborationController_search`.
+- `GET /projects/{projectId}/dependencies` — tasks; operation ID `CollaborationController_dependencies`.
+- `GET /projects/{projectId}/activity` — tasks; operation ID `CollaborationController_activity`.
+- `GET /projects/{projectId}/tasks/{taskId}/comments` — tasks; operation ID `CollaborationController_comments`.
+- `POST /projects/{projectId}/tasks/{taskId}/comments` — tasks; operation ID `CollaborationController_comment`.
+- `PATCH /projects/{projectId}/tasks/{taskId}/comments/{id}` — tasks; operation ID `CollaborationController_edit`.
 - `POST /projects/{projectId}/tasks/{taskId}/documents` — documents; operation ID `DocumentsController_define`.
 - `GET /projects/{projectId}/tasks/{taskId}/documents` — documents; operation ID `DocumentsController_list`.
 - `PATCH /projects/{projectId}/documents/{id}` — documents; operation ID `DocumentsController_revise`.
@@ -151,19 +150,19 @@ The following inventory is copied from 1.3's docs/openapi.json and labels scope 
 - `POST /projects/{projectId}/documents/{id}/files` — documents; operation ID `DocumentsController_upload`.
 - `GET /projects/{projectId}/attachments/{id}/content` — documents; operation ID `DocumentsController_content`.
 - `DELETE /projects/{projectId}/attachments/{id}` — documents; operation ID `DocumentsController_tombstone`.
-- `GET /projects/{projectId}/schedule/gantt` — tasks/scheduling; operation ID `SchedulingController_gantt`.
-- `GET /projects/{projectId}/schedule/runs` — tasks/scheduling; operation ID `SchedulingController_runs`.
-- `POST /projects/{projectId}/schedule/runs` — tasks/scheduling; operation ID `SchedulePlanningController_calculate`.
-- `GET /projects/{projectId}/schedule/runs/{runId}` — tasks/scheduling; operation ID `SchedulingController_run`.
-- `GET /projects/{projectId}/schedule/items/{kind}/{id}` — tasks/scheduling; operation ID `SchedulingController_item`.
-- `PUT /projects/{projectId}/schedule/items/{kind}/{id}` — tasks/scheduling; operation ID `ScheduleItemsController_override`.
-- `GET /projects/{projectId}/schedule/overrides` — tasks/scheduling; operation ID `SchedulingController_overrides`.
-- `POST /projects/{projectId}/schedule/dependencies/{kind}` — tasks/scheduling; operation ID `ScheduleItemsController_dependency`.
-- `DELETE /projects/{projectId}/schedule/dependencies/{kind}/{id}` — tasks/scheduling; operation ID `ScheduleItemsController_removeDependency`.
-- `POST /projects/{projectId}/schedule/overrides/{eventId}/restore` — tasks/scheduling; operation ID `ScheduleItemsController_restore`.
-- `PUT /projects/{projectId}/schedule/planning` — tasks/scheduling; operation ID `SchedulePlanningController_planning`.
-- `GET /projects/{projectId}/schedule/calendar` — tasks/scheduling; operation ID `SchedulePlanningController_currentCalendar`.
-- `PUT /projects/{projectId}/schedule/calendar` — tasks/scheduling; operation ID `SchedulePlanningController_calendar`.
+- `GET /projects/{projectId}/schedule/gantt` — tasks; operation ID `SchedulingController_gantt`.
+- `GET /projects/{projectId}/schedule/runs` — tasks; operation ID `SchedulingController_runs`.
+- `POST /projects/{projectId}/schedule/runs` — tasks; operation ID `SchedulePlanningController_calculate`.
+- `GET /projects/{projectId}/schedule/runs/{runId}` — tasks; operation ID `SchedulingController_run`.
+- `GET /projects/{projectId}/schedule/items/{kind}/{id}` — tasks; operation ID `SchedulingController_item`.
+- `PUT /projects/{projectId}/schedule/items/{kind}/{id}` — tasks; operation ID `ScheduleItemsController_override`.
+- `GET /projects/{projectId}/schedule/overrides` — tasks; operation ID `SchedulingController_overrides`.
+- `POST /projects/{projectId}/schedule/dependencies/{kind}` — tasks; operation ID `ScheduleItemsController_dependency`.
+- `DELETE /projects/{projectId}/schedule/dependencies/{kind}/{id}` — tasks; operation ID `ScheduleItemsController_removeDependency`.
+- `POST /projects/{projectId}/schedule/overrides/{eventId}/restore` — tasks; operation ID `ScheduleItemsController_restore`.
+- `PUT /projects/{projectId}/schedule/planning` — tasks; operation ID `SchedulePlanningController_planning`.
+- `GET /projects/{projectId}/schedule/calendar` — tasks; operation ID `SchedulePlanningController_currentCalendar`.
+- `PUT /projects/{projectId}/schedule/calendar` — tasks; operation ID `SchedulePlanningController_calendar`.
 - `POST /projects/{projectId}/schedule/import/preview` — EXCLUDE IMPORT; operation ID `ScheduleImportController_preview`.
 - `POST /projects/{projectId}/schedule/import/workbook-preview` — EXCLUDE IMPORT; operation ID `ScheduleImportController_workbook`.
 - `POST /projects/{projectId}/schedule/import/workbook-upload` — EXCLUDE IMPORT; operation ID `ScheduleImportController_workbookUpload`.

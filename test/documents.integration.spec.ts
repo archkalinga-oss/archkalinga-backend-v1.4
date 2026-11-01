@@ -1,4 +1,4 @@
-import { listChecklistSubmissions } from '../src/checklists/queries/submission-history.js';
+import { listChecklistSubmissions } from '../src/tasks/queries/checklists/submission-history.js';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -90,7 +90,7 @@ beforeAll(async () => {
       [project, task, user],
     );
     await manager.query(
-      "insert into checklist_entries(id,project_pkid,task_pkid,title,status_pkid,effective_stage) values($1,(select pkid from projects where id=$2),(select pkid from tasks where id=$3),'Entry',(select pkid from project_statuses where id=$4),'TODO')",
+      "insert into checklists(id,project_pkid,task_pkid,title,status_pkid,effective_stage) values($1,(select pkid from projects where id=$2),(select pkid from tasks where id=$3),'Entry',(select pkid from project_statuses where id=$4),'TODO')",
       [entry, project, task, statuses.TODO],
     );
   });
@@ -168,11 +168,11 @@ it('pins source file identity and retains old definition and accepted evidence a
   const submission = randomUUID();
   await run(async (manager) => {
     await manager.query(
-      'insert into checklist_submissions(id,project_pkid,checklist_entry_pkid,attempt_number,submitted_by_user_pkid) values($1,(select pkid from projects where id=$2),(select pkid from checklist_entries where id=$3),1,(select pkid from users where id=$4))',
+      'insert into checklist_submissions(id,project_pkid,checklist_entry_pkid,attempt_number,submitted_by_user_pkid) values($1,(select pkid from projects where id=$2),(select pkid from checklists where id=$3),1,(select pkid from users where id=$4))',
       [submission, project, entry, user],
     );
     await manager.query(
-      "update checklist_entries set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='IN_REVIEW' where id=$2",
+      "update checklists set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='IN_REVIEW' where id=$2",
       [statuses.IN_REVIEW, entry],
     );
     await manager.query(
@@ -192,7 +192,7 @@ it('pins source file identity and retains old definition and accepted evidence a
       [user, submission],
     );
     await manager.query(
-      "update checklist_entries set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='DONE' where id=$2",
+      "update checklists set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='DONE' where id=$2",
       [statuses.DONE, entry],
     );
   });
@@ -207,7 +207,7 @@ it('pins source file identity and retains old definition and accepted evidence a
   ).rejects.toMatchObject({ code: 'REOPEN_BEFORE_STRUCTURE_CHANGE' });
   await run(async (manager) => {
     await manager.query(
-      "update checklist_entries set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='IN_PROGRESS' where id=$2",
+      "update checklists set status_pkid=(select pkid from project_statuses where id=$1),effective_stage='IN_PROGRESS' where id=$2",
       [statuses.IN_PROGRESS, entry],
     );
   });

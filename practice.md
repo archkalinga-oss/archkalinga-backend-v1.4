@@ -28,12 +28,12 @@ These are source anchors, not instructions to change production code:
 - `src/users/guards/session.guard.ts`: `SessionGuard` verifies the access token and current account/session, then sets `request.userId` and `request.actor`.
 - `src/users/interfaces/authenticated-request.ts` and `src/users/interfaces/actor-context.ts`: the authenticated request and actor shapes. The actor contains public user/session UUIDs, not the internal numeric primary key.
 - `src/workspaces/controllers/workspaces.controller.ts`: a controller guarded by `SessionGuard`; methods currently extract the authenticated request with `@Req()`.
-- `src/workspaces/queries/access.ts`: real workspace membership and permission checks. `src/tasks/queries/access.ts` contains `hasPermission` and project access checks.
+- `src/workspaces/queries/access.ts`: real workspace membership and permission checks. `src/tasks/queries/shared/access.ts` contains `hasPermission` and project access checks.
 - `src/workspaces/dtos/workspace.dto.ts`: `PageDto`, class-validator constraints, explicit number conversion and role permission names.
 - `src/main.ts`: global `ValidationPipe`, `PublicResponseInterceptor`, error filter and Swagger setup.
 - `src/common/serializers/public-response.interceptor.ts`: wraps handler output and requires a registered response policy. `serialize-response.ts` performs the actual mapping.
 - `src/users/users.module.ts`: controllers, providers and intentional exports. `src/database/database.module.ts`: an existing global class provider.
-- `src/event-delivery/interfaces/email-adapter.ts` and `src/event-delivery/email.ts`: the email interface, in-memory test adapter and real adapter. The current worker chooses its adapter through a factory; this is not already a Nest injection-token example.
+- `src/common/background-jobs/interfaces/email-adapter.ts` and `src/common/background-jobs/email.ts`: the email interface, in-memory test adapter and real adapter. The current worker chooses its adapter through a factory; this is not already a Nest injection-token example.
 - `src/file-storage/storage.ts`: real storage boundary to understand before designing a fake. Do not invoke it during practice.
 
 ## Practice boundary and daily routine

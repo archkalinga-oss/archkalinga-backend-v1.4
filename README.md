@@ -4,7 +4,7 @@ A separate NestJS Express / TypeORM backend for accounts, tasks/checklists, chan
 
 Use Node 24.22 (supported >=24.15 <25). Install with `npm ci`. Copy `.env.example` to a Git-ignored `.env` and configure a **separate** `archkalinga_v14` database. Default PostgreSQL port is5432. Do not point this project at 1.3. Schema synchronization and startup migrations are disabled; `npm run migration:run` is an explicit operation for an authorized, confirmed fresh 1.4 database. The database-name guard prevents accidental cross-version use but does not prove that a database is disposable.
 
-`npm run build`, `npm start` and `npm run start:worker` run the API and separate durable-delivery worker. API default port 7014; Redis default 6384 and a separate v14 queue/heartbeat namespace. Interactive API documentation is at `/api/docs`; the selected compatibility contract is `docs/openapi.json`.
+`npm run build`, `npm start` and `npm run start:worker` run the API and separate background worker. API default port 7014; Redis default 6384 and a separate v14 queue/heartbeat namespace. Interactive API documentation is at `/api/docs` (JSON at `/api/docs-json`). Builds regenerate `docs/openapi.json` and the served contract from current controller/DTO requests plus reviewed response schemas. See [Swagger maintenance](docs/swagger-maintenance.md). Frontend developers should start with the [API integration contract](docs/frontend-api-contract.md) and [complete endpoint reference](docs/frontend-api-endpoints.md).
 
 For development, run `npm run start:dev` (standard Nest CLI `nest start --watch`). Nest compiles TypeScript, watches source changes and copies the SQL/contract assets. The application loads `.env` through dotenv. Restart the command after changing environment settings. Press Ctrl+C to stop. The configured PostgreSQL and Redis services must be available; this command does not run migrations.
 
@@ -24,14 +24,18 @@ Feature-local default-excluded serializers explicitly map every JSON endpoint, n
 
 - `src/users`: authentication, rotating sessions, recovery, profile/admin/discovery and account permissions.
 - `src/workspaces`, `src/projects`: memberships, roles, invitations, ownership, classifications/statuses.
-- `src/tasks`: task creation/assignment/structure/packages, operational tree/board/search/comments.
-- `src/checklists`: executable entries, submission/review/reopen, immutable evidence and notes.
-- `src/scheduling`: inputs/dependencies/calendars/planning, pure calculations and immutable runs/results. Operational task planning only.
+- `src/tasks`: task creation/assignment/structure/task-submissions, operational tree/board/search/comments in the shared tasks folders, separate task-view and task-comment controllers/services, checklist execution/review/reopen, immutable evidence and notes; schedule inputs/dependencies/calendars/planning, pure calculations and immutable runs/results. Scheduling is task functionality in the existing tasks folders.
 - `src/documents`, `src/change-requests`: separate definition/version and request/review/conversation lifecycles.
-- `src/request-retries`, `src/activity`, `src/event-delivery`, `src/notifications`, `src/file-storage`: saved outcomes, audit, delivery, inbox and provider adapters.
+- `src/common/request-deduplication`, `src/activity`, `src/common/background-jobs`, `src/notifications`, `src/common/storage`: request deduplication, audit, background jobs, inbox and provider adapters.
 - `src/database`: EntityManager transactions, explicit entity registry and reviewed SQL-preserving migrations.
+- `src/configuration`: shared validated environment settings for API, worker and provider adapters.
+- `src/common`: shared HTTP health checks, filters, contracts, response mapping, base entities and errors.
+
+Feature adapters and transaction helpers share their feature services folders; session cookie writers live with user controllers, and audit-field allowlists live with each feature serializers folder. See [the organization review](docs/code-organization-review.md) for reviewed and retained boundaries.
 
 See [the developer walkthrough](docs/add-an-api.md), [table/module map](docs/module-table-map.md), [API/acceptance map](docs/api-coverage.md), [migration mapping](docs/migration-mapping.md), [verified progress](docs/progress.md), and [operational gaps](docs/operational-readiness.md).
+
+Task services, controllers, DTOs, queries and serializers are [grouped by responsibility](docs/task-services.md), with `tasks.service.ts` retained as the existing-task entry point.
 
 ## Verification
 
@@ -39,4 +43,4 @@ See [the developer walkthrough](docs/add-an-api.md), [table/module map](docs/mod
 
 Integration tests create fresh PostgreSQL containers. The worker test also creates Redis. They never use an ambient/default application database. Build before integration tests: compiled Express/worker tests deliberately exercise emitted decorator metadata and runtime wiring. A Docker daemon is required. No provider email or S3 calls occur in these tests; storage-bound tests use in-memory adapters.
 
-The route inventory matches all 121 retained source APIs; four import APIs are deliberately removed. Matching routes and published schemas is not proof of every endpoint's runtime parity. See progress for exact behavioral and compiled HTTP evidence and limits.
+The route inventory matches all 120 current APIs; four import APIs are deliberately removed. Matching routes and published schemas is not proof of every endpoint's runtime parity. See progress for exact behavioral and compiled HTTP evidence and limits.

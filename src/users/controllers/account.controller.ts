@@ -1,6 +1,6 @@
 import { ApiOperation } from '@nestjs/swagger';
 import { LoginThrottleGuard } from '../guards/login-throttle.guard.js';
-import { Body, Controller, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Inject, Post, UseGuards } from '@nestjs/common';
 import { AccountService } from '../services/account.service.js';
 import {
   ChangePasswordDto,

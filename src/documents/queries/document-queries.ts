@@ -10,7 +10,7 @@ import { IsNull, type EntityManager } from 'typeorm';
 import { TaskDocument } from '../entities/task-document.entity.js';
 import { TaskDocumentAttachment } from '../entities/task-document-attachment.entity.js';
 import { documentAccess, documentResponse } from './document-access.js';
-import { requireTaskAccess } from '../../tasks/queries/access.js';
+import { requireTaskAccess } from '../../tasks/queries/shared/access.js';
 import type { DocumentListDto } from '../dtos/document.dto.js';
 
 function publicAttachment(file: TaskDocumentAttachment) {

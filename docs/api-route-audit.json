@@ -1,7 +1,7 @@
 {
-  "source": 121,
-  "retained": 121,
-  "target": 121,
+  "source": 120,
+  "retained": 120,
+  "target": 120,
   "missing": [],
   "added": [],
   "routes": [
@@ -97,7 +97,7 @@
       "method": "PATCH",
       "path": "/projects/:projectId/checklist/:itemId",
       "operationId": "ChecklistController_edit",
-      "file": "checklists/controllers/checklists.controller.ts",
+      "file": "tasks/controllers/checklists/checklists.controller.ts",
       "name": "updateChecklistEntry",
       "sourceOperationId": "ChecklistController_edit"
     },
@@ -105,7 +105,7 @@
       "method": "POST",
       "path": "/projects/:projectId/checklist/:itemId/review-notes",
       "operationId": "ChecklistController_note",
-      "file": "checklists/controllers/checklists.controller.ts",
+      "file": "tasks/controllers/checklists/checklists.controller.ts",
       "name": "saveReviewNote",
       "sourceOperationId": "ChecklistController_note"
     },
@@ -113,7 +113,7 @@
       "method": "GET",
       "path": "/projects/:projectId/checklist/:itemId/history/:submissionId/:kind",
       "operationId": "ChecklistController_historyPage",
-      "file": "checklists/controllers/checklists.controller.ts",
+      "file": "tasks/controllers/checklists/checklists.controller.ts",
       "name": "submissionHistory",
       "sourceOperationId": "ChecklistController_historyPage"
     },
@@ -121,7 +121,7 @@
       "method": "POST",
       "path": "/projects/:projectId/checklist/:itemId/commands",
       "operationId": "WorkController_workflow",
-      "file": "checklists/controllers/checklists.controller.ts",
+      "file": "tasks/controllers/checklists/checklists.controller.ts",
       "name": "applyChecklistAction",
       "sourceOperationId": "WorkController_workflow"
     },
@@ -129,7 +129,7 @@
       "method": "GET",
       "path": "/projects/:projectId/checklist/:itemId/history",
       "operationId": "ChecklistController_history",
-      "file": "checklists/controllers/checklists.controller.ts",
+      "file": "tasks/controllers/checklists/checklists.controller.ts",
       "name": "listChecklistSubmissions",
       "sourceOperationId": "ChecklistController_history"
     },
@@ -209,7 +209,7 @@
       "method": "GET",
       "path": "/health/live",
       "operationId": "HealthController_live",
-      "file": "health/health.controller.ts",
+      "file": "common/http/health.controller.ts",
       "name": "live",
       "sourceOperationId": "HealthController_live"
     },
@@ -217,7 +217,7 @@
       "method": "GET",
       "path": "/health/ready",
       "operationId": "HealthController_ready",
-      "file": "health/health.controller.ts",
+      "file": "common/http/health.controller.ts",
       "name": "ready",
       "sourceOperationId": "HealthController_ready"
     },
@@ -425,7 +425,7 @@
       "method": "PUT",
       "path": "/projects/:projectId/schedule/planning",
       "operationId": "SchedulePlanningController_planning",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "planning",
       "sourceOperationId": "SchedulePlanningController_planning"
     },
@@ -433,7 +433,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/calendar",
       "operationId": "SchedulePlanningController_currentCalendar",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "currentCalendar",
       "sourceOperationId": "SchedulePlanningController_currentCalendar"
     },
@@ -441,7 +441,7 @@
       "method": "PUT",
       "path": "/projects/:projectId/schedule/calendar",
       "operationId": "SchedulePlanningController_calendar",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "calendar",
       "sourceOperationId": "SchedulePlanningController_calendar"
     },
@@ -449,7 +449,7 @@
       "method": "POST",
       "path": "/projects/:projectId/schedule/runs",
       "operationId": "SchedulePlanningController_calculate",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "calculate",
       "sourceOperationId": "SchedulePlanningController_calculate"
     },
@@ -457,7 +457,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/runs/:runId",
       "operationId": "SchedulingController_run",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "getScheduleRun",
       "sourceOperationId": "SchedulingController_run"
     },
@@ -465,7 +465,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/gantt",
       "operationId": "SchedulingController_gantt",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "getGantt",
       "sourceOperationId": "SchedulingController_gantt"
     },
@@ -473,7 +473,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/overrides",
       "operationId": "SchedulingController_overrides",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "listScheduleOverrides",
       "sourceOperationId": "SchedulingController_overrides"
     },
@@ -481,7 +481,7 @@
       "method": "POST",
       "path": "/projects/:projectId/schedule/overrides/:eventId/restore",
       "operationId": "ScheduleItemsController_restore",
-      "file": "scheduling/controllers/schedule-planning.controller.ts",
+      "file": "tasks/controllers/scheduling/schedule-planning.controller.ts",
       "name": "restoreScheduleOverride",
       "sourceOperationId": "ScheduleItemsController_restore"
     },
@@ -489,7 +489,7 @@
       "method": "PUT",
       "path": "/projects/:projectId/schedule/items/:kind/:id",
       "operationId": "ScheduleItemsController_override",
-      "file": "scheduling/controllers/scheduling.controller.ts",
+      "file": "tasks/controllers/scheduling/scheduling.controller.ts",
       "name": "changeScheduleInputs",
       "sourceOperationId": "ScheduleItemsController_override"
     },
@@ -497,7 +497,7 @@
       "method": "POST",
       "path": "/projects/:projectId/schedule/dependencies/:kind",
       "operationId": "ScheduleItemsController_dependency",
-      "file": "scheduling/controllers/scheduling.controller.ts",
+      "file": "tasks/controllers/scheduling/scheduling.controller.ts",
       "name": "addDependency",
       "sourceOperationId": "ScheduleItemsController_dependency"
     },
@@ -505,7 +505,7 @@
       "method": "DELETE",
       "path": "/projects/:projectId/schedule/dependencies/:kind/:id",
       "operationId": "ScheduleItemsController_removeDependency",
-      "file": "scheduling/controllers/scheduling.controller.ts",
+      "file": "tasks/controllers/scheduling/scheduling.controller.ts",
       "name": "deleteDependency",
       "sourceOperationId": "ScheduleItemsController_removeDependency"
     },
@@ -513,7 +513,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/runs",
       "operationId": "SchedulingController_runs",
-      "file": "scheduling/controllers/scheduling.controller.ts",
+      "file": "tasks/controllers/scheduling/scheduling.controller.ts",
       "name": "listScheduleRuns",
       "sourceOperationId": "SchedulingController_runs"
     },
@@ -521,7 +521,7 @@
       "method": "GET",
       "path": "/projects/:projectId/schedule/items/:kind/:id",
       "operationId": "SchedulingController_item",
-      "file": "scheduling/controllers/scheduling.controller.ts",
+      "file": "tasks/controllers/scheduling/scheduling.controller.ts",
       "name": "getScheduleResult",
       "sourceOperationId": "SchedulingController_item"
     },
@@ -529,63 +529,63 @@
       "method": "GET",
       "path": "/projects/:projectId/views/:kind",
       "operationId": "CollaborationController_view",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "view",
+      "file": "tasks/controllers/views/task-views.controller.ts",
+      "name": "getTaskView",
       "sourceOperationId": "CollaborationController_view"
     },
     {
       "method": "GET",
       "path": "/projects/:projectId/search",
       "operationId": "CollaborationController_search",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "search",
+      "file": "tasks/controllers/views/task-views.controller.ts",
+      "name": "searchTasks",
       "sourceOperationId": "CollaborationController_search"
     },
     {
       "method": "GET",
       "path": "/projects/:projectId/dependencies",
       "operationId": "CollaborationController_dependencies",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "dependencies",
+      "file": "tasks/controllers/views/task-views.controller.ts",
+      "name": "listTaskDependencies",
       "sourceOperationId": "CollaborationController_dependencies"
     },
     {
       "method": "GET",
       "path": "/projects/:projectId/activity",
       "operationId": "CollaborationController_activity",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "activity",
+      "file": "tasks/controllers/views/task-views.controller.ts",
+      "name": "listTaskActivity",
       "sourceOperationId": "CollaborationController_activity"
     },
     {
       "method": "GET",
       "path": "/projects/:projectId/tasks/:taskId/comments",
       "operationId": "CollaborationController_comments",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "comments",
+      "file": "tasks/controllers/comments/task-comments.controller.ts",
+      "name": "listTaskComments",
       "sourceOperationId": "CollaborationController_comments"
     },
     {
       "method": "POST",
       "path": "/projects/:projectId/tasks/:taskId/comments",
       "operationId": "CollaborationController_comment",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "addComment",
+      "file": "tasks/controllers/comments/task-comments.controller.ts",
+      "name": "addTaskComment",
       "sourceOperationId": "CollaborationController_comment"
     },
     {
       "method": "PATCH",
       "path": "/projects/:projectId/tasks/:taskId/comments/:id",
       "operationId": "CollaborationController_edit",
-      "file": "tasks/collaboration/controllers/collaboration.controller.ts",
-      "name": "editComment",
+      "file": "tasks/controllers/comments/task-comments.controller.ts",
+      "name": "editTaskComment",
       "sourceOperationId": "CollaborationController_edit"
     },
     {
       "method": "POST",
       "path": "/projects/:projectId/tasks/:id/move",
       "operationId": "StructureController_move",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "moveTask",
       "sourceOperationId": "StructureController_move"
     },
@@ -593,7 +593,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:id/delete",
       "operationId": "StructureController_delete",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "deleteEmptyTask",
       "sourceOperationId": "StructureController_delete"
     },
@@ -601,7 +601,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:id/remove-reportee",
       "operationId": "StructureController_removeReportee",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "inheritParentTaskReportee",
       "sourceOperationId": "StructureController_removeReportee"
     },
@@ -609,7 +609,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:id/classifications",
       "operationId": "StructureController_classify",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "classifyTask",
       "sourceOperationId": "StructureController_classify"
     },
@@ -617,7 +617,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:id/reopen",
       "operationId": "StructureController_reopen",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "reopenTask",
       "sourceOperationId": "StructureController_reopen"
     },
@@ -625,23 +625,15 @@
       "method": "POST",
       "path": "/projects/:projectId/checklist/:id/branch",
       "operationId": "StructureController_branch",
-      "file": "tasks/controllers/task-structure.controller.ts",
+      "file": "tasks/controllers/structure/task-structure.controller.ts",
       "name": "branchChecklistEntry",
       "sourceOperationId": "StructureController_branch"
-    },
-    {
-      "method": "POST",
-      "path": "/projects/:projectId/tasks",
-      "operationId": "WorkController_create",
-      "file": "tasks/controllers/tasks.controller.ts",
-      "name": "createTask",
-      "sourceOperationId": "WorkController_create"
     },
     {
       "method": "GET",
       "path": "/projects/:projectId/tasks",
       "operationId": "WorkController_list",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "listTasks",
       "sourceOperationId": "WorkController_list"
     },
@@ -649,7 +641,7 @@
       "method": "GET",
       "path": "/projects/:projectId/tasks/:taskId",
       "operationId": "WorkController_detail",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "getTask",
       "sourceOperationId": "WorkController_detail"
     },
@@ -657,7 +649,7 @@
       "method": "PATCH",
       "path": "/projects/:projectId/tasks/:taskId",
       "operationId": "WorkController_edit",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "updateTask",
       "sourceOperationId": "WorkController_edit"
     },
@@ -665,7 +657,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:taskId/assignees",
       "operationId": "WorkController_assign",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "assignTask",
       "sourceOperationId": "WorkController_assign"
     },
@@ -673,7 +665,7 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:taskId/reportee",
       "operationId": "WorkController_reportee",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "changeTaskReportee",
       "sourceOperationId": "WorkController_reportee"
     },
@@ -681,17 +673,17 @@
       "method": "POST",
       "path": "/projects/:projectId/tasks/:taskId/checklist",
       "operationId": "WorkController_checklist",
-      "file": "tasks/controllers/tasks.controller.ts",
+      "file": "tasks/controllers/tasks/tasks.controller.ts",
       "name": "addChecklistEntry",
       "sourceOperationId": "WorkController_checklist"
     },
     {
       "method": "POST",
-      "path": "/projects/:projectId/task-packages",
-      "operationId": "PackageController_create",
-      "file": "tasks/packages/controllers/package.controller.ts",
-      "name": "create",
-      "sourceOperationId": "PackageController_create"
+      "path": "/projects/:projectId/task-submissions",
+      "operationId": "TaskCreationController_createTask",
+      "file": "tasks/controllers/creation/task-creation.controller.ts",
+      "name": "createTask",
+      "sourceOperationId": "TaskCreationController_createTask"
     },
     {
       "method": "POST",

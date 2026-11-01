@@ -9,20 +9,20 @@ import { Database } from '../../database/database.js';
 import { lockIdentity } from '../../database/locks.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import { workspaceAccess } from '../../workspaces/queries/access.js';
+import { workspaceAccess } from '../queries/access.js';
 import { User } from '../../users/entities/user.entity.js';
 import {
   encryptDeliverySecret,
   hashToken,
   newSecret,
-} from '../../users/security/token-crypto.js';
+} from '../../users/services/token-crypto.js';
 import { readEnvironment } from '../../configuration/environment.js';
 import { Workspace } from '../entities/workspace.entity.js';
 import { WorkspaceRole } from '../entities/workspace-role.entity.js';
 import { WorkspaceInvite } from '../entities/workspace-invite.entity.js';
 import { WorkspaceMember } from '../entities/workspace-member.entity.js';
 
-import type { InvitationDto } from '../../workspaces/dtos/workspace.dto.js';
+import type { InvitationDto } from '../dtos/workspace.dto.js';
 
 @Injectable()
 export class WorkspaceInvitationsService {

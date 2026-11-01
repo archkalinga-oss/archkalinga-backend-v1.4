@@ -14,7 +14,7 @@ import type { AuthenticatedRequest } from '../../users/interfaces/authenticated-
 import {
   InvitationDto,
   InvitationDecisionDto,
-} from '../../workspaces/dtos/workspace.dto.js';
+} from '../dtos/workspace.dto.js';
 import { WorkspaceInvitationsService } from '../services/invitations.service.js';
 
 @Controller('workspaces')

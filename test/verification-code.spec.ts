@@ -9,7 +9,7 @@ import {
 import {
   newVerificationCode,
   newSecret,
-} from '../src/users/security/token-crypto.js';
+} from '../src/users/services/token-crypto.js';
 
 it('generates six digit verification codes without shortening session secrets', () => {
   for (let index = 0; index < 100; index++)

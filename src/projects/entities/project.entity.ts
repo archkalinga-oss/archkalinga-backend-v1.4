@@ -1,7 +1,7 @@
 import { NumericEntity } from '../../common/entities/base.entity.js';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { TaskScheduleCalculationRun } from '../../scheduling/entities/task-schedule-calculation-run.entity.js';
+import type { TaskScheduleCalculationRun } from '../../tasks/entities/task-schedule-calculation-run.entity.js';
 import type { User } from '../../users/entities/user.entity.js';
 import type { Workspace } from '../../workspaces/entities/workspace.entity.js';
 

@@ -80,7 +80,7 @@ it('preserves every original UUID row, relationship and stored JSON through expl
   for (const [table, before] of snapshots)
     expect(
       await source.query(
-        `select to_jsonb(row) as value from public.${table}_uuid_rows row order by id`,
+        `select to_jsonb(row) as value from public.${table === 'checklist_entries' ? 'checklists' : table}_uuid_rows row order by id`,
       ),
     ).toEqual(before);
   const primary = (await source.query(
@@ -172,12 +172,12 @@ it('retains accepted evidence, immutable results and deferred workflow guards af
   await expect(
     source.transaction(async (manager) => {
       await manager.query(
-        "update checklist_entries set effective_stage='DONE',status_pkid=(select pkid from project_statuses where stage='DONE' and project_pkid=checklist_entries.project_pkid) where effective_stage='TODO'",
+        "update checklists set effective_stage='DONE',status_pkid=(select pkid from project_statuses where stage='DONE' and project_pkid=checklists.project_pkid) where effective_stage='TODO'",
       );
     }),
   ).rejects.toMatchObject({ code: '23514' });
   const unchanged = (await source.query(
-    "select effective_stage from checklist_entries where effective_stage='TODO'",
+    "select effective_stage from checklists where effective_stage='TODO'",
   )) as object[];
   expect(unchanged).toHaveLength(1);
 });
