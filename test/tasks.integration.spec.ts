@@ -375,6 +375,7 @@ it('counts a branched checklist once and uses live reportee authority for descen
   )[0]!;
   const child = await run((manager) =>
     branchChecklistEntry(manager, project, source.id, assignee, {
+      title: 'Independent child',
       expectedRevision: 1,
       idempotencyKey: randomUUID(),
       assigneeMembershipIds: [membership.id],
@@ -588,4 +589,271 @@ it('replaces multiple resolved assignee relations, replays once and permits clea
       [created.taskId],
     ),
   ).toEqual([]);
+});
+
+async function columnFixture() {
+  const statusId = randomUUID();
+  await db.source.query(
+    "insert into project_statuses(id,project_pkid,name,stage,canonical) values($1,(select pkid from projects where id=$2),'Ordering '||($1::uuid)::text,'TODO',false)",
+    [statusId, project],
+  );
+  const ids: string[] = [];
+  for (const rank of [0, 1, 2]) {
+    const created = await run((manager) =>
+      createTask(manager, project, owner, taskInput()),
+    );
+    const rows = await queryRows<{ id: string }>(
+      db.source.manager,
+      'select id from checklists_uuid_rows where task_id=$1',
+      [created.taskId],
+    );
+    const id = rows[0]!.id;
+    await db.source.query(
+      'update checklists set status_pkid=(select pkid from project_statuses where id=$1),rank=$2 where id=$3',
+      [statusId, rank, id],
+    );
+    ids.push(id);
+  }
+  return { statusId, ids };
+}
+
+async function orderedColumn(statusId: string) {
+  return queryRows<{
+    id: string;
+    rank: number;
+    revision: number;
+    task_id: string;
+    effective_stage: string;
+  }>(
+    db.source.manager,
+    'select id,rank,revision,task_id,effective_stage from checklists_uuid_rows where status_id=$1 order by rank,id',
+    [statusId],
+  );
+}
+
+function placement(
+  revision: number,
+  beforeItemId: string | null,
+  targetStatusId?: string,
+) {
+  return Object.assign(action('PLACE', revision), {
+    placement: { beforeItemId },
+    ...(targetStatusId ? { targetStatusId } : {}),
+  });
+}
+
+it('places cards across parent tasks, replays safely and invalidates stale sibling revisions', async () => {
+  const { statusId, ids } = await columnFixture();
+  const command = placement(1, ids[0]!, statusId);
+  await run((manager) =>
+    applyChecklistAction(manager, project, ids[2]!, assignee, command),
+  );
+  const rows = await orderedColumn(statusId);
+  expect(rows.map((row) => row.id)).toEqual([ids[2], ids[0], ids[1]]);
+  expect(new Set(rows.map((row) => row.task_id)).size).toBe(3);
+  expect(rows.map((row) => row.rank)).toEqual([0, 1, 2]);
+  expect(rows.every((row) => row.effective_stage === 'TODO')).toBe(true);
+  expect(rows.every((row) => row.revision === 2)).toBe(true);
+  const replay = await run((manager) =>
+    applyChecklistAction(manager, project, ids[2]!, assignee, command),
+  );
+  expect(replay.replayed).toBe(true);
+  expect(await orderedColumn(statusId)).toEqual(rows);
+  await expect(
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[0]!,
+        assignee,
+        placement(1, null, statusId),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'STALE_REVISION' });
+  await run((manager) =>
+    applyChecklistAction(
+      manager,
+      project,
+      ids[2]!,
+      assignee,
+      placement(2, null, statusId),
+    ),
+  );
+  expect((await orderedColumn(statusId)).map((row) => row.id)).toEqual(ids);
+});
+
+it('rejects inaccessible or wrong-column targets atomically, including saved outcomes and history', async () => {
+  const { statusId, ids } = await columnFixture();
+  const before = await orderedColumn(statusId);
+  const auditBefore = await db.source.query(
+    'select id from audit_events_uuid_rows',
+  );
+  const savedBefore = await db.source.query(
+    'select id from saved_request_results_uuid_rows',
+  );
+  await expect(
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[0]!,
+        outsider,
+        placement(1, ids[1]!, statusId),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await expect(
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[0]!,
+        assignee,
+        placement(1, randomUUID(), statusId),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await expect(
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[0]!,
+        assignee,
+        placement(1, ids[1]!, statuses.IN_PROGRESS),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'PLACEMENT_STATUS_MISMATCH' });
+  expect(await orderedColumn(statusId)).toEqual(before);
+  expect(
+    await db.source.query('select id from audit_events_uuid_rows'),
+  ).toEqual(auditBefore);
+  expect(
+    await db.source.query('select id from saved_request_results_uuid_rows'),
+  ).toEqual(savedBefore);
+});
+
+it('serializes concurrent placements and rolls back failed transactions without duplicate ranks', async () => {
+  const { statusId, ids } = await columnFixture();
+  const commands = await Promise.allSettled([
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[2]!,
+        assignee,
+        placement(1, ids[0]!, statusId),
+      ),
+    ),
+    run((manager) =>
+      applyChecklistAction(
+        manager,
+        project,
+        ids[2]!,
+        assignee,
+        placement(1, ids[1]!, statusId),
+      ),
+    ),
+  ]);
+  expect(
+    commands.filter((result) => result.status === 'fulfilled'),
+  ).toHaveLength(1);
+  expect(
+    commands.filter((result) => result.status === 'rejected'),
+  ).toHaveLength(1);
+  const before = await orderedColumn(statusId);
+  const current = before.find((row) => row.id === ids[2])!;
+  await expect(
+    run(async (manager) => {
+      await applyChecklistAction(
+        manager,
+        project,
+        ids[2]!,
+        assignee,
+        placement(current.revision, null, statusId),
+      );
+      throw new Error('Rollback test');
+    }),
+  ).rejects.toThrow('Rollback test');
+  expect(await orderedColumn(statusId)).toEqual(before);
+  expect(before.map((row) => row.rank)).toEqual([0, 1, 2]);
+});
+
+it('does not accept a placement anchor from a task the actor cannot see', async () => {
+  const { statusId, ids } = await columnFixture();
+  const before = await orderedColumn(statusId);
+  const role = randomUUID();
+  const memberships = await queryRows<{ role_id: string }>(
+    db.source.manager,
+    'select role_id from project_memberships_uuid_rows where project_id=$1 and user_id=$2',
+    [project, assignee],
+  );
+  await db.source.query(
+    "insert into project_roles(id,project_pkid,name,permissions) values($1,(select pkid from projects where id=$2),'Restricted ordering','[]'::jsonb)",
+    [role, project],
+  );
+  await db.source.query(
+    'update project_memberships set role_pkid=(select pkid from project_roles where id=$1) where project_pkid=(select pkid from projects where id=$2) and user_pkid=(select pkid from users where id=$3)',
+    [role, project, assignee],
+  );
+  await db.source.query(
+    'delete from task_assignees where task_pkid=(select pkid from tasks where id=$1)',
+    [before[1]!.task_id],
+  );
+  try {
+    await expect(
+      run((manager) =>
+        applyChecklistAction(
+          manager,
+          project,
+          ids[0]!,
+          assignee,
+          placement(1, ids[1]!, statusId),
+        ),
+      ),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(await orderedColumn(statusId)).toEqual(before);
+  } finally {
+    await db.source.query(
+      'update project_memberships set role_pkid=(select pkid from project_roles where id=$1) where project_pkid=(select pkid from projects where id=$2) and user_pkid=(select pkid from users where id=$3)',
+      [memberships[0]!.role_id, project, assignee],
+    );
+  }
+});
+
+it('reorders accepted cards across tasks without changing their status or immutable review history', async () => {
+  const { statusId, ids } = await columnFixture();
+  for (const id of ids.slice(0, 2)) {
+    await run((manager) =>
+      applyChecklistAction(manager, project, id, assignee, action('SUBMIT', 1)),
+    );
+    await run((manager) =>
+      applyChecklistAction(manager, project, id, owner, action('ACCEPT', 2)),
+    );
+  }
+  const attempts = await db.source.query(
+    'select id,outcome,attempt_number,decided_at from checklist_submissions_uuid_rows where checklist_entry_id=any($1::uuid[]) order by id',
+    [ids.slice(0, 2)],
+  );
+  await run((manager) =>
+    applyChecklistAction(
+      manager,
+      project,
+      ids[1]!,
+      assignee,
+      placement(3, ids[0]!, statuses.DONE),
+    ),
+  );
+  const done = await orderedColumn(statuses.DONE);
+  expect(
+    done.filter((row) => ids.includes(row.id)).map((row) => row.id),
+  ).toEqual([ids[1], ids[0]]);
+  expect(done.every((row) => row.effective_stage === 'DONE')).toBe(true);
+  expect(
+    await db.source.query(
+      'select id,outcome,attempt_number,decided_at from checklist_submissions_uuid_rows where checklist_entry_id=any($1::uuid[]) order by id',
+      [ids.slice(0, 2)],
+    ),
+  ).toEqual(attempts);
+  expect(await orderedColumn(statusId)).toHaveLength(1);
 });

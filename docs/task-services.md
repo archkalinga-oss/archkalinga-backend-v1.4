@@ -8,7 +8,7 @@
 | `scheduling/` | Scheduling inputs, dependency changes, project calculations, calendar/planning changes and restoration of overrides.                                                                                  |
 | `checklists/` | Checklist updates, review notes and the checklist service facade.                                                                                                                                     |
 | `structure/`  | Task hierarchy changes, checklist branching and reopening work.                                                                                                                                       |
-| `updates/`    | Existing-task edits, assignments, reportee changes and the shared identity/project locking helper.                                                                                                    |
+| `updates/`    | Atomic wizard edits and related-list reconciliation, existing-task edits, assignments, reportee changes and identity/project locking.                                                                 |
 | `comments/`   | Task comment service and comment persistence operations.                                                                                                                                              |
 | `views/`      | Project task views, search, dependency graph and activity queries exposed through the view service.                                                                                                   |
 
@@ -25,3 +25,5 @@ The generated serializer `index.ts` and `response-schema-registry.ts` remain at 
 ## Dependency and helper boundaries
 
 Service facades use fifteen explicit custom capability providers, with fifteen helpers for shared transactions, replay guards, validation and response mapping. See [task providers and helpers](task-providers-and-helpers.md) for the registration list, responsibilities and verification boundaries.
+
+The shared create/edit form contract is documented in [task-wizard-contract.md](task-wizard-contract.md). `TaskSubmissionService` exposes creation and wizard editing through the existing TASK_SUBMISSIONS provider. Both reuse upload compensation and transaction coordination; updates/ owns reconciliation of existing checklist/document identities.

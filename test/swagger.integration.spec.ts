@@ -45,7 +45,8 @@ it('serves the generated contract with current groups, inherited requests, neste
   expect(schemas.RequestSignupDto.properties.password.minLength).toBe(12);
   expect(schemas.RequestSignupDto.required).toContain('email');
   expect(
-    schemas.RequestTaskSubmissionDetailsDto.properties.earliestStartDate.format,
+    schemas.RequestTaskSubmissionDetailsDto.properties.earliestStartDate
+      .anyOf[0].format,
   ).toBe('date');
   expect(schemas.RequestTaskSubmissionDto.properties.task.$ref).toBe(
     '#/components/schemas/RequestTaskSubmissionDetailsDto',
@@ -61,6 +62,34 @@ it('serves the generated contract with current groups, inherited requests, neste
   ).toBe(100);
   const wizard =
     response.body.paths['/projects/{projectId}/task-submissions'].post;
+  const editWizard =
+    response.body.paths['/projects/{projectId}/task-submissions/{taskId}']
+      .patch;
+  const formRead =
+    response.body.paths['/projects/{projectId}/task-submissions/{taskId}'].get;
+  expect(formRead.operationId).toBe('TaskEditWizardController_getTaskForm');
+  expect(formRead).not.toHaveProperty('requestBody');
+  expect(schemas.RequestEditTaskSubmissionDto.properties.branchFrom.$ref).toBe(
+    '#/components/schemas/RequestTaskBranchInputDto',
+  );
+  expect(
+    response.body.paths['/projects/{projectId}/checklist/{id}/branch'].post
+      .requestBody.content['application/json'].schema.$ref,
+  ).toBe('#/components/schemas/RequestTaskSubmissionDto');
+  expect(editWizard.requestBody.content['application/json'].schema.$ref).toBe(
+    '#/components/schemas/RequestEditTaskSubmissionDto',
+  );
+  expect(schemas.RequestEditTaskSubmissionDto.required).toEqual([
+    'idempotencyKey',
+    'expectedRevision',
+  ]);
+  expect(
+    schemas.RequestTaskSubmissionDetailsDto.properties.reporteeMembershipId
+      .format,
+  ).toBe('uuid');
+  expect(
+    schemas.RequestEditTaskDetailsDto.properties.description,
+  ).not.toHaveProperty('default');
   expect(wizard.security).toEqual([{ bearerAuth: [] }]);
   expect(wizard.requestBody.content['application/json'].schema.$ref).toBe(
     '#/components/schemas/RequestTaskSubmissionDto',

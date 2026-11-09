@@ -111,12 +111,13 @@ export async function branchChecklistEntry(
   );
   child.reportee = actor;
   child.createdBy = actor;
-  child.title = input.title ?? entry.title;
-  child.description = entry.description;
-  child.durationDays = entry.durationDays;
-  child.earliestStartDate = entry.earliestStartDate;
-  child.manualStartDate = entry.manualStartDate;
-  child.manualFinishDate = entry.manualFinishDate;
+  if (!input.title) throw new DomainError('BRANCH_TITLE_REQUIRED', 400);
+  child.title = input.title;
+  child.description = '';
+  child.durationDays = null;
+  child.earliestStartDate = null;
+  child.manualStartDate = null;
+  child.manualFinishDate = null;
   await manager.save(child);
   const assignees = await taskUserReferences(manager, users);
   for (const assigned of users)

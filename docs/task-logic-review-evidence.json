@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-03",
+  "reviewedCommit": "5d3c4b1",
+  "kind": "observed current behavior, not desired acceptance outcomes",
+  "environment": "fresh testcontainers PostgreSQL; compiled HTTP app; mocked storage",
+  "probeTests": { "passed": 5, "durationSeconds": 5.01 },
+  "deletedSourceBranch": {
+    "deleteStatus": 200,
+    "standaloneBranchStatus": 201,
+    "wizardBranchStatus": 201,
+    "sourceRemainsDeleted": true,
+    "sourceLinkedToNewChild": true
+  },
+  "siblingPlacement": {
+    "oldRank": 0,
+    "rankAfterPlacement": 1,
+    "revisionBefore": 1,
+    "revisionAfter": 1,
+    "staleRankPatchStatus": 200
+  },
+  "dependencyAuthority": {
+    "actorPermissions": ["tasks.create"],
+    "ownsBothTasks": true,
+    "createStatus": 201,
+    "deleteStatus": 403,
+    "deleteCode": "SCHEDULE_ADMIN_REQUIRED"
+  },
+  "boardSorting": {
+    "ascending": ["Zulu", "Alpha"],
+    "descending": ["Zulu", "Alpha"],
+    "labels": "normalized suffixes of unique test titles"
+  },
+  "overrideRevisionControl": {
+    "projectInputRevisionStatus": 409,
+    "targetRevisionStatus": 200,
+    "finding": false
+  }
+}

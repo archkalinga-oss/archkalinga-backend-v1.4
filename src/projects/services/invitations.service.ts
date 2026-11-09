@@ -149,16 +149,16 @@ export class ProjectInvitationsService {
         }),
       );
       if (accept) {
-        requireFound(
-          await manager.findOne(WorkspaceMember, {
-            ...workspaceMemberRead,
-            where: {
-              workspace: { id: requireFound(project.workspace).id },
-              user: { id: userId },
-              active: true,
-            },
-          }),
-        );
+        const workspaceMember = await manager.findOne(WorkspaceMember, {
+          ...workspaceMemberRead,
+          where: {
+            workspace: { id: requireFound(project.workspace).id },
+            user: { id: userId },
+            active: true,
+          },
+        });
+        if (!workspaceMember)
+          throw new DomainError('WORKSPACE_MEMBERSHIP_REQUIRED', 403);
         const member = await manager.findOne(ProjectMembership, {
           ...projectMembershipRead,
           where: {

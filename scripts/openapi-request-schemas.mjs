@@ -76,7 +76,11 @@ export function createRequestSchemas(
           seen,
         )
       : new Map();
-    if (partial) for (const value of result.values()) value.required = false;
+    if (partial)
+      for (const value of result.values()) {
+        value.required = false;
+        delete value.schema.default;
+      }
     for (const member of node.members) {
       if (!ts.isPropertyDeclaration(member)) continue;
       const name = member.name.getText();

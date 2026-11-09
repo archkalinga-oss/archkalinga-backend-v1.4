@@ -7,7 +7,10 @@ export function registerRequestBodyParsers(
   taskSubmissionBytes: number,
 ): void {
   app.use(
-    '/projects/:projectId/task-submissions',
+    [
+      '/projects/:projectId/task-submissions',
+      '/projects/:projectId/checklist/:id/branch',
+    ],
     json({ limit: taskSubmissionBytes }),
   );
   // The existing base64 upload DTO allows 14,000,000 characters plus metadata.

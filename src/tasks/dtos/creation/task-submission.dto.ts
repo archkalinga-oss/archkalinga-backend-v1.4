@@ -1,5 +1,5 @@
 import { TaskScheduleDto } from '../shared/task-schedule.dto.js';
-import { TaskDetailsDto } from '../shared/task-details.dto.js';
+import { TaskWizardDetailsDto } from '../shared/task-wizard-details.dto.js';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -54,13 +54,13 @@ export class TaskStarterDocumentDto extends TaskDocumentDefinitionDto {
   sourceTaskId?: string;
 }
 
-export class TaskSubmissionDetailsDto extends TaskDetailsDto {
+export class TaskSubmissionDetailsDto extends TaskWizardDetailsDto {
   parentTaskId: string | null = null;
 
   assigneeMembershipIds: string[] = [];
 }
 
-export class TaskSubmissionChecklistDto extends TaskScheduleDto {
+export class TaskSubmissionChecklistDetailsDto extends TaskScheduleDto {
   @Matches(/^[a-zA-Z0-9_-]{1,80}$/)
   localId!: string;
 
@@ -71,7 +71,9 @@ export class TaskSubmissionChecklistDto extends TaskScheduleDto {
   @IsString()
   @MaxLength(10000)
   description = '';
+}
 
+export class TaskSubmissionChecklistDto extends TaskSubmissionChecklistDetailsDto {
   @IsArray()
   @ArrayMaxSize(25)
   @ValidateNested({ each: true })

@@ -65,8 +65,8 @@ async function securityEmailCurrent(
         : 'project_invites';
     const joins =
       template === 'workspace-invitation'
-        ? 'join workspaces w on w.id=i.workspace_id and w.archived_at is null'
-        : 'join projects p on p.id=i.project_id and p.archived_at is null join workspaces w on w.id=p.workspace_id and w.archived_at is null';
+        ? 'join workspaces_uuid_rows w on w.id=i.workspace_id and w.archived_at is null'
+        : 'join projects_uuid_rows p on p.id=i.project_id and p.archived_at is null join workspaces_uuid_rows w on w.id=p.workspace_id and w.archived_at is null';
     return (
       (
         await queryRows(

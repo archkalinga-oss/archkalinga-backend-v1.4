@@ -20,6 +20,7 @@ import { captureSubmissionEvidence } from '../queries/checklists/capture-submiss
 import { executionAdvisories } from '../queries/scheduling/execution-advisories.js';
 import { loadProjectProgress } from '../queries/tasks/calculate-project-progress.js';
 import type { ChecklistEntryRow } from '../interfaces/checklist-entry-row.js';
+import { resolveChecklistRank } from './resolve-checklist-rank.js';
 import type { ChecklistActionDto } from '../dtos/checklists/checklist-action.dto.js';
 
 export async function applyChecklistAction(
@@ -82,7 +83,16 @@ export async function applyChecklistAction(
     requireFound(
       statuses.find((status) => status.canonical && status.stage === stage),
     ).id;
-  const action = buildAction(input, statuses, canonical);
+  if (
+    input.action === 'PLACE' &&
+    input.targetStatusId !== undefined &&
+    input.targetStatusId !== entry.status_id
+  )
+    throw new DomainError('PLACEMENT_STATUS_MISMATCH');
+  const action =
+    input.action === 'PLACE'
+      ? undefined
+      : buildAction(input, statuses, canonical);
   if (input.action === 'PLACE' && !access.isAssignee && !access.isReportee)
     throw new DomainError('PLACEMENT_AUTHORITY_REQUIRED', 403);
   const transition =
@@ -105,7 +115,7 @@ export async function applyChecklistAction(
             isAssignee: access.isAssignee,
             isReportee: access.isReportee,
           },
-          action,
+          requireFound(action),
         );
   let submissionId = pending?.id;
   if (transition.attemptAction === 'CREATE') {
@@ -138,12 +148,13 @@ export async function applyChecklistAction(
       [outcome, userId, input.note ?? null, requireFound(pending).id],
     );
   }
-  const rank = await resolveRank(
+  const rank = await resolveChecklistRank(
     manager,
     projectId,
     entry,
     input,
     transition.statusId,
+    userId,
   );
   const current = requireFound(
     (
@@ -207,38 +218,6 @@ function buildAction(
     action: input.action === 'PLACE' ? 'MOVE' : input.action,
     target: { id: target.id, stage: target.stage, custom: !target.canonical },
   };
-}
-
-async function resolveRank(
-  manager: EntityManager,
-  projectId: string,
-  entry: ChecklistEntryRow,
-  input: ChecklistActionDto,
-  statusId: string,
-): Promise<number> {
-  if (input.rank !== undefined && input.placement !== undefined)
-    throw new DomainError('AMBIGUOUS_PLACEMENT');
-  if (input.action === 'PLACE' && input.rank === undefined && !input.placement)
-    throw new DomainError('PLACEMENT_AUTHORITY_REQUIRED', 403);
-  if (!input.placement) return input.rank ?? entry.rank;
-  const entries = await queryRows<{ id: string; rank: number }>(
-    manager,
-    'select id,rank from checklists_uuid_rows where project_id=$1 and task_id=$2 and status_id=$3 and deleted_at is null and id<>$4 order by rank,id',
-    [projectId, entry.task_id, statusId, entry.id],
-  );
-  const index =
-    input.placement.beforeItemId === null
-      ? entries.length
-      : entries.findIndex((row) => row.id === input.placement!.beforeItemId);
-  if (index < 0) throw new DomainError('NOT_FOUND', 404);
-  entries.splice(index, 0, { id: entry.id, rank: index });
-  for (let rank = 0; rank < entries.length; rank++)
-    if (entries[rank]?.id !== entry.id)
-      await manager.query('update checklists set rank=$1 where id=$2', [
-        rank,
-        entries[rank]?.id,
-      ]);
-  return index;
 }
 
 function publicEntry(entry: ChecklistEntryRow) {

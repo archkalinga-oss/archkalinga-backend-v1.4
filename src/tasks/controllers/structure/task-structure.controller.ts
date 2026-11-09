@@ -1,3 +1,6 @@
+import { TaskSubmissionDto } from '../../dtos/creation/task-submission.dto.js';
+import { TaskSubmissionService } from '../../services/creation/task-submission.service.js';
+import { DomainError } from '../../../common/errors/domain-error.js';
 import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
@@ -12,7 +15,6 @@ import { SessionGuard } from '../../../users/guards/session.guard.js';
 import { TaskStructureService } from '../../services/structure/task-structure.service.js';
 import {
   ReopenTaskDto,
-  BranchChecklistEntryDto,
   MoveTaskDto,
   ClassifyTaskDto,
   RevisionDto,
@@ -21,7 +23,10 @@ import {
 @Controller('projects/:projectId')
 @UseGuards(SessionGuard)
 export class TaskStructureController {
-  constructor(private readonly service: TaskStructureService) {}
+  constructor(
+    private readonly service: TaskStructureService,
+    private readonly submissions: TaskSubmissionService,
+  ) {}
 
   @ApiOperation({ operationId: 'StructureController_move' })
   @Post('tasks/:id/move')
@@ -94,13 +99,10 @@ export class TaskStructureController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
-    @Body() input: BranchChecklistEntryDto,
+    @Body() input: TaskSubmissionDto,
   ) {
-    return this.service.branchChecklistEntry(
-      projectId,
-      id,
-      request.userId,
-      input,
-    );
+    if (input.branchFrom?.checklistItemId !== id)
+      throw new DomainError('BRANCH_SOURCE_REQUIRED', 400);
+    return this.submissions.createTask(projectId, request.userId, input, []);
   }
 }

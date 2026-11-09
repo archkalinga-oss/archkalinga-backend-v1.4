@@ -57,10 +57,9 @@ export class BranchChecklistEntryDto extends RevisionDto {
   @Length(8, 200)
   idempotencyKey!: string;
 
-  @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsString()
   @Length(1, 300)
-  title?: string;
+  title!: string;
 
   @IsArray()
   @ArrayMaxSize(100)

@@ -19,7 +19,7 @@ it('keeps all retained API operations, resolves schema references and excludes i
       (count, item) => count + Object.keys(item).length,
       0,
     ),
-  ).toBe(120);
+  ).toBe(122);
   expect(Object.keys(paths).some((path) => path.includes('/import/'))).toBe(
     false,
   );
