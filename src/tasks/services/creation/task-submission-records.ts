@@ -1,3 +1,4 @@
+import { saveTaskWizardDetails } from './save-task-wizard-details.js';
 import { In, type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { requestHash } from '../../../common/request-deduplication/request-hash.js';
@@ -60,6 +61,10 @@ export async function createSubmissionTask(
       )
     ).taskId;
 
+  await saveTaskWizardDetails(manager, projectId, taskId, {
+    ...input.task,
+    reporteeMembershipId: undefined,
+  });
   return taskId;
 }
 

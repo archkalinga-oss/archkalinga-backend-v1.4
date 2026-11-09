@@ -244,6 +244,24 @@ it('accepts the same valid large wizard payload as JSON and multipart', async ()
       (entry: { description: string }) => entry.description,
     ),
   );
+  const source = await wizard({
+    task: { title: 'Alias source', assigneeMembershipIds: [membershipId] },
+    checklists: [{ localId: 'source', title: 'Source' }],
+  }).expect(201);
+  const entry = source.body.current.checklist[0];
+  const alias = await request(app.getHttpServer())
+    .post(`${path()}/checklist/${entry.id}/branch`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      ...payload,
+      branchFrom: {
+        checklistItemId: entry.id,
+        expectedRevision: entry.revision,
+      },
+    })
+    .expect(201);
+  expect(alias.body.current.checklist).toHaveLength(payload.checklists.length);
 });
 
 it('keeps wizard JSON limits explicit without widening ordinary endpoint limits', async () => {
@@ -280,15 +298,16 @@ it('rejects empty branches on both routes without changing source work, then bra
     branchFrom: { checklistItemId: entry.id, expectedRevision: entry.revision },
   }).expect(400);
   const branch = {
-    expectedRevision: entry.revision,
     idempotencyKey: randomUUID(),
-    checklist: [{ title: 'Executable child' }],
+    task: { title: 'Independent branch' },
+    branchFrom: { checklistItemId: entry.id, expectedRevision: entry.revision },
+    checklists: [{ localId: 'work', title: 'Executable child' }],
   };
   const route = `${path()}/checklist/${entry.id}/branch`;
   await request(app.getHttpServer())
     .post(route)
     .auth(token, { type: 'bearer' })
-    .send({ ...branch, checklist: [] })
+    .send({ ...branch, checklists: [] })
     .expect(400);
   const unchanged = await request(app.getHttpServer())
     .get(`${path()}/tasks/${source.body.receipt.taskId}`)
@@ -306,7 +325,7 @@ it('rejects empty branches on both routes without changing source work, then bra
     .auth(token, { type: 'bearer' })
     .send(branch)
     .expect(201);
-  expect(replay.body.childTaskId).toBe(first.body.childTaskId);
+  expect(replay.body.receipt.taskId).toBe(first.body.receipt.taskId);
 });
 
 it('excludes deleted checklist status matches consistently in task list, tree and board', async () => {

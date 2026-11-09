@@ -75,12 +75,15 @@ test('keeps nested DTO arrays, UUID item validation and nullable optional values
 
 test('mapped partial updates keep inherited fields optional and revision checks required', () => {
   const api = schemas(`
-    class Definition { @IsString() name!: string; }
+    class Definition { @IsString() name = "Draft"; }
     class Update extends PartialType(Definition, {skipNullProperties:false}) { @IsInt() @Min(1) expectedRevision!: number; }
   `);
   api.reference('Update');
   assert.deepEqual(api.schemas.RequestUpdate.required, ['expectedRevision']);
   assert.equal(api.schemas.RequestUpdate.properties.name.type, 'string');
+  assert.equal(api.schemas.RequestUpdate.properties.name.default, undefined);
+  api.reference('Definition');
+  assert.equal(api.schemas.RequestDefinition.properties.name.default, 'Draft');
 });
 
 test('new DTO fields change the exported request contract and unknown types fail closed', () => {

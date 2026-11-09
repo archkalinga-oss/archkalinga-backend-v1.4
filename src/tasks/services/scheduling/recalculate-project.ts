@@ -1,3 +1,4 @@
+import { assertProjectBranchDates } from '../creation/task-branch-dates.js';
 import type { EntityManager } from 'typeorm';
 import { DomainError } from '../../../common/errors/domain-error.js';
 import { lockProject, queryRows } from '../../../database/query.js';
@@ -26,6 +27,7 @@ export async function recalculateProject(
   }
   if (performance.now() - started > 2000)
     throw new DomainError('SCHEDULE_CALCULATION_TIME_LIMIT', 422);
+  await assertProjectBranchDates(manager, projectId, result.items);
   const calendar = createWorkingCalendar(input.calendar, input.startDate);
   const [run] = await queryRows<{ id: string; pkid: number }>(
     manager,

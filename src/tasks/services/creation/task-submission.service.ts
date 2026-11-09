@@ -1,3 +1,7 @@
+import { readTaskForm } from '../../queries/creation/read-task-form.js';
+import { withTaskActorTransaction } from '../../helpers/transactions/with-task-actor-transaction.js';
+import type { EditTaskSubmissionDto } from '../../dtos/updates/edit-task-submission.dto.js';
+import { normalizeTaskSubmissionEdit } from '../updates/normalize-task-submission-edit.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { Storage } from '../../../common/storage/storage.js';
 import { Database } from '../../../database/database.js';
@@ -16,6 +20,15 @@ export class TaskSubmissionService {
     private readonly taskSubmissions: TaskSubmissionsOperations,
   ) {}
 
+  getTaskForm(projectId: string, taskId: string, userId: string) {
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) => readTaskForm(manager, projectId, taskId, userId),
+    );
+  }
+
   createTask(
     projectId: string,
     userId: string,
@@ -29,6 +42,24 @@ export class TaskSubmissionService {
       userId,
       input,
       files,
+    );
+  }
+
+  editTask(
+    projectId: string,
+    taskId: string,
+    userId: string,
+    input: EditTaskSubmissionDto,
+    files: TaskSubmissionFile[],
+  ) {
+    return this.taskSubmissions.createTaskSubmission(
+      this.database,
+      this.storage,
+      projectId,
+      userId,
+      normalizeTaskSubmissionEdit(input),
+      files,
+      { taskId, patch: input },
     );
   }
 }

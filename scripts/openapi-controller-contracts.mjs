@@ -143,9 +143,18 @@ export function updateControllerOperation({
       'AddRequestMessageDto',
     );
   }
-  if (node.name.text === 'TaskCreationController') {
-    const schema = requestSchemas.reference('TaskSubmissionDto');
-    document.components.schemas.TaskSubmissionInput = schema;
+  if (
+    node.name.text === 'TaskCreationController' ||
+    (node.name.text === 'TaskEditWizardController' &&
+      member.name.getText() === 'editTask')
+  ) {
+    const schema = requestSchemas.reference(
+      node.name.text === 'TaskEditWizardController'
+        ? 'EditTaskSubmissionDto'
+        : 'TaskSubmissionDto',
+    );
+    if (node.name.text === 'TaskCreationController')
+      document.components.schemas.TaskSubmissionInput = schema;
     operation.requestBody.content['application/json'].schema = schema;
     operation.requestBody.content[
       'multipart/form-data'

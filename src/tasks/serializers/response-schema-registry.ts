@@ -12,7 +12,8 @@ import { EditTaskResponseSerializer } from './updates/edit-task-response-seriali
 import { EditTaskResponseReceiptVariant1Serializer } from './updates/edit-task-response-receipt-variant1-serializer.js';
 import { EditTaskResponseReceiptVariant2Serializer } from './updates/edit-task-response-receipt-variant2-serializer.js';
 import { ReporteeTaskResponseSerializer } from './updates/reportee-task-response-serializer.js';
-import { BranchTaskStructureResponseSerializer } from './structure/branch-task-structure-response-serializer.js';
+import { CreateTaskSubmissionResponseSerializer } from './creation/create-task-submission-response-serializer.js';
+import { CreateTaskSubmissionResponseReceiptSerializer } from './creation/create-task-submission-response-receipt-serializer.js';
 import { MoveTaskStructureResponseSerializer } from './structure/move-task-structure-response-serializer.js';
 import { ReopenTaskStructureResponseSerializer } from './structure/reopen-task-structure-response-serializer.js';
 import { HistoryChecklistResponseItemSerializer } from './checklists/history-checklist-response-item-serializer.js';
@@ -24,8 +25,6 @@ import { ChecklistActionReplaySerializer } from './checklists/checklist-action-r
 import { ChecklistActionReplayReceiptSerializer } from './checklists/checklist-action-replay-receipt-serializer.js';
 import { ChecklistActionReplayCurrentSerializer } from './checklists/checklist-action-replay-current-serializer.js';
 import { ChecklistActionResultSerializer } from './checklists/checklist-action-result-serializer.js';
-import { CreateTaskSubmissionResponseSerializer } from './creation/create-task-submission-response-serializer.js';
-import { CreateTaskSubmissionResponseReceiptSerializer } from './creation/create-task-submission-response-receipt-serializer.js';
 import { BoardViewResponseSerializer } from './views/board-view-response-serializer.js';
 import { BoardViewResponseItemsItemSerializer } from './views/board-view-response-items-item-serializer.js';
 import { BoardViewResponseItemsItemTaskSerializer } from './views/board-view-response-items-item-task-serializer.js';
@@ -52,6 +51,13 @@ import { DependencyScheduleItemResponseSerializer } from './scheduling/dependenc
 import { PlanningProjectPlanningResponseSerializer } from './scheduling/planning-project-planning-response-serializer.js';
 import { CurrentCalendarProjectPlanningResponseSerializer } from './scheduling/current-calendar-project-planning-response-serializer.js';
 import { CurrentCalendarProjectPlanningResponseExceptionsItemSerializer } from './scheduling/current-calendar-project-planning-response-exceptions-item-serializer.js';
+import { TaskFormResponseSerializer } from './creation/task-form-response-serializer.js';
+import { TaskFormResponseBranchFromSerializer } from './creation/task-form-response-branch-from-serializer.js';
+import { TaskFormResponseTaskSerializer } from './creation/task-form-response-task-serializer.js';
+import { TaskFormResponseChecklistsItemSerializer } from './creation/task-form-response-checklists-item-serializer.js';
+import { TaskFormResponseChecklistsItemDeliverablesItemSerializer } from './creation/task-form-response-checklists-item-deliverables-item-serializer.js';
+import { TaskFormResponseDependenciesItemSerializer } from './creation/task-form-response-dependencies-item-serializer.js';
+import { TaskFormResponseTaskDependenciesItemSerializer } from './creation/task-form-response-task-dependencies-item-serializer.js';
 
 export const TasksResponseSchemas: Readonly<
   Record<string, PublicResponseConstructor>
@@ -131,7 +137,23 @@ export const TasksResponseSchemas: Readonly<
     EditTaskResponseReceiptVariant1Serializer,
   'WorkController_checklist.properties.receipt.anyOf.1':
     EditTaskResponseReceiptVariant2Serializer,
-  StructureController_branch: BranchTaskStructureResponseSerializer,
+  TaskCreationController_createTask: CreateTaskSubmissionResponseSerializer,
+  'TaskCreationController_createTask.properties.receipt':
+    CreateTaskSubmissionResponseReceiptSerializer,
+  'TaskCreationController_createTask.properties.current':
+    TaskResponseSerializer,
+  'TaskCreationController_createTask.properties.current.properties.checklist.items':
+    TaskResponseChecklistItemSerializer,
+  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.progress':
+    TaskResponseChecklistItemProgressSerializer,
+  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.capabilities.items':
+    TaskResponseChecklistItemCapabilitiesItemSerializer,
+  'TaskCreationController_createTask.properties.current.properties.children.items':
+    TaskResponseChildrenItemSerializer,
+  'TaskCreationController_createTask.properties.current.properties.capabilities':
+    TaskResponseCapabilitiesSerializer,
+  'TaskCreationController_createTask.properties.current.properties.description.anyOf.1':
+    TaskResponseDescriptionSerializer,
   StructureController_move: MoveTaskStructureResponseSerializer,
   StructureController_delete: MoveTaskStructureResponseSerializer,
   StructureController_removeReportee: MoveTaskStructureResponseSerializer,
@@ -162,23 +184,6 @@ export const TasksResponseSchemas: Readonly<
     ChecklistActionReplayCurrentSerializer,
   'WorkController_workflow.anyOf.1.properties.taskProgress':
     TaskResponseChecklistItemProgressSerializer,
-  TaskCreationController_createTask: CreateTaskSubmissionResponseSerializer,
-  'TaskCreationController_createTask.properties.receipt':
-    CreateTaskSubmissionResponseReceiptSerializer,
-  'TaskCreationController_createTask.properties.current':
-    TaskResponseSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items':
-    TaskResponseChecklistItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.progress':
-    TaskResponseChecklistItemProgressSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.capabilities.items':
-    TaskResponseChecklistItemCapabilitiesItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.children.items':
-    TaskResponseChildrenItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.capabilities':
-    TaskResponseCapabilitiesSerializer,
-  'TaskCreationController_createTask.properties.current.properties.description.anyOf.1':
-    TaskResponseDescriptionSerializer,
   'CollaborationController_view.anyOf.0': BoardViewResponseSerializer,
   'CollaborationController_view.anyOf.0.properties.items.items':
     BoardViewResponseItemsItemSerializer,
@@ -239,4 +244,21 @@ export const TasksResponseSchemas: Readonly<
     CurrentCalendarProjectPlanningResponseExceptionsItemSerializer,
   SchedulePlanningController_calendar:
     CalculateProjectPlanningResponseSerializer,
+  TaskEditWizardController_getTaskForm: TaskFormResponseSerializer,
+  'TaskEditWizardController_getTaskForm.properties.branchFrom':
+    TaskFormResponseBranchFromSerializer,
+  'TaskEditWizardController_getTaskForm.properties.task':
+    TaskFormResponseTaskSerializer,
+  'TaskEditWizardController_getTaskForm.properties.task.properties.description.anyOf.1':
+    TaskResponseDescriptionSerializer,
+  'TaskEditWizardController_getTaskForm.properties.checklists.items':
+    TaskFormResponseChecklistsItemSerializer,
+  'TaskEditWizardController_getTaskForm.properties.checklists.items.properties.deliverables.items':
+    TaskFormResponseChecklistsItemDeliverablesItemSerializer,
+  'TaskEditWizardController_getTaskForm.properties.starterDocuments.items':
+    TaskFormResponseChecklistsItemDeliverablesItemSerializer,
+  'TaskEditWizardController_getTaskForm.properties.dependencies.items':
+    TaskFormResponseDependenciesItemSerializer,
+  'TaskEditWizardController_getTaskForm.properties.taskDependencies.items':
+    TaskFormResponseTaskDependenciesItemSerializer,
 };

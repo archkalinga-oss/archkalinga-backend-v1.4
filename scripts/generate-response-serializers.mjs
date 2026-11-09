@@ -43,6 +43,7 @@ const modules = {
   Structure: 'tasks',
   Checklist: 'tasks',
   TaskCreation: 'tasks',
+  TaskEditWizard: 'tasks',
   Collaboration: 'tasks',
   Documents: 'documents',
   Scheduling: 'tasks',
@@ -80,6 +81,7 @@ const subjects = {
 
 const names = {
   TaskCreationController_createTask: 'CreateTaskSubmissionResponseSerializer',
+  TaskEditWizardController_getTaskForm: 'TaskFormResponseSerializer',
   ApiError: 'ApiErrorResponseSerializer',
   WorkController_detail: 'TaskResponseSerializer',
   WorkController_workflow: 'ChecklistActionResponseSerializer',

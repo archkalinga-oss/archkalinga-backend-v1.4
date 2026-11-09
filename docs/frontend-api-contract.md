@@ -4,6 +4,8 @@ ArchKalinga backend 1.4 · 1 November 2026
 
 Use this guide for integration behavior and [openapi.json](openapi.json) for exact wire types. The [endpoint reference](frontend-api-endpoints.md) indexes all operations, authentication requirements, request schemas, query names and successful responses. This contract covers users, workspace/project foundations, tasks, checklists, scheduling, documents, change requests and notifications. Task creation examples use the canonical wizard submission.
 
+The frontend product and implementation plan is [Frontend app simplification contract](frontend-app-simplification-contract.md). It explains why the shared one-task form is central, how actions and derived views remain distinct, and how to deliver the frontend changes safely.
+
 ## Contract authority and connection
 
 - Configure the API origin per environment. Routes below are relative to that origin; there is no `/api` prefix on business routes.
@@ -32,7 +34,7 @@ Fetch the signed-in profile, accessible workspaces/projects and project detail u
 
 Use returned task `capabilities` and checklist action capabilities to show available controls and reasons. These are current UI hints; every mutation rechecks access, assignment, workflow state and current reportee authority. A stale screen may receive 403 or 409 after a capability was displayed.
 
-## Task creation: one wizard submission
+## Task creation and editing: one wizard
 
 **POST `/projects/{projectId}/task-submissions`** is the supported task creation API. POST `/projects/{projectId}/tasks` is retired and returns 404. Send the whole wizard once; do not create a task and then repeat its initial checklist/dependency/document writes separately.
 
@@ -76,7 +78,7 @@ A valid JSON example with two checklist entries and their dependency:
 }
 ```
 
-Empty assignees are valid input; populate membership UUIDs when assigning work. The service establishes the owning reportee; the creation DTO does not accept a client-selected `reporteeUserId`, lifecycle stage or progress percentage. Classification changes have a separate endpoint.
+Empty assignees are valid input; populate membership UUIDs when assigning work. The reportee defaults to the actor; optional `reporteeMembershipId` selects an active project member. The wizard also accepts optional task type, priority, severity, labels, rank and all scheduling inputs. It does not accept `reporteeUserId`, lifecycle stage or progress percentage. Use [the shared task wizard contract](task-wizard-contract.md) for the complete related-data list, PATCH editing, collection replacement and branch rules.
 
 | Field               | Integration rule                                                                                                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -169,9 +171,11 @@ POST `/projects/{projectId}/checklist/{itemId}/commands` accepts `action`, check
 | `REOPEN`   | Current owning reportee explicitly reopens accepted DONE work to IN_PROGRESS. Accepted evidence/submission history stays immutable.                         |
 | `PLACE`    | Reorders an item through the command path. Use `placement: { beforeItemId: UUID-or-null }`; permissions/state are checked separately from definition edits. |
 
+Placement is project-column-wide: `beforeItemId` can refer to a visible executable checklist under any parent task in the same status column; `null` places the card at the end. The moved card requires PLACE authority (its assignee or owning reportee), while the anchor only requires task visibility. Reordering preserves parent ownership, workflow status and submission history, including Review and Done. If supplied for PLACE, `targetStatusId` must equal the current status. Invalid, deleted, branched, inaccessible or wrong-column anchors return NOT_FOUND. Shared rank also determines each parent task's relative checklist order. Rank changes on neighboring cards increment their revisions; reload the board after placement and refetch stale revisions before retrying. The actor/project lock, placement normalization, revisions, history and saved result are in one transaction.
+
 Use capabilities and the server's action validation for exact status/permission eligibility. Do not implement acceptance by PATCHing a status. Definition edits use PATCH `/checklist/{itemId}`; that DTO accepts title, description, rank or deleted plus revision and has no idempotency key. Review notes use their separate endpoint and keyed DTO. History endpoints expose submission snapshots and paginated histories; do not overwrite these with the current task model.
 
-Wizard branching is preferred when the child needs the full creation form. The standalone POST `/checklist/{itemId}/branch` is a narrower shortcut accepting title, assignee membership IDs, revision, key and a nonempty `checklist` array of `{ title }`. Both require child checklist work. A branched source is a marker for its child task and cannot itself be executed. Progress is derived and branch work is counted once; render returned stages/percentages rather than writing or summing them independently.
+Wizard branching is preferred when the child needs the full creation form. The standalone POST `/projects/{projectId}/checklist/{itemId}/branch` is now a JSON alias using the same full `TaskSubmissionDto`, including matching `branchFrom`; it returns the same submission envelope. Both require child checklist work and an explicit title. Neither copies source checklist information; branch dates must remain within the source checklist’s owning task dates. A branched source is a marker for its child task and cannot itself be executed. Progress is derived and branch work is counted once; render returned stages/percentages rather than writing or summing them independently.
 
 ## Lists, tree, board and search
 

@@ -14,18 +14,24 @@ export class TaskScheduleDto {
   @Max(10000)
   durationDays?: number;
 
-  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @ValidateIf(
+    (_object: unknown, value: unknown) => value !== undefined && value !== null,
+  )
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  earliestStartDate?: string;
+  earliestStartDate?: string | null;
 
-  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @ValidateIf(
+    (_object: unknown, value: unknown) => value !== undefined && value !== null,
+  )
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  manualStartDate?: string;
+  manualStartDate?: string | null;
 
-  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @ValidateIf(
+    (_object: unknown, value: unknown) => value !== undefined && value !== null,
+  )
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  manualFinishDate?: string;
+  manualFinishDate?: string | null;
 }

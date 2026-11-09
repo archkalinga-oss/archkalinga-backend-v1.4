@@ -29,6 +29,11 @@ export function validateTaskSubmission(
     assertDependencyLag(edge.lagDays);
   for (const document of input.starterDocuments) {
     if (
+      (document.mode === 'UPLOAD' && !document.fileKey) ||
+      (document.mode === 'FROM_DELIVERABLE' && !document.sourceAttachmentId)
+    )
+      throw new DomainError('INVALID_DOCUMENT_SOURCE', 400);
+    if (
       document.mode === 'UPLOAD' &&
       (document.sourceAttachmentId !== undefined ||
         document.sourceTaskId !== undefined ||

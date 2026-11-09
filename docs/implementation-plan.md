@@ -89,3 +89,23 @@ All phases are authorized. Current evidence is in progress.md. Provider configur
 ## Frontend integration contract — 1 November 2026
 
 29. Publish a frontend integration guide grounded in current request DTOs, reviewed OpenAPI response schemas and runtime session/workflow/retry rules. Include canonical wizard examples, upload mapping, revisions, cache projections, permissions, errors and a generated complete operation index with a staleness check. Verify examples, links, contract parity and focused formatting; record documentation-only validation separately from the prior full behavioral run.
+
+## Task logical consistency review — 3 November 2026
+
+30. Re-review task creation, deleted work, branching, derived progress, workflow placement, scheduling permissions/revisions, query ordering and retries against the current code and frontend guide. Confirm actionable inconsistencies with compiled HTTP probes on disposable PostgreSQL, distinguish policy choices and intentional differences from defects, retain safe reproductions, and record current verification without changing production behavior.
+
+## Cross-task column placement — 7 November 2026
+
+Extend existing checklist placement to project/status scope, validate visible anchors across parent tasks, preserve review state and immutable history, update changed sibling revisions atomically, and verify replay/concurrency/rollback/visibility plus desktop/mobile frontend flows. No schema migration or additional tables.
+
+## Shared task create/edit wizard — 9 November 2026
+
+Extend the canonical submission with optional editable classifications, labels, reportee, rank and schedule values. Add atomic PATCH wizard editing with omitted-field preservation and explicit-list replacement; retain UUID identities and immutable checklist/document history. Parent and checklist-branch creation share the payload; branches copy no values, retain the source link and enforce parent date bounds during recalculation. Update reviewed OpenAPI/serializers and frontend docs; verify parent/branch CRUD, nested related data, permissions, replay, concurrency, compensation and rollback on disposable testcontainers.
+
+## One-task metadata boundary — 9 November 2026
+
+Implement the clarified form boundary: one task and one level per create/edit request, identical root/branch creation DTO with a source checklist link, document metadata included and change requests/lifecycle decisions/derived outputs separate. Consolidate the remaining narrow branch HTTP entry into the canonical submission coordinator. Provide a single authorized task-form read, support immutable source context on edit, preserve unchanged locked rows/document revisions and external dependency links, update reviewed contracts and verify complete form round-trips and rejected nested writes on disposable databases.
+
+## Frontend simplification handoff — 9 November 2026
+
+Document the app-wide frontend improvement contract in docs/frontend-app-simplification-contract.md: core justification, one task per form/save, shared parent/branch create/edit components, optional metadata, separate change requests and business actions, authoritative derived views, revision/retry/collection semantics, phased frontend delivery and acceptance evidence. This is a documentation handoff only; no frontend implementation or deployment in this repository.
