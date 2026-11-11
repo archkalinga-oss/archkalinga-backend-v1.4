@@ -31,6 +31,7 @@ export async function createSubmissionTask(
         idempotencyKey: internalKey,
         title: input.task.title,
         assigneeMembershipIds: input.task.assigneeMembershipIds,
+        assigneeUserIds: input.task.assigneeUserIds,
         checklist: input.checklists.map((entry) => ({
           title: entry.title,
         })),
@@ -51,6 +52,7 @@ export async function createSubmissionTask(
           description: input.task.description,
           parentTaskId: input.task.parentTaskId,
           assigneeMembershipIds: input.task.assigneeMembershipIds,
+          assigneeUserIds: input.task.assigneeUserIds,
           checklist: input.checklists.map(({ title, description }) => ({
             title,
             description,
@@ -61,10 +63,16 @@ export async function createSubmissionTask(
       )
     ).taskId;
 
-  await saveTaskWizardDetails(manager, projectId, taskId, {
-    ...input.task,
-    reporteeMembershipId: undefined,
-  });
+  await saveTaskWizardDetails(
+    manager,
+    projectId,
+    taskId,
+    {
+      ...input.task,
+      reporteeMembershipId: undefined,
+    },
+    userId,
+  );
   return taskId;
 }
 

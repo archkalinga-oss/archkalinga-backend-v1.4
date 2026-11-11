@@ -36,5 +36,11 @@ export class TaskDetailsDto extends TaskScheduleDto {
   @IsArray()
   @ArrayMaxSize(100)
   @IsUUID(undefined, { each: true })
+  assigneeUserIds?: string[];
+
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsUUID(undefined, { each: true })
   assigneeMembershipIds?: string[];
 }

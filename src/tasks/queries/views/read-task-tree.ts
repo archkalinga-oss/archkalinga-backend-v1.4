@@ -19,7 +19,11 @@ export async function treeItems(
   const assignments = await manager.find(TaskAssignee, {
     select: { user: { id: true, pkid: true }, task: { id: true, pkid: true } },
     relations: { user: true, task: true },
-    where: { project: { id: projectId }, task: { id: In(ids) } },
+    where: {
+      status: 'ACCEPTED',
+      project: { id: projectId },
+      task: { id: In(ids) },
+    },
   });
   assignments.sort((a, b) => a.user!.id.localeCompare(b.user!.id));
   const userIds = [

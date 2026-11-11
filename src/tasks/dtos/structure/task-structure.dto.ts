@@ -61,6 +61,12 @@ export class BranchChecklistEntryDto extends RevisionDto {
   @Length(1, 300)
   title!: string;
 
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsUUID(undefined, { each: true })
+  assigneeUserIds?: string[];
+
   @IsArray()
   @ArrayMaxSize(100)
   @IsUUID(undefined, { each: true })

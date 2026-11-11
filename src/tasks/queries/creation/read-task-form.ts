@@ -1,4 +1,5 @@
-import { IsNull, type EntityManager } from 'typeorm';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import { In, IsNull, type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { TaskDocument } from '../../../documents/entities/task-document.entity.js';
 import { Checklist } from '../../entities/checklist.entity.js';
@@ -14,6 +15,12 @@ export async function readTaskForm(
 ) {
   requireManager(await requireTaskAccess(manager, projectId, taskId, userId));
   const current = await readTask(manager, projectId, taskId, userId);
+  const selections = await manager.find(TaskAssignee, {
+    where: { task: { id: taskId }, status: In(['PENDING', 'ACCEPTED']) },
+    relations: { user: true },
+    select: { user: { id: true, pkid: true } },
+    order: { id: 'ASC' },
+  });
   const documents = await manager.find(TaskDocument, {
     where: {
       project: { id: projectId },
@@ -78,7 +85,7 @@ export async function readTaskForm(
       description: current.description,
       parentTaskId: current.parentTaskId,
       rank: current.rank,
-      assigneeMembershipIds: current.assigneeMembershipIds,
+      assigneeUserIds: selections.map((row) => requireFound(row.user).id),
       reporteeMembershipId: requireFound(current.reporteeMembershipId),
       taskTypeId: current.taskTypeId,
       priorityId: current.priorityId,

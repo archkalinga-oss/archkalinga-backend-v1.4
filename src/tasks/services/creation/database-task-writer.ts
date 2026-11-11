@@ -1,3 +1,4 @@
+import { saveAssignmentRequests } from '../updates/save-assignment-requests.js';
 import { Injectable } from '@nestjs/common';
 import { EntityManager, In } from 'typeorm';
 import {
@@ -6,14 +7,12 @@ import {
 } from '../../../common/errors/domain-error.ts';
 import { ProjectStatus } from '../../../projects/entities/project-status.entity.ts';
 import { Checklist } from '../../entities/checklist.entity.ts';
-import { TaskAssignee } from '../../entities/task-assignee.entity.ts';
 import { TaskDependency } from '../../entities/task-dependency.entity.ts';
 import { Task } from '../../entities/task.entity.ts';
 import { taskRecordDependencies } from '../../helpers/creation/task-record-dependencies.js';
 import type { TaskRecordInput } from '../../interfaces/task-record-input.js';
 import { ITaskWriteInput } from '../../interfaces/task-write-input.interface.ts';
 import { ITaskWrite } from '../../interfaces/task-writer.interface.ts';
-import { taskUserReferences } from '../../queries/shared/task-user-references.ts';
 import { createTaskRecord } from './create-task-record.ts';
 
 @Injectable()
@@ -29,32 +28,19 @@ export class DatabaseTaskWriter implements ITaskWrite {
       command.input,
     );
 
-    await this.assignMembers(manager, task, command.assigneeUserIds);
+    await saveAssignmentRequests(
+      manager,
+      command.projectId,
+      task.id,
+      command.actorUserId,
+      command.assigneeUserIds,
+    );
 
     await this.createChecklist(manager, task, command.input);
 
     await this.createDependencies(manager, task, command.input);
 
     return task;
-  }
-
-  private async assignMembers(
-    manager: EntityManager,
-    task: Task,
-    userIds: readonly string[],
-  ): Promise<void> {
-    const project = requireFound(task.project);
-    const assignees = await taskUserReferences(manager, [...userIds]);
-
-    for (const userId of userIds) {
-      const user = requireFound(assignees.get(userId));
-
-      await manager.insert(TaskAssignee, {
-        project: { pkid: project.pkid },
-        task: { pkid: task.pkid },
-        user: { pkid: user.pkid },
-      });
-    }
   }
 
   private async createChecklist(

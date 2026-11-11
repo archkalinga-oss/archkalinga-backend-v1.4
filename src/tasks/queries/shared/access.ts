@@ -61,7 +61,7 @@ export async function requireTaskAccess(
     (
       await queryRows<{ id: string }>(
         manager,
-        'select id from task_assignees_uuid_rows where task_id=$1 and user_id=$2',
+        "select id from task_assignees_uuid_rows where task_id=$1 and user_id=$2 and status='ACCEPTED'",
         [taskId, userId],
       )
     ).length > 0;

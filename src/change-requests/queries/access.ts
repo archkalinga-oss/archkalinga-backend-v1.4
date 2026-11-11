@@ -39,6 +39,7 @@ export async function getChangeRequestAccess(
       .getOne(),
   );
   const assignee = await manager.findOneBy(TaskAssignee, {
+    status: 'ACCEPTED',
     task: { id: task.id },
     user: { id: userId },
   });

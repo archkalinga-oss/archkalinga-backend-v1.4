@@ -71,10 +71,16 @@ export async function editTaskSubmission(
   )
     await assertScheduleEditable(manager, projectId, 'task', taskId);
   if (patch.task)
-    await saveTaskWizardDetails(manager, projectId, taskId, {
-      ...patch.task,
-      reporteeMembershipId: undefined,
-    });
+    await saveTaskWizardDetails(
+      manager,
+      projectId,
+      taskId,
+      {
+        ...patch.task,
+        reporteeMembershipId: undefined,
+      },
+      userId,
+    );
   const localIds =
     patch.checklists === undefined
       ? new Map(

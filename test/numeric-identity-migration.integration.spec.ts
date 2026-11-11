@@ -80,9 +80,14 @@ it('preserves every original UUID row, relationship and stored JSON through expl
   for (const [table, before] of snapshots)
     expect(
       await source.query(
-        `select to_jsonb(row) as value from public.${table === 'checklist_entries' ? 'checklists' : table}_uuid_rows row order by id`,
+        `select ${table === 'task_assignees' ? "to_jsonb(row) - 'status' - 'revision' - 'decided_at'" : 'to_jsonb(row)'} as value from public.${table === 'checklist_entries' ? 'checklists' : table}_uuid_rows row order by id`,
       ),
     ).toEqual(before);
+  expect(
+    await source.query(
+      'select status,revision,decided_at from task_assignees_uuid_rows',
+    ),
+  ).toEqual([{ status: 'PENDING', revision: 1, decided_at: null }]);
   const primary = (await source.query(
     "select count(*)::int as count from information_schema.table_constraints tc join information_schema.key_column_usage k using(constraint_catalog,constraint_schema,constraint_name) where tc.table_schema='public' and tc.constraint_type='PRIMARY KEY' and k.column_name='pkid'",
   )) as { count: number }[];

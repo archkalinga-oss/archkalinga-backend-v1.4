@@ -143,3 +143,22 @@ it('rejects nested tasks, change requests, workflow decisions and calculated dat
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   }
 });
+
+it('accepts app user UUIDs and rejects mixed or numeric assignee identities', async () => {
+  const userId = randomUUID();
+  const create = await taskSubmissionPayload(
+    {
+      idempotencyKey: randomUUID(),
+      task: { title: 'Task', assigneeUserIds: [userId] },
+    },
+    false,
+  );
+  expect(create.task.assigneeUserIds).toEqual([userId]);
+  for (const task of [
+    { title: 'Task', assigneeUserIds: [1] },
+    { title: 'Task', assigneeUserIds: [userId], assigneeMembershipIds: [] },
+  ])
+    await expect(
+      taskSubmissionPayload({ idempotencyKey: randomUUID(), task }, false),
+    ).rejects.toMatchObject({ status: 400 });
+});

@@ -44,6 +44,7 @@ const modules = {
   Checklist: 'tasks',
   TaskCreation: 'tasks',
   TaskEditWizard: 'tasks',
+  TaskAssignmentConsent: 'tasks',
   Collaboration: 'tasks',
   Documents: 'documents',
   Scheduling: 'tasks',

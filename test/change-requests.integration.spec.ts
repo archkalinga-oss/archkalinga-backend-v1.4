@@ -87,7 +87,7 @@ beforeAll(async () => {
       [task, project, user, 'Task'],
     );
     await manager.query(
-      'insert into task_assignees(project_pkid,task_pkid,user_pkid) values((select pkid from projects where id=$1),(select pkid from tasks where id=$2),(select pkid from users where id=$3))',
+      `insert into task_assignees(project_pkid,task_pkid,user_pkid,status,decided_at) values((select pkid from projects where id=$1),(select pkid from tasks where id=$2),(select pkid from users where id=$3),'ACCEPTED',now())`,
       [project, task, user],
     );
     await manager.query(

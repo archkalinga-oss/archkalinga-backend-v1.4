@@ -8,6 +8,15 @@ import type { User } from '../../users/entities/user.entity.js';
 /** One mapped row in task_assignees; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'task_assignees' })
 export class TaskAssignee extends NumericEntity {
+  @Column({ type: 'text', default: 'PENDING' })
+  status!: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
+
+  @Column({ type: 'integer', default: 1 })
+  revision!: number;
+
+  @Column({ name: 'decided_at', type: 'timestamptz', nullable: true })
+  decidedAt!: Date | null;
+
   @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   createdAt!: Date;
 

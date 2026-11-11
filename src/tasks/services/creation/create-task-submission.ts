@@ -1,3 +1,4 @@
+import { resolveTaskAssignees } from '../../queries/shared/resolve-task-assignees.js';
 import { saveTaskWizardDetails } from './save-task-wizard-details.js';
 import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
 import { publicTaskFields } from '../../queries/tasks/public-task-fields.js';
@@ -94,7 +95,10 @@ export async function createTaskSubmission(
     ? { ...edit.patch, files: metadata }
     : {
         ...input,
-        task: { ...input.task, assigneeUserIds: [] },
+        task: {
+          ...input.task,
+          assigneeUserIds: input.task.assigneeUserIds ?? [],
+        },
         files: metadata,
         membershipIds: [
           ...new Set([
@@ -115,8 +119,11 @@ export async function createTaskSubmission(
   };
   const preflight = await db.transaction(async (manager) => {
     await lockActorAndProject(manager, projectId, userId);
+    if (input.task.assigneeUserIds !== undefined)
+      await resolveTaskAssignees(manager, projectId, input.task);
     const previous = await replay(manager, scope, request);
     if (previous) return previous;
+    await resolveTaskAssignees(manager, projectId, input.task);
     await validateSourceReferences(manager, projectId, userId, input);
     return undefined;
   });
@@ -134,17 +141,21 @@ export async function createTaskSubmission(
       });
     }
     const result = await db.transaction(async (manager) => {
-      const users = await resolveMemberships(manager, projectId, [
-        ...new Set([
-          ...input.task.assigneeMembershipIds,
-          ...(input.task.reporteeMembershipId
+      const users = [
+        ...(await resolveTaskAssignees(manager, projectId, input.task)),
+        ...(await resolveMemberships(
+          manager,
+          projectId,
+          input.task.reporteeMembershipId
             ? [input.task.reporteeMembershipId]
-            : []),
-        ]),
-      ]);
+            : [],
+        )),
+      ];
       for (const id of orderedIdentityIds(userId, users))
         await lockIdentity(manager, id);
       await lockProject(manager, projectId);
+      if (input.task.assigneeUserIds !== undefined)
+        await resolveTaskAssignees(manager, projectId, input.task);
       const previous = await replay(manager, scope, request);
       if (previous) return previous;
       await validateSourceReferences(manager, projectId, userId, input);
@@ -189,9 +200,15 @@ export async function createTaskSubmission(
         );
       }
       if (input.task.reporteeMembershipId !== undefined)
-        await saveTaskWizardDetails(manager, projectId, taskId, {
-          reporteeMembershipId: input.task.reporteeMembershipId,
-        });
+        await saveTaskWizardDetails(
+          manager,
+          projectId,
+          taskId,
+          {
+            reporteeMembershipId: input.task.reporteeMembershipId,
+          },
+          userId,
+        );
       const run = await recalculateProject(
         manager,
         projectId,

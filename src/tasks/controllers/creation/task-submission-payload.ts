@@ -61,6 +61,14 @@ export async function taskSubmissionPayload(
   }
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload))
     throw new DomainError('VALIDATION_FAILED', 400);
+  if (
+    'task' in payload &&
+    typeof payload.task === 'object' &&
+    payload.task !== null &&
+    'assigneeUserIds' in payload.task &&
+    'assigneeMembershipIds' in payload.task
+  )
+    throw new DomainError('AMBIGUOUS_ASSIGNEES', 400);
   const input = edit
     ? plainToInstance(EditTaskSubmissionDto, payload)
     : plainToInstance(TaskSubmissionDto, payload);

@@ -4,7 +4,7 @@ import { beforeAll, afterAll, it, expect } from 'vitest';
 import type { EntityManager } from 'typeorm';
 import { isolatedDatabase } from './support/isolated-database.js';
 import { lockProject, queryRows } from '../src/database/query.js';
-import { writeSubmissionTask as createTask } from '../src/tasks/services/creation/write-submission-task.js';
+import { writeSubmissionTask } from '../src/tasks/services/creation/write-submission-task.js';
 import { applyChecklistAction } from '../src/tasks/workflows/apply-checklist-action.js';
 import { loadProjectProgress } from '../src/tasks/queries/tasks/calculate-project-progress.js';
 import type { TaskRecordInput } from '../src/tasks/interfaces/task-record-input.js';
@@ -79,6 +79,21 @@ afterAll(async () => {
   await db?.close();
 });
 
+/** Arrange acknowledged work for execution/review tests; never used by production creation. */
+async function createTask(
+  manager: EntityManager,
+  projectId: string,
+  actorId: string,
+  input: TaskRecordInput,
+) {
+  const result = await writeSubmissionTask(manager, projectId, actorId, input);
+  await manager.query(
+    "update task_assignees set status='ACCEPTED',decided_at=now() where task_pkid=(select pkid from tasks where id=$1) and status='PENDING'",
+    [result.taskId],
+  );
+  return result;
+}
+
 function taskInput(key = randomUUID()): TaskRecordInput {
   return Object.assign(
     { description: '' },
@@ -104,13 +119,28 @@ function action(
 }
 
 it('rolls back invalid assignments and dependencies including audit, saved outcomes and schedule results', async () => {
-  for (const input of [
-    Object.assign(taskInput(), { assignedMembers: [{ userId: outsider }] }),
-    Object.assign(taskInput(), { dependencyIds: [randomUUID()] }),
-  ])
-    await expect(
-      run((manager) => createTask(manager, project, owner, input)),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await expect(
+    run((manager) =>
+      createTask(
+        manager,
+        project,
+        owner,
+        Object.assign(taskInput(), {
+          assignedMembers: [{ userId: randomUUID() }],
+        }),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'ASSIGNEE_UNAVAILABLE' });
+  await expect(
+    run((manager) =>
+      createTask(
+        manager,
+        project,
+        owner,
+        Object.assign(taskInput(), { dependencyIds: [randomUUID()] }),
+      ),
+    ),
+  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   for (const table of [
     'tasks',
     'checklists',
@@ -384,6 +414,10 @@ it('counts a branched checklist once and uses live reportee authority for descen
   );
   const childId =
     typeof child.childTaskId === 'string' ? child.childTaskId : '';
+  await db.source.query(
+    "update task_assignees set status='ACCEPTED',decided_at=now() where task_pkid=(select pkid from tasks where id=$1) and status='PENDING'",
+    [childId],
+  );
   const entry = (
     await queryRows<{ id: string }>(
       db.source.manager,
@@ -566,7 +600,7 @@ it('replaces multiple resolved assignee relations, replays once and permits clea
   expect(await assign()).toMatchObject({ replayed: true });
   const assigned = await queryRows<{ user_id: string }>(
     db.source.manager,
-    'select user_id from task_assignees_uuid_rows where task_id=$1',
+    "select user_id from task_assignees_uuid_rows where task_id=$1 and status in ('PENDING','ACCEPTED')",
     [created.taskId],
   );
   expect(assigned.map((row) => row.user_id).sort()).toEqual(
@@ -585,7 +619,7 @@ it('replaces multiple resolved assignee relations, replays once and permits clea
   expect(
     await queryRows(
       db.source.manager,
-      'select id from task_assignees_uuid_rows where task_id=$1',
+      "select id from task_assignees_uuid_rows where task_id=$1 and status in ('PENDING','ACCEPTED')",
       [created.taskId],
     ),
   ).toEqual([]);

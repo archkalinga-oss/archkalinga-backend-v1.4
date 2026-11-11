@@ -1,5 +1,13 @@
 /** Explicit pre-pkid public facts; new private entity fields are not automatically included. */
 export const tasksAuditFields: Readonly<Record<string, readonly string[]>> = {
+  TASK_ASSIGNMENT: [
+    'id',
+    'taskId',
+    'userId',
+    'status',
+    'revision',
+    'decidedAt',
+  ],
   TASK: [
     'id',
     'projectId',

@@ -81,7 +81,7 @@ export async function listChangeRequests(
     .where('request.project_pkid=:projectPkid', { projectPkid: project.pkid })
     .andWhere(
       `exists(select 1 from tasks task where task.pkid=request.task_pkid and task.deleted_at is null and(
- task.reportee_user_pkid=:userPkid or exists(select 1 from task_assignees a where a.task_pkid=task.pkid and a.user_pkid=:userPkid)
+ task.reportee_user_pkid=:userPkid or exists(select 1 from task_assignees a where a.status='ACCEPTED' and a.task_pkid=task.pkid and a.user_pkid=:userPkid)
  or exists(select 1 from change_request_reviews review where review.change_request_pkid=request.pkid and review.review_round=request.review_round and review.reviewer_user_pkid=:userPkid)
  or(request.escalated_to_user_pkid is not null and exists(select 1 from tasks parent where parent.pkid=task.parent_task_pkid and parent.deleted_at is null and parent.reportee_user_pkid=:userPkid))))`,
       { userPkid: user.pkid },

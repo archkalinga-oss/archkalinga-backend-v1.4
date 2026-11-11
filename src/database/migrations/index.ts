@@ -1,3 +1,5 @@
+import { AppWideTaskOffers1800000000013 } from './0013-app-wide-task-offers.js';
+import { TaskAssignmentConsent1800000000012 } from './0012-task-assignment-consent.js';
 import { InternalNumericIdentity1800000000010 } from './0010-internal-numeric-identity.js';
 import { RenameChecklists1800000000011 } from './0011-rename-checklists.js';
 import { PreserveSourceSchema1800000000001 } from './0001-preserve-source-schema.js';
@@ -22,4 +24,6 @@ export const applicationMigrations = [
   PreserveSourceSchema1800000000009,
   InternalNumericIdentity1800000000010,
   RenameChecklists1800000000011,
+  TaskAssignmentConsent1800000000012,
+  AppWideTaskOffers1800000000013,
 ];

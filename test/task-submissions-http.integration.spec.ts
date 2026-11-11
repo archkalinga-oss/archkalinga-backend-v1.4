@@ -24,6 +24,10 @@ let membershipId: string;
 
 let token: string;
 
+let actorUserId: string;
+
+let workspaceId: string;
+
 const objects = new Map<string, Buffer>();
 
 beforeAll(async () => {
@@ -35,6 +39,7 @@ beforeAll(async () => {
   const db = new Database();
   Object.defineProperty(db, 'dataSource', { value: isolated.source });
   const userId = randomUUID();
+  actorUserId = userId;
   const sessionId = randomUUID();
   await isolated.source.manager.insert(User, {
     id: userId,
@@ -51,9 +56,11 @@ beforeAll(async () => {
   const workspace = await new WorkspacesService(db).create(userId, {
     name: 'HTTP task-submissions',
   });
+  workspaceId = workspace.id;
   const project = await new ProjectsService(db).create(userId, workspace.id, {
     name: 'HTTP task-submission project',
     timezone: 'UTC',
+    plannedStartDate: '2026-11-09',
   });
   projectId = project.id;
   membershipId = (
@@ -102,6 +109,18 @@ afterAll(async () => {
   await isolated?.close();
   vi.restoreAllMocks();
 });
+
+async function acceptOwnTask(taskId: string) {
+  await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
+}
 
 function payload() {
   return {
@@ -274,6 +293,7 @@ it('creates independent checklist branches and edits them without changing the s
         throw new Error(JSON.stringify(response.body));
     })
     .expect(201);
+  await acceptOwnTask(parent.body.receipt.taskId);
   const source = parent.body.current.checklist[0];
   const branch = {
     ...payload(),
@@ -376,6 +396,7 @@ it('creates independent checklist branches and edits them without changing the s
         throw new Error(JSON.stringify(response.body));
     })
     .expect(201);
+  await acceptOwnTask(secondSource.body.receipt.taskId);
   await request(app.getHttpServer())
     .post(`/projects/${projectId}/task-submissions`)
     .auth(token, { type: 'bearer' })
@@ -782,6 +803,7 @@ it('round-trips parent branch markers and branch source context while editing on
     .auth(token, { type: 'bearer' })
     .send(payload())
     .expect(201);
+  await acceptOwnTask(parent.body.receipt.taskId);
   const source = parent.body.current.checklist[0];
   const child = await request(app.getHttpServer())
     .post(`/projects/${projectId}/task-submissions`)
@@ -902,6 +924,7 @@ it('retains accepted checklist/document history on a complete form save and reje
     .send(payload())
     .expect(201);
   const taskId: string = created.body.receipt.taskId;
+  await acceptOwnTask(taskId);
   const item = created.body.current.checklist[0];
   for (const [action, expectedRevision] of [
     ['SUBMIT', 1],
@@ -1020,4 +1043,467 @@ it('replaces local checklist dependencies without removing dependencies owned by
     .auth(token, { type: 'bearer' })
     .expect(200);
   expect(after.body.dependencies).toEqual([]);
+});
+
+it('searches app users, preserves membership invitations, and activates assignments only after the named recipient accepts', async () => {
+  const { Workspace } =
+    await import('../src/workspaces/entities/workspace.entity.js');
+  const { WorkspaceRole } =
+    await import('../src/workspaces/entities/workspace-role.entity.js');
+  const { ProjectRole } =
+    await import('../src/projects/entities/project-role.entity.js');
+  const { WorkspaceInvitationsService } =
+    await import('../src/workspaces/services/invitations.service.js');
+  const { ProjectInvitationsService } =
+    await import('../src/projects/services/invitations.service.js');
+  const { queryRows } = await import('../src/database/query.js');
+  const { decryptDeliverySecret } =
+    await import('../src/users/services/token-crypto.js');
+  const userId = randomUUID();
+  const email = `${userId}@example.test`;
+  await isolated.source.manager.insert(User, {
+    id: userId,
+    email,
+    displayName: `Appwide ${userId}`,
+    passwordHash: 'unused',
+    discoveryEnabled: true,
+    emailVerifiedAt: new Date(),
+  });
+  await isolated.source.manager.update(
+    Workspace,
+    { id: workspaceId },
+    { discoveryEnabled: true },
+  );
+  const search = await request(app.getHttpServer())
+    .get(`/identity/discovery/${workspaceId}`)
+    .query({ q: userId, limit: 10 })
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(search.body.map((row: { id: string }) => row.id)).toContain(userId);
+  expect(JSON.stringify(search.body)).not.toMatch(/passwordHash|email|pkid/);
+  const candidate = {
+    idempotencyKey: randomUUID(),
+    task: { title: 'Acknowledged task', assigneeUserIds: [userId] },
+    checklists: [
+      { localId: 'work', title: 'Work' },
+      { localId: 'branch', title: 'Branch source' },
+    ],
+  };
+  const offered = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send(candidate)
+    .expect(201);
+  expect(
+    await isolated.source.manager.countBy(ProjectMembership, {
+      project: { id: projectId },
+      user: { id: userId },
+    }),
+  ).toBe(0);
+  const sid = randomUUID();
+  await isolated.source.manager.insert(UserSession, {
+    id: sid,
+    user: await isolated.source.manager.findOneByOrFail(User, { id: userId }),
+    refreshTokenHash: randomUUID(),
+    expiresAt: new Date(Date.now() + 600000),
+  });
+  const recipientToken = await signToken(
+    { sub: userId, sid, kind: 'access', generation: 0 },
+    readEnvironment(),
+  );
+  const ownOffers = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  expect(ownOffers.body.items).toContainEqual(
+    expect.objectContaining({
+      taskId: offered.body.receipt.taskId,
+      userId,
+      status: 'PENDING',
+    }),
+  );
+  const deniedAcceptance = await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/tasks/${offered.body.receipt.taskId}/assignment-decision`,
+    )
+    .auth(recipientToken, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(403);
+  expect(deniedAcceptance.body.error.code).toBe('ASSIGNEE_MEMBERSHIP_REQUIRED');
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${offered.body.receipt.taskId}`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(404);
+  const editTarget = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send({ idempotencyKey: randomUUID(), task: { title: 'Offer by PATCH' } })
+    .expect(201);
+  const patchOffer = {
+    idempotencyKey: randomUUID(),
+    expectedRevision: 1,
+    task: { assigneeUserIds: [userId] },
+  };
+  const editUrl = `/projects/${projectId}/task-submissions/${editTarget.body.receipt.taskId}`;
+  await request(app.getHttpServer())
+    .patch(editUrl)
+    .auth(token, { type: 'bearer' })
+    .send(patchOffer)
+    .expect(200);
+  await request(app.getHttpServer())
+    .patch(editUrl)
+    .auth(token, { type: 'bearer' })
+    .send(patchOffer)
+    .expect(200);
+  const decline = {
+    decision: 'DECLINE',
+    expectedRevision: 1,
+    idempotencyKey: randomUUID(),
+  };
+  await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/tasks/${editTarget.body.receipt.taskId}/assignment-decision`,
+    )
+    .auth(recipientToken, { type: 'bearer' })
+    .send(decline)
+    .expect(201);
+  const { reconciliationVersion } =
+    await import('../src/notifications/queries/reconciliation-version.js');
+  const versionBeforeCancellation = await reconciliationVersion(
+    isolated.source.manager,
+    userId,
+  );
+  await request(app.getHttpServer())
+    .patch(editUrl)
+    .auth(token, { type: 'bearer' })
+    .send({
+      expectedRevision: 2,
+      idempotencyKey: randomUUID(),
+      task: { assigneeUserIds: [] },
+    })
+    .expect(200);
+  expect(await reconciliationVersion(isolated.source.manager, userId)).not.toBe(
+    versionBeforeCancellation,
+  );
+  const declinedRows = await queryRows<{ status: string }>(
+    isolated.source.manager,
+    'select status from task_assignees_uuid_rows where task_id=$1 and user_id=$2',
+    [editTarget.body.receipt.taskId, userId],
+  );
+  expect(declinedRows).toEqual([{ status: 'CANCELLED' }]);
+  const unavailable = await request(app.getHttpServer())
+    .patch(editUrl)
+    .auth(token, { type: 'bearer' })
+    .send({
+      expectedRevision: 3,
+      idempotencyKey: randomUUID(),
+      task: { assigneeUserIds: [randomUUID()] },
+    })
+    .expect(400);
+  expect(unavailable.body.error.code).toBe('ASSIGNEE_UNAVAILABLE');
+  const { AppWideTaskOffers1800000000013 } =
+    await import('../src/database/migrations/0013-app-wide-task-offers.js');
+  const migrationRunner = isolated.source.createQueryRunner();
+  await migrationRunner.startTransaction();
+  try {
+    await expect(
+      new AppWideTaskOffers1800000000013().down(migrationRunner),
+    ).rejects.toMatchObject({ code: '23503' });
+  } finally {
+    await migrationRunner.rollbackTransaction();
+    await migrationRunner.release();
+  }
+  const { deliverInbox: deliverOfferInbox } =
+    await import('../src/notifications/deliver-inbox.js');
+  const [nonMemberEvent] = await queryRows<{ id: string }>(
+    isolated.source.manager,
+    "select id from audit_events_uuid_rows where task_id=$1 and event_type='TASK_ASSIGNMENT_REQUESTED'",
+    [offered.body.receipt.taskId],
+  );
+  if (!nonMemberEvent) throw new Error('Missing non-member offer event');
+  await isolated.source.transaction((manager) =>
+    deliverOfferInbox(manager, nonMemberEvent.id),
+  );
+  const inbox = await request(app.getHttpServer())
+    .get('/notifications')
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  expect(JSON.stringify(inbox.body)).toContain('TASK_ASSIGNMENT_REQUESTED');
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .query({ taskId: offered.body.receipt.taskId })
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(404);
+  const branchRoot = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      task: { title: 'Branch to app user', assigneeUserIds: [actorUserId] },
+      checklists: [{ localId: 'source', title: 'Offer branch' }],
+    })
+    .expect(201);
+  await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/tasks/${branchRoot.body.receipt.taskId}/assignment-decision`,
+    )
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
+  const nonMemberBranch = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      task: { title: 'Non-member offer branch', assigneeUserIds: [userId] },
+      checklists: [{ localId: 'child', title: 'Child work' }],
+      branchFrom: {
+        checklistItemId: branchRoot.body.current.checklist[0].id,
+        expectedRevision: 1,
+      },
+    })
+    .expect(201);
+  const branchOffer = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  expect(branchOffer.body.items).toContainEqual(
+    expect.objectContaining({
+      taskId: nonMemberBranch.body.receipt.taskId,
+      status: 'PENDING',
+    }),
+  );
+  const db = new Database();
+  Object.defineProperty(db, 'dataSource', { value: isolated.source });
+  const tokenFor = async (id: string) => {
+    const [row] = await queryRows<{ encrypted: string }>(
+      isolated.source.manager,
+      "select payload->>'encryptedToken' as encrypted from event_deliveries where payload->>'invitationId'=$1",
+      [id],
+    );
+    if (!row) throw new Error('Missing fixture invitation');
+    return decryptDeliverySecret(row.encrypted, readEnvironment().jwtSecret);
+  };
+  const workspaceRole = await isolated.source.manager.findOneByOrFail(
+    WorkspaceRole,
+    { workspace: { id: workspaceId }, name: 'Member' },
+  );
+  const workspaceInvites = new WorkspaceInvitationsService(db);
+  const wi = await workspaceInvites.create(actorUserId, workspaceId, {
+    email,
+    roleId: workspaceRole.id,
+  });
+  await workspaceInvites.decide(userId, await tokenFor(wi.id), true);
+  const projectRole = await isolated.source.manager.findOneByOrFail(
+    ProjectRole,
+    { project: { id: projectId }, name: 'Member' },
+  );
+  const projectInvites = new ProjectInvitationsService(db);
+  const pi = await projectInvites.create(actorUserId, projectId, {
+    email,
+    roleId: projectRole.id,
+  });
+  await projectInvites.decide(userId, await tokenFor(pi.id), true);
+  const created = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send(candidate)
+    .expect(201);
+  const taskId: string = created.body.receipt.taskId;
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(404);
+  const pending = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  expect(pending.body.items).toContainEqual(
+    expect.objectContaining({ taskId, status: 'PENDING', userId }),
+  );
+  const { deliverInbox } =
+    await import('../src/notifications/deliver-inbox.js');
+  const [requestEvent] = await queryRows<{ id: string }>(
+    isolated.source.manager,
+    "select id from audit_events_uuid_rows where resource_id=$1 and event_type='TASK_ASSIGNMENT_REQUESTED'",
+    [
+      pending.body.items.find(
+        (row: { taskId: string }) => row.taskId === taskId,
+      ).id,
+    ],
+  );
+  if (!requestEvent) throw new Error('Missing request delivery intent');
+  await db.transaction((manager) => deliverInbox(manager, requestEvent.id));
+  await db.transaction((manager) => deliverInbox(manager, requestEvent.id));
+  expect(
+    await queryRows(
+      isolated.source.manager,
+      'select kind from notifications_uuid_rows where user_id=$1 and source_event_id=$2',
+      [userId, requestEvent.id],
+    ),
+  ).toEqual([{ kind: 'TASK_ASSIGNMENT_REQUESTED' }]);
+  await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(404);
+  const decision = {
+    decision: 'ACCEPT',
+    expectedRevision: 1,
+    idempotencyKey: randomUUID(),
+  };
+  await isolated.source.query(
+    "create function reject_assignment_acceptance() returns trigger language plpgsql as $$ begin if NEW.event_type='TASK_ASSIGNMENT_ACCEPTED' then raise exception 'acceptance delivery failure'; end if; return NEW; end $$",
+  );
+  await isolated.source.query(
+    'create trigger reject_assignment_acceptance before insert on event_deliveries for each row execute function reject_assignment_acceptance()',
+  );
+  try {
+    await request(app.getHttpServer())
+      .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+      .auth(recipientToken, { type: 'bearer' })
+      .send(decision)
+      .expect(500);
+    const pendingAfterFailure = await request(app.getHttpServer())
+      .get(`/projects/${projectId}/assignment-requests`)
+      .auth(recipientToken, { type: 'bearer' })
+      .expect(200);
+    expect(pendingAfterFailure.body.items).toContainEqual(
+      expect.objectContaining({ taskId, status: 'PENDING', revision: 1 }),
+    );
+  } finally {
+    await isolated.source.query(
+      'drop trigger reject_assignment_acceptance on event_deliveries',
+    );
+    await isolated.source.query('drop function reject_assignment_acceptance()');
+  }
+  const accepted = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(recipientToken, { type: 'bearer' })
+    .send(decision)
+    .expect(201);
+  expect(accepted.body).toMatchObject({
+    taskId,
+    status: 'ACCEPTED',
+    revision: 2,
+  });
+  expect(accepted.body.decidedAt).toBeTruthy();
+  const replay = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(recipientToken, { type: 'bearer' })
+    .send(decision)
+    .expect(201);
+  expect(replay.body).toEqual(accepted.body);
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/checklist/${created.body.current.checklist[0].id}/commands`,
+    )
+    .auth(recipientToken, { type: 'bearer' })
+    .send({
+      action: 'SUBMIT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
+  const rootDetail = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  const branchSource = rootDetail.body.checklist.find(
+    (row: { title: string }) => row.title === 'Branch source',
+  );
+  const branched = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(recipientToken, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      task: { title: 'User-selected branch', assigneeUserIds: [actorUserId] },
+      checklists: [{ localId: 'child', title: 'Child work' }],
+      branchFrom: {
+        checklistItemId: branchSource.id,
+        expectedRevision: branchSource.revision,
+      },
+    })
+    .expect(201);
+  const branchRequests = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .query({ taskId: branched.body.receipt.taskId })
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(branchRequests.body.items).toContainEqual(
+    expect.objectContaining({ userId: actorUserId, status: 'PENDING' }),
+  );
+  const form = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(form.body.task.assigneeUserIds).toEqual([userId]);
+  expect(form.body.task).not.toHaveProperty('assigneeMembershipIds');
+  await request(app.getHttpServer())
+    .patch(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      expectedRevision: form.body.expectedRevision,
+      task: { assigneeUserIds: [] },
+    })
+    .expect(200);
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(404);
+  await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(recipientToken, { type: 'bearer' })
+    .send(decision)
+    .expect(409);
+  const current = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  await request(app.getHttpServer())
+    .patch(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      expectedRevision: current.body.expectedRevision,
+      task: { assigneeUserIds: [userId] },
+    })
+    .expect(200);
+  const again = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/assignment-requests`)
+    .auth(recipientToken, { type: 'bearer' })
+    .expect(200);
+  const invitation = again.body.items.find(
+    (row: { taskId: string }) => row.taskId === taskId,
+  );
+  const outcomes = await Promise.all(
+    ['ACCEPT', 'DECLINE'].map((value) =>
+      request(app.getHttpServer())
+        .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+        .auth(recipientToken, { type: 'bearer' })
+        .send({
+          decision: value,
+          expectedRevision: invitation.revision,
+          idempotencyKey: randomUUID(),
+        }),
+    ),
+  );
+  expect(outcomes.map((outcome) => outcome.status).sort()).toEqual([201, 409]);
 });

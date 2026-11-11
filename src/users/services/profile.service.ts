@@ -94,8 +94,8 @@ export class ProfileService {
         specialty: string | null;
       }>(
         manager,
-        'select id,display_name as "displayName",bio,profession,specialty from users where discovery_enabled=true and disabled_at is null and display_name ilike $1 order by display_name,id offset $2 limit $3',
-        [`%${escaped}%`, offset, limit],
+        'select id,display_name as "displayName",bio,profession,specialty from users where (discovery_enabled=true or id=$4) and disabled_at is null and display_name ilike $1 order by display_name,id offset $2 limit $3',
+        [`%${escaped}%`, offset, limit, actor.userId],
       );
     });
   }

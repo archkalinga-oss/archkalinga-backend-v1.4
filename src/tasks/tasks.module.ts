@@ -1,3 +1,5 @@
+import { TaskAssignmentConsentService } from './services/updates/task-assignment-consent.service.js';
+import { TaskAssignmentConsentController } from './controllers/tasks/task-assignment-consent.controller.js';
 import { TaskEditWizardController } from './controllers/creation/task-edit-wizard.controller.js';
 import { taskProviders } from './providers/task-providers.js';
 import { TaskCommentsController } from './controllers/comments/task-comments.controller.js';
@@ -23,6 +25,7 @@ import { TasksService } from './services/tasks.service.js';
 @Module({
   imports: [UsersModule],
   controllers: [
+    TaskAssignmentConsentController,
     SchedulingController,
     SchedulePlanningController,
     ChecklistsController,
@@ -34,6 +37,7 @@ import { TasksService } from './services/tasks.service.js';
     TaskCommentsController,
   ],
   providers: [
+    TaskAssignmentConsentService,
     ...taskProviders,
     SchedulingService,
     SchedulePlanningService,

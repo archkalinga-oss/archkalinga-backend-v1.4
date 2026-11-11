@@ -109,3 +109,15 @@ Implement the clarified form boundary: one task and one level per create/edit re
 ## Frontend simplification handoff — 9 November 2026
 
 Document the app-wide frontend improvement contract in docs/frontend-app-simplification-contract.md: core justification, one task per form/save, shared parent/branch create/edit components, optional metadata, separate change requests and business actions, authoritative derived views, revision/retry/collection semantics, phased frontend delivery and acceptance evidence. This is a documentation handoff only; no frontend implementation or deployment in this repository.
+
+## App-wide assignee discovery and task consent — 11 November 2026
+
+Reuse current app-wide discovery and membership invitation prerequisites. Accept app user UUIDs in root/branch creation, wizard edits and assignment actions; retain membership-ID compatibility without mixing identities. Introduce recipient-only pending/accept/decline/cancel task responsibility, official timestamp/audit, retry/concurrency protection, accepted-only permissions and pending notifications. Prepare migration 0012 on the existing assignment table (41 tables retained), test only on disposable containers and update frontend contracts. User confirmed a fresh application with no legacy-data requirement; do not apply migrations to existing application databases.
+
+## Pending offers independent of membership — 11 November 2026
+
+Allow root/branch creation, wizard PATCH and assignment actions to offer responsibility to enabled app users without membership. Never auto-enroll or grant roles. Allow recipient-only limited offer reads/declines and pending notifications before membership; retain membership checks for acceptance/retries and all operational access. Prepare migration 0013 removing only the assignment membership foreign key, verify rollback refusal without history loss and fresh upgrade/reapply on disposable testcontainers. Update contracts and regression coverage for the reported PATCH payload.
+
+## Automatic pending-inbox recovery — 11 November 2026
+
+Materialize missing workspace/project invitation and task-offer notifications for the authenticated recipient during inbox reads, unread summary reads and live reconciliation. Recover jobs skipped before signup/verification or incorrectly marked delivered by a stale worker without changing delivery bookkeeping, sending email, granting membership or accepting assignments. Preserve dismissals, current eligibility, cancellation/re-invitation revisions, recipient privacy and concurrent deduplication; test only on disposable databases.

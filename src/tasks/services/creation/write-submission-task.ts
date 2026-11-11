@@ -1,3 +1,4 @@
+import { resolveTaskAssignees } from '../../queries/shared/resolve-task-assignees.js';
 import type { EntityManager } from 'typeorm';
 import { recordTaskScheduleOverride } from '../../helpers/creation/record-task-schedule-override.js';
 import { validateTaskClassifications } from '../../helpers/creation/validate-task-classifications.js';
@@ -20,10 +21,8 @@ import {
   requireManager,
   requireProjectAccess,
   requireTaskAccess,
-  validateAssignees,
 } from '../../queries/shared/access.js';
 import { assertOpenParent } from '../../queries/shared/assert-open-parent.ts';
-import { resolveMemberships } from '../../queries/shared/resolve-memberships.ts';
 import { publicTaskFields } from '../../queries/tasks/public-task-fields.js';
 import { DatabaseTaskWriter } from './database-task-writer.js';
 
@@ -43,11 +42,7 @@ export async function writeSubmissionTask(
 
   const userIds =
     input.assignedMembers?.map((member) => member.userId) ??
-    (await resolveMemberships(
-      manager,
-      projectId,
-      input.assigneeMembershipIds ?? [],
-    ));
+    (await resolveTaskAssignees(manager, projectId, input));
 
   const request = buildTaskRequest(input, userIds);
 
@@ -83,7 +78,6 @@ export async function writeSubmissionTask(
     throw new DomainError('TASK_CREATION_FORBIDDEN', 403);
   }
 
-  await validateAssignees(manager, projectId, userIds);
   await validateTaskClassifications(manager, projectId, input);
   await validateTaskDependencies(manager, projectId, userId, input);
 

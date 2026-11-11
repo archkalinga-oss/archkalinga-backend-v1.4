@@ -43,6 +43,20 @@ export async function canReadEvent(
     return (await invitationRecipient(manager, event)) === userId;
   if (event.visibility === 'SECURITY') return event.actor_user_id === userId;
   try {
+    if (event.event_type === 'TASK_ASSIGNMENT_REQUESTED')
+      return (
+        (
+          await queryRows(
+            manager,
+            `select a.id from task_assignees_uuid_rows a
+            join tasks_uuid_rows t on t.id=a.task_id and t.deleted_at is null
+            join projects_uuid_rows p on p.id=a.project_id and p.archived_at is null
+            join workspaces_uuid_rows w on w.id=p.workspace_id and w.archived_at is null
+            where a.id=$1 and a.user_id=$2 and a.status='PENDING'`,
+            [event.resource_id, userId],
+          )
+        ).length > 0
+      );
     if (event.project_id)
       await requireProjectAccess(manager, event.project_id, userId);
     if (event.event_type.startsWith('CHANGE_REQUEST_')) {
@@ -51,7 +65,7 @@ export async function canReadEvent(
         `select cr.id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id and t.deleted_at is null
    left join tasks_uuid_rows parent on parent.id=t.parent_task_id and parent.deleted_at is null
    where cr.id=case when $3='CHANGE_REQUEST_MESSAGE' then (select change_request_id from change_request_thread_messages_uuid_rows where id=$1) else $1::uuid end
-   and cr.project_id=$2 and (t.reportee_user_id=$4 or exists(select 1 from task_assignees_uuid_rows a where a.task_id=t.id and a.user_id=$4)
+   and cr.project_id=$2 and (t.reportee_user_id=$4 or exists(select 1 from task_assignees_uuid_rows a where a.status='ACCEPTED' and a.task_id=t.id and a.user_id=$4)
    or exists(select 1 from change_request_reviews_uuid_rows rv where rv.change_request_id=cr.id and rv.review_round=cr.review_round and rv.reviewer_user_id=$4)
    or (cr.escalated_to_user_id is not null and parent.reportee_user_id=$4))`,
         [event.resource_id, event.project_id, event.resource_type, userId],
@@ -64,7 +78,7 @@ export async function canReadEvent(
           manager,
           `with recursive ancestors as (select id,parent_task_id,reportee_user_id,array[id] path from tasks_uuid_rows where id=$1 and project_id=$2
     union all select t.id,t.parent_task_id,t.reportee_user_id,a.path||t.id from tasks_uuid_rows t join ancestors a on t.id=a.parent_task_id where not t.id=any(a.path) and cardinality(a.path)<2000)
-    select 1 from ancestors where reportee_user_id=$3 union all select 1 from task_assignees_uuid_rows where task_id=$1 and user_id=$3
+    select 1 from ancestors where reportee_user_id=$3 union all select 1 from task_assignees_uuid_rows where status='ACCEPTED' and task_id=$1 and user_id=$3
     union all select 1 from project_memberships_uuid_rows pm join project_roles_uuid_rows pr on pr.id=pm.role_id where pm.project_id=$2 and pm.user_id=$3 and pm.active and (pr.permissions ? '*' or pr.permissions ? 'tasks.read_all')`,
           [event.task_id, event.project_id, userId],
         );
