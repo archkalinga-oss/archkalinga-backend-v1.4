@@ -1,3 +1,5 @@
+import { saveAssignmentRequests } from '../updates/save-assignment-requests.js';
+import { resolveTaskAssignees } from '../../queries/shared/resolve-task-assignees.js';
 import { assertBranchChecklist } from '../../rules/branch-checklist.js';
 import type { EntityManager } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
@@ -15,17 +17,13 @@ import { Project } from '../../../projects/entities/project.entity.js';
 import { User } from '../../../users/entities/user.entity.js';
 import type { BranchChecklistEntryDto } from '../../dtos/structure/task-structure.dto.js';
 import { Checklist } from '../../entities/checklist.entity.js';
-import { TaskAssignee } from '../../entities/task-assignee.entity.js';
 import { Task } from '../../entities/task.entity.js';
 import {
   hasPermission,
   requireTaskAccess,
-  validateAssignees,
 } from '../../queries/shared/access.js';
 import { assertOpenParent } from '../../queries/shared/assert-open-parent.js';
-import { resolveMemberships } from '../../queries/shared/resolve-memberships.js';
 import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
-import { taskUserReferences } from '../../queries/shared/task-user-references.js';
 import { recalculateProject } from '../scheduling/recalculate-project.js';
 
 export async function branchChecklistEntry(
@@ -87,12 +85,7 @@ export async function branchChecklistEntry(
   )
     throw new DomainError('BRANCH_REQUIRES_UNFINISHED_ACTIVE_WORK');
   await assertOpenParent(manager, projectId, entry.task!.id);
-  const users = await resolveMemberships(
-    manager,
-    projectId,
-    input.assigneeMembershipIds,
-  );
-  await validateAssignees(manager, projectId, users);
+  const users = await resolveTaskAssignees(manager, projectId, input);
   const child = new Task();
   child.project = requireFound(
     await manager.findOne(Project, {
@@ -119,13 +112,7 @@ export async function branchChecklistEntry(
   child.manualStartDate = null;
   child.manualFinishDate = null;
   await manager.save(child);
-  const assignees = await taskUserReferences(manager, users);
-  for (const assigned of users)
-    await manager.insert(TaskAssignee, {
-      project: { pkid: entry.project!.pkid },
-      task: { pkid: child.pkid },
-      user: { pkid: requireFound(assignees.get(assigned)).pkid },
-    });
+  await saveAssignmentRequests(manager, projectId, child.id, userId, users);
   const todo = requireFound(
     await manager.findOneBy(ProjectStatus, {
       project: { id: projectId },

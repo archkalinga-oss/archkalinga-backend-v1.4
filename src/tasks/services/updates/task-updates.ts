@@ -1,3 +1,5 @@
+import { saveAssignmentRequests } from './save-assignment-requests.js';
+import { resolveTaskAssignees } from '../../queries/shared/resolve-task-assignees.js';
 import type { EntityManager } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
@@ -19,7 +21,6 @@ import type {
   UpdateTaskDto,
 } from '../../dtos/updates/task-mutation.dto.js';
 import { Checklist } from '../../entities/checklist.entity.js';
-import { TaskAssignee } from '../../entities/task-assignee.entity.js';
 import { Task } from '../../entities/task.entity.js';
 import { taskUpdateNames } from '../../helpers/updates/task-update-names.js';
 import {
@@ -30,7 +31,6 @@ import {
 import { assertOpenParent } from '../../queries/shared/assert-open-parent.js';
 import { resolveMemberships } from '../../queries/shared/resolve-memberships.js';
 import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
-import { taskUserReferences } from '../../queries/shared/task-user-references.js';
 import { recalculateProject } from '../scheduling/recalculate-project.js';
 
 export type TaskUpdate =
@@ -57,30 +57,32 @@ export async function applyTaskUpdate(
     operationName: taskUpdateNames(operationName).request,
     idempotencyKey: input.idempotencyKey,
   };
+  requireManager(access);
+  if (operation.operationName === 'ASSIGN_TASK') {
+    if (
+      operation.input.assigneeUserIds !== undefined &&
+      operation.input.assigneeMembershipIds !== undefined
+    )
+      throw new DomainError('AMBIGUOUS_ASSIGNEES', 400);
+    if (operation.input.assigneeUserIds !== undefined)
+      await resolveTaskAssignees(manager, projectId, operation.input);
+  }
   const saved = await findSavedRequestResult(manager, scope, input);
   if (saved !== undefined) return { replayed: true, receipt: saved };
-  requireManager(access);
   assertRevision(access.task.revision, input.expectedRevision);
   switch (operation.operationName) {
     case 'ASSIGN_TASK': {
-      const users = await resolveMemberships(
+      if (
+        operation.input.assigneeUserIds === undefined &&
+        operation.input.assigneeMembershipIds === undefined
+      )
+        throw new DomainError('ASSIGNEE_SELECTION_REQUIRED', 400);
+      const users = await resolveTaskAssignees(
         manager,
         projectId,
-        operation.input.assigneeMembershipIds,
+        operation.input,
       );
-      await validateAssignees(manager, projectId, users);
-      const task = requireFound(
-        await findTaskByPublicId(manager, projectId, taskId),
-      );
-      const project = requireFound(task.project);
-      const assignees = await taskUserReferences(manager, users);
-      await manager.delete(TaskAssignee, { task: { pkid: task.pkid } });
-      for (const assigned of users)
-        await manager.insert(TaskAssignee, {
-          project: { pkid: project.pkid },
-          task: { pkid: task.pkid },
-          user: { pkid: requireFound(assignees.get(assigned)).pkid },
-        });
+      await saveAssignmentRequests(manager, projectId, taskId, userId, users);
       break;
     }
     case 'CHANGE_REPORTEE': {

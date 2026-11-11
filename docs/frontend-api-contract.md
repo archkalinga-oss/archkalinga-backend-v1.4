@@ -1,6 +1,6 @@
 # Frontend API integration contract
 
-ArchKalinga backend 1.4 · 1 November 2026
+ArchKalinga backend 1.4 · updated 11 November 2026
 
 Use this guide for integration behavior and [openapi.json](openapi.json) for exact wire types. The [endpoint reference](frontend-api-endpoints.md) indexes all operations, authentication requirements, request schemas, query names and successful responses. This contract covers users, workspace/project foundations, tasks, checklists, scheduling, documents, change requests and notifications. Task creation examples use the canonical wizard submission.
 
@@ -30,7 +30,9 @@ The refresh and CSRF cookies are HttpOnly, `SameSite=Strict`, scoped to `/identi
 
 ## Load project context before task forms
 
-Fetch the signed-in profile, accessible workspaces/projects and project detail using the indexed operations. Load the project's memberships and configuration before rendering assignment/status/classification controls. Use returned UUIDs rather than invented status IDs or labels. `assigneeMembershipIds` contains project membership UUIDs; `reporteeUserId` in a response is a user UUID and cannot be substituted for a membership ID.
+Fetch the signed-in profile, accessible workspaces/projects and project configuration for status/classification/reportee controls. **Search assignee candidates app-wide** with `GET /identity/discovery/{workspaceId}?q=...&offset=...&limit=...`; its workspace parameter authorizes discovery rather than restricting results to members. Preserve discovery opt-in/settings and privacy restrictions. Store selected user UUIDs in `task.assigneeUserIds`. Project `assignment-members` is a scoped membership lookup, not candidate search. `reporteeMembershipId` remains a project membership UUID.
+
+Save pending offers for enabled app users even without workspace/project membership; assignment never silently enrols them. Recipients may read and decline their own offers without membership. Acceptance currently requires the existing workspace/project invitation flow to be completed separately and **explicit per-task acceptance**, including for existing members and self-selection. Show Pending acceptance until the named recipient accepts. See [app-wide search and assignment acknowledgement](task-assignment-consent.md) for exact request/list/decision APIs and recovery.
 
 Use returned task `capabilities` and checklist action capabilities to show available controls and reasons. These are current UI hints; every mutation rechecks access, assignment, workflow state and current reportee authority. A stale screen may receive 403 or 409 after a capability was displayed.
 
@@ -47,7 +49,7 @@ A valid JSON example with two checklist entries and their dependency:
     "title": "Prepare architectural drawings",
     "description": "Prepare and review the drawing set.",
     "parentTaskId": null,
-    "assigneeMembershipIds": [],
+    "assigneeUserIds": [],
     "durationDays": 5,
     "earliestStartDate": "2026-11-02"
   },
@@ -78,7 +80,7 @@ A valid JSON example with two checklist entries and their dependency:
 }
 ```
 
-Empty assignees are valid input; populate membership UUIDs when assigning work. The reportee defaults to the actor; optional `reporteeMembershipId` selects an active project member. The wizard also accepts optional task type, priority, severity, labels, rank and all scheduling inputs. It does not accept `reporteeUserId`, lifecycle stage or progress percentage. Use [the shared task wizard contract](task-wizard-contract.md) for the complete related-data list, PATCH editing, collection replacement and branch rules.
+Empty assignees are valid input; populate app user UUIDs in `assigneeUserIds` when requesting assignments. Selected people remain pending until they acknowledge the task. The reportee defaults to the actor; optional `reporteeMembershipId` selects an active project member. The wizard also accepts optional task type, priority, severity, labels, rank and all scheduling inputs. It does not accept `reporteeUserId`, lifecycle stage or progress percentage. Use [the shared task wizard contract](task-wizard-contract.md) for the complete related-data list, PATCH editing, collection replacement and branch rules.
 
 | Field               | Integration rule                                                                                                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

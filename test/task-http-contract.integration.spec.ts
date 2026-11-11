@@ -92,6 +92,15 @@ it('preserves source response contracts across compiled HTTP create, read, submi
     .expect(201);
   assertSourceResponse('WorkController_detail', created.body.current);
   const taskId = stringField(created.body.current, 'id');
+  await request(app.getHttpServer())
+    .post(`${prefix}/tasks/${taskId}/assignment-decision`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
   const entries = objectBody(created.body.current).checklist;
   if (!Array.isArray(entries) || !entries.length)
     throw new Error('MISSING_CHECKLIST');

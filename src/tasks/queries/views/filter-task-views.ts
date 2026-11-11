@@ -34,7 +34,11 @@ export async function filterVisibleTasks(
           await manager.find(TaskAssignee, {
             relations: { task: true },
             select: { task: { id: true, pkid: true } },
-            where: { project: { id: projectId }, user: { id: userId } },
+            where: {
+              status: 'ACCEPTED',
+              project: { id: projectId },
+              user: { id: userId },
+            },
           })
         ).map((row) => row.task!.id),
       )

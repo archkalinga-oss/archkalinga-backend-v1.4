@@ -69,14 +69,14 @@ Use one form component and one section model with mode-specific adapters. Create
 
 ### Sections
 
-| Section        | Information it owns                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| Task details   | Title, description and classifications: task type, priority, severity and labels.                |
-| People         | Assignee project memberships and owning reportee membership.                                     |
-| Checklist work | This task’s own checklist definitions and their document deliverable definitions.                |
-| Documents      | Supported starter document definitions, selected uploads and exact source attachment references. |
-| Planning       | Duration, earliest start, manual date inputs and applicable justification.                       |
-| Dependencies   | Incoming task predecessors and dependencies between this task’s own checklist entries.           |
+| Section        | Information it owns                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Task details   | Title, description and classifications: task type, priority, severity and labels.                                         |
+| People         | App-wide assignee search using user UUIDs, pending task offers/recipient acknowledgement, and owning reportee membership. |
+| Checklist work | This task’s own checklist definitions and their document deliverable definitions.                                         |
+| Documents      | Supported starter document definitions, selected uploads and exact source attachment references.                          |
+| Planning       | Duration, earliest start, manual date inputs and applicable justification.                                                |
+| Dependencies   | Incoming task predecessors and dependencies between this task’s own checklist entries.                                    |
 
 Structure context, rank and source relationships must use deliberate controls or mode context where relevant. They do not all need to appear as ordinary text inputs. Cross-task dependency actions, project calendar changes and document content/history keep their existing dedicated interfaces.
 
@@ -160,9 +160,13 @@ These are different projections of shared records. Each uses its own response ad
 
 The existing backend supplies task tree/board views and separate document/change-request queries. A combined project tree containing all three areas is a proposed frontend navigation improvement, not an existing unified backend tree endpoint. Compose it only from available authorized, properly paginated data. If complete relationships cannot be obtained, identify the backend contract needed before presenting the tree as complete. A filtered or partially loaded tree must not imply that unseen work does not exist.
 
+### Assignee discovery and acknowledgement
+
+Search app-wide users through the existing authorized discovery API, not the project member directory. Send selected user UUIDs as `assigneeUserIds`; keep reportee membership UUIDs separate. Allow pending offers to enabled app users before membership. Keep membership invitations/access separate; acceptance currently requires active workspace/project membership and explicit per-task acknowledgement by the named recipient. Selecting a person, saving metadata or accepting project membership does not officially acknowledge responsibility. Show Pending acceptance and offer recipient-only Accept/Decline actions. Refetch capabilities after decisions; task managers can cancel/reinvite but cannot accept for someone else. [The assignment consent contract](task-assignment-consent.md) defines the APIs and states.
+
 ### Project context and permissions
 
-Share project selection, membership/configuration option loading, authenticated requests, errors and capability presentation across the app. Preserve UUID distinctions between users and memberships. Use current backend capabilities to explain actions and handle subsequent rejection after access changes. Do not recreate authorization from role names or treat a broad administrator label as owning-reportee authority.
+Share project selection, app-wide discovery and project configuration option loading, authenticated requests, errors and capability presentation across the app. Preserve UUID distinctions between users and memberships. Use current backend capabilities to explain actions and handle subsequent rejection after access changes. Do not recreate authorization from role names or treat a broad administrator label as owning-reportee authority.
 
 ## 7. Frontend implementation structure
 
@@ -195,7 +199,7 @@ This is an implementation sequence, not authorization to deploy or to change bac
 
 The frontend improvement is complete when all of the following are demonstrated through frontend tests and integration against the current backend:
 
-1. Root creation, branch creation, root editing and branch editing use the same section components and metadata field model. Each save deals with one task only.
+1. Assignee candidates come from app-wide discovery; new task responsibility is pending until the named person accepts. Root creation, branch creation, root editing and branch editing use the same section components and metadata field model. Each save deals with one task only.
 2. A simple task needs no optional metadata. Branch creation starts blank, retains its source checklist context and respects parent date bounds and required child checklist work.
 3. Loading and saving an unchanged form preserves checklists, documents, dependencies, UUIDs, protected history and workflow state. Empty arrays appear only for intentional collection clearing/replacement.
 4. Users can retain unchanged accepted work while editing permitted task metadata; attempts to change protected definitions receive a clear explanation and preserve the draft.
@@ -209,3 +213,18 @@ The frontend improvement is complete when all of the following are demonstrated 
 12. The legacy branch request/response assumptions are removed, generated types match current OpenAPI and every supported entry point works without the superseded forms.
 
 Existing backend test evidence is recorded in [progress.md](progress.md). It proves the backend behaviors cited here; it is not evidence that this proposed frontend experience has been implemented or tested.
+
+### Browser assignment verification follow-up (2026-11-11)
+
+Verified in the accessible “Frontend 1.4 verification” project, using the signed-in account and a clearly marked QA task. Workspace discovery was enabled with explicit user approval. Self-search now returns the caller's matching profile even when their personal discovery setting is off; other users still cannot discover that profile. Keep app-wide search for other people and offer an “Assign to myself” shortcut without changing profile privacy.
+
+Frontend acceptance criteria from the browser test:
+
+- Rename “Assign members” to “Request assignees”; replace “Choose the project members” with “Choose people across the app.” Keep membership prerequisites separate from task consent.
+- Show pending people as “Pending acceptance” in task headers and list cells, rather than as acknowledged assignees or anonymous “+1” avatars. Preserve the selected display name without relying on the public discovery directory to find opted-out users.
+- Provide recipient-only Accept/Decline controls for pending requests, including self-requests. Use the project pending-request endpoint to render actionable requests independently of inbox delivery. In the tested browser, People showed Pending acceptance but no decision controls; Inbox was empty. Browser acceptance therefore remains blocked by frontend integration, although the compiled HTTP acceptance flow passes.
+- Preserve drafts when workspace discovery becomes enabled; provide a clear retry and bounded loading/error state. Keep the privacy explanation concise and show membership guidance when relevant.
+- Use edit-specific review text: “Check your changes before saving” and “Nothing is saved until you choose Save changes.” The shared edit wizard currently still refers to creating the task.
+- Present an unavailable-project explanation instead of silently redirecting to Projects when a linked project cannot be opened.
+
+Browser evidence: task `ed6f1afc-a8ae-46d2-ab70-b7abc001b71f` was created as “[QA] Assignment UX 2026-11-11”, then renamed with “— edited” through the shared wizard. Both saves retained Pending acceptance. No frontend files were edited because this repository's scope prohibits it. No other person's assignment or membership was changed.

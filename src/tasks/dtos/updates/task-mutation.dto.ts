@@ -28,10 +28,17 @@ export class TaskMutationDto {
 }
 
 export class AssignTaskDto extends TaskMutationDto {
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsArray()
   @ArrayMaxSize(100)
   @IsUUID(undefined, { each: true })
-  assigneeMembershipIds!: string[];
+  assigneeUserIds?: string[];
+
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsUUID(undefined, { each: true })
+  assigneeMembershipIds?: string[];
 }
 
 export class ChangeTaskReporteeDto extends TaskMutationDto {

@@ -90,6 +90,9 @@ export class TasksService {
         projectId,
         userId,
         ids,
+        operation.operationName === 'ASSIGN_TASK'
+          ? (operation.input.assigneeUserIds ?? [])
+          : [],
       );
       const result = await this.taskUpdates.applyTaskUpdate(
         manager,

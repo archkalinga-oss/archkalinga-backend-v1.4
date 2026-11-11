@@ -18,9 +18,6 @@ export class TaskFormResponseTaskSerializer {
   rank!: number;
 
   @Expose()
-  assigneeMembershipIds!: Array<string>;
-
-  @Expose()
   reporteeMembershipId!: string;
 
   @Expose()
@@ -46,4 +43,7 @@ export class TaskFormResponseTaskSerializer {
 
   @Expose()
   manualFinishDate!: string | null;
+
+  @Expose()
+  assigneeUserIds!: Array<string>;
 }

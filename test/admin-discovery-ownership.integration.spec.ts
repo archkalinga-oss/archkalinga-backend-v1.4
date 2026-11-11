@@ -623,3 +623,33 @@ it('administrator account search filters name/email before pagination and treats
     ),
   ).toEqual([literal.userId]);
 });
+
+it('allows self-assignment lookup without publishing an opted-out profile to other workspace members', async () => {
+  const name = `Self-only ${randomUUID()}`;
+  const owner = await person(randomUUID(), name, false);
+  const peer = await person();
+  const { workspace } = await foundation(owner, [peer]);
+  const ownResults = await profiles.discover(owner, workspace.id, name, 0, 30);
+  expect(ownResults).toEqual([
+    {
+      id: owner.userId,
+      displayName: name,
+      bio: null,
+      profession: null,
+      specialty: null,
+    },
+  ]);
+  expect(await profiles.discover(peer, workspace.id, name, 0, 30)).toEqual([]);
+  expect(
+    (await isolated.source.manager.findOneByOrFail(User, { id: owner.userId }))
+      .discoveryEnabled,
+  ).toBe(false);
+  await isolated.source.manager.update(
+    Workspace,
+    { id: workspace.id },
+    { discoveryEnabled: false },
+  );
+  await expect(
+    profiles.discover(owner, workspace.id, name, 0, 30),
+  ).rejects.toMatchObject({ code: 'DISCOVERY_UNAVAILABLE' });
+});

@@ -115,3 +115,9 @@ export { TaskFormResponseChecklistsItemDeliverablesItemSerializer } from './crea
 export { TaskFormResponseDependenciesItemSerializer } from './creation/task-form-response-dependencies-item-serializer.js';
 
 export { TaskFormResponseTaskDependenciesItemSerializer } from './creation/task-form-response-task-dependencies-item-serializer.js';
+
+export { ListTaskAssignmentConsentResponseSerializer } from './tasks/list-task-assignment-consent-response-serializer.js';
+
+export { ListTaskAssignmentConsentResponseItemsItemSerializer } from './tasks/list-task-assignment-consent-response-items-item-serializer.js';
+
+export { DecideTaskAssignmentConsentResponseSerializer } from './tasks/decide-task-assignment-consent-response-serializer.js';

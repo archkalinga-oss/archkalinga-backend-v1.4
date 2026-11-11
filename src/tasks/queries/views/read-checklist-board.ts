@@ -47,7 +47,7 @@ export async function checklistBoard(
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
-    where: { project: { id: projectId } },
+    where: { status: 'ACCEPTED', project: { id: projectId } },
   });
   const memberships = await manager.find(ProjectMembership, {
     relations: { user: true },

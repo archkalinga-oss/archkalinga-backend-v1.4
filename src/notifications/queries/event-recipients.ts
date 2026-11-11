@@ -16,7 +16,7 @@ async function participants(
     manager,
     `with recursive ancestors as (select id,parent_task_id,reportee_user_id,project_id,array[id] path from tasks_uuid_rows where id=$1
  union all select t.id,t.parent_task_id,t.reportee_user_id,t.project_id,a.path||t.id from tasks_uuid_rows t join ancestors a on t.id=a.parent_task_id and t.project_id=a.project_id where t.deleted_at is null and not t.id=any(a.path) and cardinality(a.path)<2000)
- select reportee_user_id as id from ancestors union select user_id as id from task_assignees_uuid_rows where task_id=$1`,
+ select reportee_user_id as id from ancestors union select user_id as id from task_assignees_uuid_rows where status='ACCEPTED' and task_id=$1`,
     [taskId],
   );
   return rows.map((row) => row.id);
@@ -30,6 +30,14 @@ export async function eventRecipients(
     !isInboxEvent({ eventType: event.event_type, visibility: event.visibility })
   )
     return [];
+  if (event.event_type === 'TASK_ASSIGNMENT_REQUESTED')
+    return (
+      await queryRows<{ id: string }>(
+        manager,
+        "select user_id as id from task_assignees_uuid_rows where id=$1 and status='PENDING'",
+        [event.resource_id],
+      )
+    ).map((row) => row.id);
   if (event.resource_type.endsWith('_INVITE')) {
     const id = await invitationRecipient(manager, event);
     return id ? [id] : [];

@@ -248,6 +248,15 @@ it('accepts the same valid large wizard payload as JSON and multipart', async ()
     task: { title: 'Alias source', assigneeMembershipIds: [membershipId] },
     checklists: [{ localId: 'source', title: 'Source' }],
   }).expect(201);
+  await request(app.getHttpServer())
+    .post(`${path()}/tasks/${source.body.receipt.taskId}/assignment-decision`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
   const entry = source.body.current.checklist[0];
   const alias = await request(app.getHttpServer())
     .post(`${path()}/checklist/${entry.id}/branch`)
@@ -292,6 +301,15 @@ it('rejects empty branches on both routes without changing source work, then bra
     task: { title: 'Branch source', assigneeMembershipIds: [membershipId] },
     checklists: [{ localId: 'source', title: 'Source work' }],
   }).expect(201);
+  await request(app.getHttpServer())
+    .post(`${path()}/tasks/${source.body.receipt.taskId}/assignment-decision`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
   const entry = source.body.current.checklist[0];
   await wizard({
     task: { title: 'Empty child' },

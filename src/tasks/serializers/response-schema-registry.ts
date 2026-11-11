@@ -58,6 +58,9 @@ import { TaskFormResponseChecklistsItemSerializer } from './creation/task-form-r
 import { TaskFormResponseChecklistsItemDeliverablesItemSerializer } from './creation/task-form-response-checklists-item-deliverables-item-serializer.js';
 import { TaskFormResponseDependenciesItemSerializer } from './creation/task-form-response-dependencies-item-serializer.js';
 import { TaskFormResponseTaskDependenciesItemSerializer } from './creation/task-form-response-task-dependencies-item-serializer.js';
+import { ListTaskAssignmentConsentResponseSerializer } from './tasks/list-task-assignment-consent-response-serializer.js';
+import { ListTaskAssignmentConsentResponseItemsItemSerializer } from './tasks/list-task-assignment-consent-response-items-item-serializer.js';
+import { DecideTaskAssignmentConsentResponseSerializer } from './tasks/decide-task-assignment-consent-response-serializer.js';
 
 export const TasksResponseSchemas: Readonly<
   Record<string, PublicResponseConstructor>
@@ -261,4 +264,10 @@ export const TasksResponseSchemas: Readonly<
     TaskFormResponseDependenciesItemSerializer,
   'TaskEditWizardController_getTaskForm.properties.taskDependencies.items':
     TaskFormResponseTaskDependenciesItemSerializer,
+  TaskAssignmentConsentController_list:
+    ListTaskAssignmentConsentResponseSerializer,
+  'TaskAssignmentConsentController_list.properties.items.items':
+    ListTaskAssignmentConsentResponseItemsItemSerializer,
+  TaskAssignmentConsentController_decide:
+    DecideTaskAssignmentConsentResponseSerializer,
 };

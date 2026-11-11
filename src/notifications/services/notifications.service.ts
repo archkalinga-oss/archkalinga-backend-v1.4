@@ -1,3 +1,4 @@
+import { recoverPendingNotifications } from '../queries/recover-pending-notifications.js';
 import { Injectable, Inject } from '@nestjs/common';
 import { Database } from '../../database/database.js';
 import { queryRows } from '../../database/query.js';
@@ -17,7 +18,15 @@ import { reconciliationVersion } from '../queries/reconciliation-version.js';
 export class NotificationsService {
   constructor(@Inject(Database) private readonly database: Database) {}
 
+  private async ensurePendingInbox(actor: ActorContext): Promise<void> {
+    await this.database.transaction(async (manager) => {
+      await lockNotificationActor(manager, actor);
+      await recoverPendingNotifications(manager, actor.userId);
+    });
+  }
+
   async list(actor: ActorContext, input: NotificationQueryDto) {
+    await this.ensurePendingInbox(actor);
     return this.database.transaction(async (manager) => {
       await lockNotificationActor(manager, actor);
       const ids = await queryRows<{ id: string }>(
@@ -153,6 +162,7 @@ export class NotificationsService {
   }
 
   async summary(actor: ActorContext) {
+    await this.ensurePendingInbox(actor);
     return this.database.dataSource.transaction(
       'REPEATABLE READ',
       async (manager) => {
@@ -186,6 +196,7 @@ export class NotificationsService {
   async reconcile(actor: ActorContext): Promise<string> {
     return this.database.transaction(async (manager) => {
       await lockNotificationActor(manager, actor);
+      await recoverPendingNotifications(manager, actor.userId);
       return reconciliationVersion(manager, actor.userId);
     });
   }

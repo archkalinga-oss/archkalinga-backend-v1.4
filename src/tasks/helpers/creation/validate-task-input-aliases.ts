@@ -5,7 +5,8 @@ import { validateTaskManualSchedule } from './validate-task-manual-schedule.js';
 export function validateTaskInputAliases(input: TaskRecordInput): void {
   if (
     input.assignedMembers !== undefined &&
-    input.assigneeMembershipIds !== undefined
+    (input.assigneeMembershipIds !== undefined ||
+      input.assigneeUserIds !== undefined)
   ) {
     throw new DomainError('AMBIGUOUS_ASSIGNEES', 400);
   }

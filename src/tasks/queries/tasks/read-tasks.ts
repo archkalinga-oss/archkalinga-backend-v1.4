@@ -8,7 +8,7 @@ import {
   checklistEntryResponseRelations,
 } from '../checklists/public-checklist-entry-fields.js';
 import type { EntityManager } from 'typeorm';
-import { IsNull } from 'typeorm';
+import { IsNull, In } from 'typeorm';
 import { Task } from '../../entities/task.entity.js';
 import { Checklist } from '../../entities/checklist.entity.js';
 import { TaskAssignee } from '../../entities/task-assignee.entity.js';
@@ -45,7 +45,11 @@ export async function visibleTasks(
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
-    where: { project: { id: projectId }, user: { id: userId } },
+    where: {
+      project: { id: projectId },
+      user: { id: userId },
+      status: 'ACCEPTED',
+    },
   });
   const visible = new Set(assignments.map((row) => row.task!.id));
   for (const task of tasks) {
@@ -138,7 +142,7 @@ export async function readTask(
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
-    where: { task: { id: taskId } },
+    where: { task: { id: taskId }, status: In(['PENDING', 'ACCEPTED']) },
   });
   const advisories = await executionAdvisories(manager, projectId, progress);
   const checklist = entries.map((entry) => {

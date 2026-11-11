@@ -25,6 +25,7 @@ const inboxEvents = new Set<string>([
   'PROJECT_INVITED',
   'WORKSPACE_INVITED',
   'TASK_ASSIGNED',
+  'TASK_ASSIGNMENT_REQUESTED',
   'TASK_REPORTEE_CHANGED',
   ...statusChangeEvents,
   'COMMENT_CREATED',

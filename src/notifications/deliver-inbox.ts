@@ -31,7 +31,9 @@ export async function deliverInbox(
         event.event_type.toLowerCase().replaceAll('_', ' '),
         invitation
           ? 'Review your invitation email to accept or decline.'
-          : 'Open the item to see the current details.',
+          : event.event_type === 'TASK_ASSIGNMENT_REQUESTED'
+            ? 'Review the task assignment request and accept or decline responsibility.'
+            : 'Open the item to see the current details.',
       ],
     );
     if (

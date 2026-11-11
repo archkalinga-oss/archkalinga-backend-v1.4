@@ -237,6 +237,14 @@ it('references the exact source attachment without copying or deleting its bytes
     input(),
     [],
   );
+  const { TaskAssignmentConsentService } =
+    await import('../src/tasks/services/updates/task-assignment-consent.service.js');
+  await new TaskAssignmentConsentService(db).decide(
+    projectId,
+    source.receipt.taskId,
+    owner,
+    { decision: 'ACCEPT', expectedRevision: 1, idempotencyKey: randomUUID() },
+  );
   const sourceEntry = await isolated.source.manager.findOneByOrFail(Checklist, {
     task: { id: source.receipt.taskId },
     rank: 0,

@@ -45,7 +45,7 @@ export async function readGantt(
     `select r.*,r.early_start_date::text as early_start_date,r.early_finish_date::text as early_finish_date,r.late_start_date::text as late_start_date,r.late_finish_date::text as late_finish_date,t.title task_title,c.title checklist_title from schedule_results_uuid_rows r
  left join checklists_uuid_rows c on c.id=r.checklist_entry_id join tasks_uuid_rows t on t.id=coalesce(r.task_id,c.task_id)
  where r.project_id=$1 and r.run_id=$2 and t.deleted_at is null and (r.checklist_entry_id is null or c.deleted_at is null)
- and ($4::boolean or exists(select 1 from task_assignees_uuid_rows a where a.task_id=t.id and a.user_id=$3) or exists(
+ and ($4::boolean or exists(select 1 from task_assignees_uuid_rows a where a.status='ACCEPTED' and a.task_id=t.id and a.user_id=$3) or exists(
  with recursive ancestry as (select z.id,z.parent_task_id,z.reportee_user_id,array[z.id] path from tasks_uuid_rows z where z.id=t.id
  union all select p.id,p.parent_task_id,p.reportee_user_id,a.path||p.id from tasks_uuid_rows p join ancestry a on p.id=a.parent_task_id
  where p.project_id=$1 and p.deleted_at is null and not p.id=any(a.path) and cardinality(a.path)<2000)

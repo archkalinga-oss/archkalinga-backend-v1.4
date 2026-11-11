@@ -1,3 +1,5 @@
+import { saveAssignmentRequests } from '../updates/save-assignment-requests.js';
+import { resolveTaskAssignees } from '../../queries/shared/resolve-task-assignees.js';
 import type { Task } from '../../entities/task.entity.js';
 import type { EntityManager } from 'typeorm';
 import {
@@ -9,7 +11,6 @@ import { ProjectPriority } from '../../../projects/entities/project-priority.ent
 import { ProjectSeverity } from '../../../projects/entities/project-severity.entity.js';
 import { ProjectLabel } from '../../../projects/entities/project-label.entity.js';
 import { TaskLabel } from '../../entities/task-label.entity.js';
-import { TaskAssignee } from '../../entities/task-assignee.entity.js';
 import type { EditTaskDetailsDto } from '../../dtos/updates/edit-task-submission.dto.js';
 import { validateTaskClassifications } from '../../helpers/creation/validate-task-classifications.js';
 import { resolveMemberships } from '../../queries/shared/resolve-memberships.js';
@@ -22,6 +23,7 @@ export async function saveTaskWizardDetails(
   projectId: string,
   taskId: string,
   input: EditTaskDetailsDto,
+  actorUserId: string,
 ): Promise<void> {
   await validateTaskClassifications(
     manager,
@@ -44,7 +46,7 @@ export async function saveTaskWizardDetails(
     );
   }
   await manager.save(task);
-  await saveWizardAssignees(manager, projectId, task, input);
+  await saveWizardAssignees(manager, projectId, task, input, actorUserId);
   await saveWizardLabels(manager, projectId, task, input);
 }
 
@@ -111,24 +113,19 @@ async function saveWizardAssignees(
   projectId: string,
   task: Task,
   input: EditTaskDetailsDto,
+  actorUserId: string,
 ): Promise<void> {
-  const project = requireFound(task.project);
-  if (input.assigneeMembershipIds !== undefined) {
-    const users = await resolveMemberships(
+  if (
+    input.assigneeUserIds !== undefined ||
+    input.assigneeMembershipIds !== undefined
+  )
+    await saveAssignmentRequests(
       manager,
       projectId,
-      input.assigneeMembershipIds,
+      task.id,
+      actorUserId,
+      await resolveTaskAssignees(manager, projectId, input),
     );
-    await validateAssignees(manager, projectId, users);
-    const references = await taskUserReferences(manager, users);
-    await manager.delete(TaskAssignee, { task: { pkid: task.pkid } });
-    for (const id of users)
-      await manager.insert(TaskAssignee, {
-        project: { pkid: project.pkid },
-        task: { pkid: task.pkid },
-        user: { pkid: requireFound(references.get(id)).pkid },
-      });
-  }
 }
 
 async function saveWizardLabels(

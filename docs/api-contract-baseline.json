@@ -20273,6 +20273,56 @@
           }
         }
       }
+    },
+    "/projects/{projectId}/assignment-requests": {
+      "get": {
+        "operationId": "TaskAssignmentConsentController_list",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_list"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
+      "post": {
+        "operationId": "TaskAssignmentConsentController_decide",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_decide"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "info": {
@@ -30764,13 +30814,6 @@
                 "type": "integer",
                 "minimum": 0
               },
-              "assigneeMembershipIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
               "reporteeMembershipId": {
                 "type": "string",
                 "format": "uuid"
@@ -30852,6 +30895,13 @@
                     "type": "null"
                   }
                 ]
+              },
+              "assigneeUserIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
               }
             },
             "required": [
@@ -30859,7 +30909,7 @@
               "description",
               "parentTaskId",
               "rank",
-              "assigneeMembershipIds",
+              "assigneeUserIds",
               "reporteeMembershipId",
               "taskTypeId",
               "priorityId",
@@ -31078,6 +31128,121 @@
           "starterDocuments",
           "dependencies",
           "taskDependencies"
+        ],
+        "additionalProperties": false
+      },
+      "TaskAssignmentConsentController_list": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "taskId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "ACCEPTED",
+                    "DECLINED",
+                    "CANCELLED"
+                  ]
+                },
+                "decidedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "displayName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "taskId",
+                "title",
+                "revision",
+                "status",
+                "decidedAt",
+                "displayName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      },
+      "TaskAssignmentConsentController_decide": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "DECLINED"
+            ]
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "status",
+          "revision",
+          "decidedAt"
         ],
         "additionalProperties": false
       }

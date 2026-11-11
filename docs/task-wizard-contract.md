@@ -8,7 +8,7 @@ Creation requires an `idempotencyKey` and `task.title`. All other form fields ar
 
 | Section                     | Fields and behavior                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `task`                      | `title`, rich/text `description`, `parentTaskId`, `rank`, `assigneeMembershipIds`, `reporteeMembershipId`, `taskTypeId`, `priorityId`, `severityId`, `labelIds`, `durationDays`, `earliestStartDate`, `manualStartDate`, `manualFinishDate`, `manualScheduleReason`                                                                                                                                                                |
+| `task`                      | `title`, rich/text `description`, `parentTaskId`, `rank`, `assigneeUserIds` (legacy `assigneeMembershipIds`), `reporteeMembershipId`, `taskTypeId`, `priorityId`, `severityId`, `labelIds`, `durationDays`, `earliestStartDate`, `manualStartDate`, `manualFinishDate`, `manualScheduleReason`                                                                                                                                     |
 | `checklists`                | New rows: `localId`, `title`; optional `description`, scheduling fields and `deliverables`. Existing rows: UUID `id` and `expectedRevision`; omitted row fields remain unchanged. `localId` can be supplied for dependency mapping; otherwise the existing UUID is its key. Supplied order becomes rank. Rows omitted from a supplied list are tombstoned if removal is allowed.                                                   |
 | `checklists[].deliverables` | Document definitions with `name` and optional `description`. Editing an existing definition uses its UUID `id` and `expectedRevision`; revisions append history. Omission preserves definitions, `[]` tombstones active definitions.                                                                                                                                                                                               |
 | `starterDocuments`          | New definitions use `name`, optional `description`, and either `mode: UPLOAD` with `fileKey`, or `mode: FROM_DELIVERABLE` with `sourceAttachmentId` and optional source task/document UUID checks. Existing definitions use UUID `id` and `expectedRevision`; metadata-only edits may omit `mode`. Adding a file appends an exact attachment version. Omitted definitions in a supplied list are tombstoned; bytes/history remain. |
@@ -16,7 +16,7 @@ Creation requires an `idempotencyKey` and `task.title`. All other form fields ar
 | `taskDependencies`          | Incoming predecessor edges `{ predecessorTaskId, type, lagDays? }`; omission preserves them, `[]` clears incoming edges. Existing outgoing task edges are preserved.                                                                                                                                                                                                                                                               |
 | `branchFrom`                | `{ checklistItemId, expectedRevision }`, where revision belongs to the source checklist. On creation requires nonempty `checklists` and is incompatible with an independently supplied `task.parentTaskId`. On edit the source identity is immutable and its revision is checked.                                                                                                                                                  |
 
-Assignment and reportee inputs are active **project membership UUIDs**. Classification and label UUIDs must be active in this project. Omitted reportee on creation means the actor; empty assignee/label arrays mean no assignments/labels. Classification UUIDs and schedule dates accept `null` to clear their nullable values. Duration inputs are positive integers; detail responses retain their existing numeric-string/null representation. Omitted descriptions default to empty only for newly created rows.
+Assignee search is app-wide discovery and uses **user UUIDs** in `assigneeUserIds`; `assigneeMembershipIds` is a compatibility alias and must not be mixed with it. Reportee input remains an active project membership UUID. Pending offers can target enabled app users without membership; membership/access remain separate, and acceptance currently requires active workspace/project membership plus explicit recipient acknowledgement. See [the assignment contract](task-assignment-consent.md). Classification and label UUIDs must be active in this project. Omitted reportee on creation means the actor; empty assignee/label arrays mean no assignments/labels. Classification UUIDs and schedule dates accept `null` to clear their nullable values. Duration inputs are positive integers; detail responses retain their existing numeric-string/null representation. Omitted descriptions default to empty only for newly created rows.
 
 Use **GET `/projects/{projectId}/task-submissions/{taskId}`** to hydrate the shared edit form. It returns exactly one task’s editable `task`, `checklists` (with deliverable definitions), `starterDocuments`, local `dependencies`, incoming `taskDependencies`, `expectedRevision`, and optional source `branchFrom`. It does not embed child tasks, change requests, lifecycle state, calculated progress, critical path or schedule results. Existing IDs and revisions allow safe reconciliation, and duration/lag inputs are returned as numbers. The readonly `taskId` identifies the form; remove it and add a fresh `idempotencyKey` when sending the remainder to PATCH. This read requires current task-manager authority; unavailable source/predecessor access fails closed rather than returning a partial editable collection. Document history, attachment content, project memberships and classification options retain their existing endpoints.
 
@@ -41,7 +41,7 @@ The existing JSON POST `/projects/{projectId}/checklist/{id}/branch` now accepts
   "task": {
     "title": "Updated task title",
     "priorityId": null,
-    "assigneeMembershipIds": [],
+    "assigneeUserIds": [],
     "labelIds": []
   },
   "checklists": [
@@ -54,7 +54,7 @@ The existing JSON POST `/projects/{projectId}/checklist/{id}/branch` now accepts
 }
 ```
 
-This preserves the task description, dates, reportee and omitted document/dependency sections. It clears assignments, labels and priority. The retained checklist keeps its description, dates and deliverables; other active checklist rows are removed only if their existing workflow/history rules allow it.
+This preserves the task description, dates, reportee and omitted document/dependency sections. It cancels the selected assignment requests/assignments and clears labels and priority. The retained checklist keeps its description, dates and deliverables; other active checklist rows are removed only if their existing workflow/history rules allow it.
 
 Writes, revisions, calculation runs, history, saved retry results and delivery intent share one EntityManager transaction. Identity locks are sorted before project locks. Concurrent edits with the same task revision cannot both succeed. Replays recheck current access and manager authority; revoked memberships cannot replay a previous success. Invalid dependencies, stale revisions, locked definitions, unauthorized removals, invalid branch dates or late delivery failures roll back the entire edit; uploaded bytes are compensated. Accepted submissions/evidence remain immutable. Workflow actions, derived status/progress, review and reopening remain separate business actions, not wizard fields.
 
@@ -66,7 +66,7 @@ Writes, revisions, calculation runs, history, saved retry results and delivery i
   "task": {
     "title": "Prepare drawings",
     "description": "Task information entered from scratch",
-    "assigneeMembershipIds": [],
+    "assigneeUserIds": [],
     "labelIds": []
   },
   "checklists": [
