@@ -42,7 +42,11 @@ export async function completeChecklistAction(
         : `CHECKLIST_${input.action}`,
     resourceType: 'CHECKLIST',
     resourceId: entryId,
-    metadata: { submissionId, acceptedAttemptId: transition.reopenedAttemptId },
+    metadata: {
+      submissionId,
+      acceptedAttemptId: transition.reopenedAttemptId,
+      ...(input.action === 'REOPEN' ? { reason: input.note?.trim() } : {}),
+    },
   });
   const result = {
     itemId: entryId,

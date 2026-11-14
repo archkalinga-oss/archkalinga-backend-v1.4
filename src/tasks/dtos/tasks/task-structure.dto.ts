@@ -35,6 +35,10 @@ export class ReopenEntryDto extends RevisionDto {
 
 export class ReopenTaskDto {
   @IsString()
+  @Length(1, 10000)
+  note!: string;
+
+  @IsString()
   @Length(8, 200)
   idempotencyKey!: string;
 

@@ -1046,20 +1046,10 @@ it('replaces local checklist dependencies without removing dependencies owned by
   expect(after.body.dependencies).toEqual([]);
 });
 
-it('searches app users, preserves membership invitations, and activates assignments only after the named recipient accepts', async () => {
+it('accepts app-wide assignments and atomically joins workspace and project without invitations', async () => {
   const { Workspace } =
     await import('../src/workspaces/entities/workspace.entity.js');
-  const { WorkspaceRole } =
-    await import('../src/workspaces/entities/workspace-role.entity.js');
-  const { ProjectRole } =
-    await import('../src/projects/entities/project-role.entity.js');
-  const { WorkspaceInvitationsService } =
-    await import('../src/workspaces/services/invitations.service.js');
-  const { ProjectInvitationsService } =
-    await import('../src/projects/services/invitations.service.js');
   const { queryRows } = await import('../src/database/query.js');
-  const { decryptDeliverySecret } =
-    await import('../src/users/services/token-crypto.js');
   const userId = randomUUID();
   const email = `${userId}@example.test`;
   await isolated.source.manager.insert(User, {
@@ -1123,18 +1113,6 @@ it('searches app users, preserves membership invitations, and activates assignme
       status: 'PENDING',
     }),
   );
-  const deniedAcceptance = await request(app.getHttpServer())
-    .post(
-      `/projects/${projectId}/tasks/${offered.body.receipt.taskId}/assignment-decision`,
-    )
-    .auth(recipientToken, { type: 'bearer' })
-    .send({
-      decision: 'ACCEPT',
-      expectedRevision: 1,
-      idempotencyKey: randomUUID(),
-    })
-    .expect(403);
-  expect(deniedAcceptance.body.error.code).toBe('ASSIGNEE_MEMBERSHIP_REQUIRED');
   await request(app.getHttpServer())
     .get(`/projects/${projectId}/tasks/${offered.body.receipt.taskId}`)
     .auth(recipientToken, { type: 'bearer' })
@@ -1284,35 +1262,6 @@ it('searches app users, preserves membership invitations, and activates assignme
   );
   const db = new Database();
   Object.defineProperty(db, 'dataSource', { value: isolated.source });
-  const tokenFor = async (id: string) => {
-    const [row] = await queryRows<{ encrypted: string }>(
-      isolated.source.manager,
-      "select payload->>'encryptedToken' as encrypted from event_deliveries where payload->>'invitationId'=$1",
-      [id],
-    );
-    if (!row) throw new Error('Missing fixture invitation');
-    return decryptDeliverySecret(row.encrypted, readEnvironment().jwtSecret);
-  };
-  const workspaceRole = await isolated.source.manager.findOneByOrFail(
-    WorkspaceRole,
-    { workspace: { id: workspaceId }, name: 'Member' },
-  );
-  const workspaceInvites = new WorkspaceInvitationsService(db);
-  const wi = await workspaceInvites.create(actorUserId, workspaceId, {
-    email,
-    roleId: workspaceRole.id,
-  });
-  await workspaceInvites.decide(userId, await tokenFor(wi.id), true);
-  const projectRole = await isolated.source.manager.findOneByOrFail(
-    ProjectRole,
-    { project: { id: projectId }, name: 'Member' },
-  );
-  const projectInvites = new ProjectInvitationsService(db);
-  const pi = await projectInvites.create(actorUserId, projectId, {
-    email,
-    roleId: projectRole.id,
-  });
-  await projectInvites.decide(userId, await tokenFor(pi.id), true);
   const created = await request(app.getHttpServer())
     .post(`/projects/${projectId}/task-submissions`)
     .auth(token, { type: 'bearer' })
@@ -1377,6 +1326,20 @@ it('searches app users, preserves membership invitations, and activates assignme
       .auth(recipientToken, { type: 'bearer' })
       .send(decision)
       .expect(500);
+    const { WorkspaceMember } =
+      await import('../src/workspaces/entities/workspace-member.entity.js');
+    expect(
+      await isolated.source.manager.countBy(WorkspaceMember, {
+        workspace: { id: workspaceId },
+        user: { id: userId },
+      }),
+    ).toBe(0);
+    expect(
+      await isolated.source.manager.countBy(ProjectMembership, {
+        project: { id: projectId },
+        user: { id: userId },
+      }),
+    ).toBe(0);
     const pendingAfterFailure = await request(app.getHttpServer())
       .get(`/projects/${projectId}/assignment-requests`)
       .auth(recipientToken, { type: 'bearer' })
@@ -1407,6 +1370,27 @@ it('searches app users, preserves membership invitations, and activates assignme
     .send(decision)
     .expect(201);
   expect(replay.body).toEqual(accepted.body);
+  const { WorkspaceMember } =
+    await import('../src/workspaces/entities/workspace-member.entity.js');
+  const workspaceMembers = await isolated.source.manager.find(WorkspaceMember, {
+    where: { workspace: { id: workspaceId }, user: { id: userId } },
+    relations: { role: true },
+  });
+  const projectMembers = await isolated.source.manager.find(ProjectMembership, {
+    where: { project: { id: projectId }, user: { id: userId } },
+    relations: { role: true },
+  });
+  expect(workspaceMembers).toHaveLength(1);
+  expect(projectMembers).toHaveLength(1);
+  expect(workspaceMembers[0]).toMatchObject({
+    active: true,
+    role: { name: 'Member' },
+  });
+  expect(projectMembers[0]).toMatchObject({
+    active: true,
+    role: { name: 'Member' },
+  });
+
   await request(app.getHttpServer())
     .get(`/projects/${projectId}/tasks/${taskId}`)
     .auth(recipientToken, { type: 'bearer' })
@@ -1507,4 +1491,64 @@ it('searches app users, preserves membership invitations, and activates assignme
     ),
   );
   expect(outcomes.map((outcome) => outcome.status).sort()).toEqual([201, 409]);
+  const workspaceMember = workspaceMembers[0];
+  const projectMember = projectMembers[0];
+  if (!workspaceMember || !projectMember)
+    throw new Error('Missing accepted memberships');
+  // A replay cannot restore revoked access; a new pending offer can join again.
+  await isolated.source.manager.update(
+    WorkspaceMember,
+    { id: workspaceMember.id },
+    { active: false },
+  );
+  await isolated.source.manager.update(
+    ProjectMembership,
+    { id: projectMember.id },
+    { active: false },
+  );
+  await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${taskId}/assignment-decision`)
+    .auth(recipientToken, { type: 'bearer' })
+    .send(decision)
+    .expect(404);
+  expect(
+    await isolated.source.manager.countBy(ProjectMembership, {
+      project: { id: projectId },
+      user: { id: userId },
+      active: true,
+    }),
+  ).toBe(0);
+  await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/tasks/${nonMemberBranch.body.receipt.taskId}/assignment-decision`,
+    )
+    .auth(recipientToken, { type: 'bearer' })
+    .send({
+      decision: 'ACCEPT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+    })
+    .expect(201);
+  expect(
+    await isolated.source.manager.countBy(WorkspaceMember, {
+      workspace: { id: workspaceId },
+      user: { id: userId },
+      active: true,
+    }),
+  ).toBe(1);
+  expect(
+    await isolated.source.manager.countBy(ProjectMembership, {
+      project: { id: projectId },
+      user: { id: userId },
+      active: true,
+    }),
+  ).toBe(1);
+  const ownerMembership = await isolated.source.manager.findOneOrFail(
+    ProjectMembership,
+    {
+      where: { project: { id: projectId }, user: { id: actorUserId } },
+      relations: { role: true },
+    },
+  );
+  expect(ownerMembership.role?.name).toBe('Owner');
 });

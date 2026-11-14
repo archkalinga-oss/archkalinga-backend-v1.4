@@ -195,16 +195,48 @@ it('preserves source response contracts across compiled HTTP create, read, submi
     })
     .expect(201);
   assertSourceResponse('WorkController_workflow', accepted.body);
+  for (const note of [undefined, '', '   ']) {
+    await request(app.getHttpServer())
+      .post(workflow)
+      .auth(token, { type: 'bearer' })
+      .send({
+        action: 'REOPEN',
+        expectedRevision: 3,
+        idempotencyKey: randomUUID(),
+        note,
+      })
+      .expect(400);
+  }
   const reopened = await request(app.getHttpServer())
     .post(workflow)
     .auth(token, { type: 'bearer' })
     .send({
       action: 'REOPEN',
+      note: 'Additional ceiling inspection required',
       expectedRevision: 3,
       idempotencyKey: randomUUID(),
     })
     .expect(201);
   assertSourceResponse('WorkController_workflow', reopened.body);
+  const reopenEvents = await database.source.query(
+    "select metadata from audit_events where event_type='CHECKLIST_REOPENED' and resource_id=$1",
+    [workflow.split('/').at(-2)],
+  );
+  expect(reopenEvents).toMatchObject([
+    { metadata: { reason: 'Additional ceiling inspection required' } },
+  ]);
+  const activity = await request(app.getHttpServer())
+    .get(`${prefix}/activity`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(activity.body).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        eventType: 'CHECKLIST_REOPENED',
+        reason: 'Additional ceiling inspection required',
+      }),
+    ]),
+  );
   const revisedDocument = await request(app.getHttpServer())
     .patch(`${prefix}/documents/${documentId}`)
     .auth(token, { type: 'bearer' })

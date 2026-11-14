@@ -23,6 +23,7 @@ import {
 } from '../../queries/shared/access.js';
 import { requireAssignmentOfferContext } from '../../queries/shared/require-assignment-offer-context.js';
 import { decideTaskAssignment } from '../../rules/tasks/task-assignment-transitions.js';
+import { joinAssignmentProject } from './join-assignment-project.js';
 import { withTaskActorTransaction } from '../shared/with-task-actor-transaction.js';
 
 @Injectable()
@@ -116,15 +117,6 @@ export class TaskAssignmentConsentService {
           }),
         );
         if (row.task?.deletedAt) throw new DomainError('NOT_FOUND', 404);
-        if (taskAssignmentDecisionDto.decision === 'ACCEPT') {
-          try {
-            await requireProjectAccess(manager, projectId, userId);
-          } catch (error) {
-            if (error instanceof DomainError && error.code === 'NOT_FOUND')
-              throw new DomainError('ASSIGNEE_MEMBERSHIP_REQUIRED', 403);
-            throw error;
-          }
-        }
         const scope = {
           projectId,
           taskId,
@@ -139,6 +131,8 @@ export class TaskAssignmentConsentService {
           taskAssignmentDecisionDto,
         );
         if (saved !== undefined) {
+          if (taskAssignmentDecisionDto.decision === 'ACCEPT')
+            await requireProjectAccess(manager, projectId, userId);
           if (row.revision !== taskAssignmentDecisionDto.expectedRevision + 1)
             throw new DomainError('STALE_REVISION', 409);
           return saved;
@@ -151,6 +145,8 @@ export class TaskAssignmentConsentService {
           row.status,
           taskAssignmentDecisionDto.decision,
         );
+        if (status === 'ACCEPTED')
+          await joinAssignmentProject(manager, projectId, userId);
         const decidedAt = new Date();
         await manager.update(
           TaskAssignee,

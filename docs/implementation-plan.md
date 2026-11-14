@@ -149,3 +149,7 @@ Apply the reviewed mapping to all actual task interfaces, using I-prefixed domai
 ## Diagnose intermittent task HTTP 404s — 13 November 2026
 
 Reproduce the unexpected task-form/dependency HTTP 404s using fresh disposable testcontainers and low-impact failure-only diagnostics. Identify the originating route/filter/query and prove the cause with a deterministic regression before changing behavior. Correct the narrow cause while preserving authorization/replay/transaction semantics and public contracts; remove temporary tracing and rerun static, API/serializer/privacy, focused stress and complete disposable integration/concurrency checks without retry masking.
+
+## Assignment acceptance joins membership — 14 November 2026
+
+Supersedes the earlier separate membership prerequisite: accepting a valid pending assignment joins its workspace and project atomically with standard Member roles, preserving active roles. Declining grants nothing; replay checks current access and never restores revoked membership. Verify rollback, retries, permissions and concurrency on disposable testcontainers. No frontend, schema migration or existing application database changes.

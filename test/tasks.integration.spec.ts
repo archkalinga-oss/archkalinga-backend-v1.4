@@ -451,6 +451,7 @@ it('counts a branched checklist once and uses live reportee authority for descen
   await expect(
     run((manager) =>
       reopenTask(manager, project, parent.taskId, owner, {
+        note: 'Inspect the branch work again',
         idempotencyKey: randomUUID(),
         items: [{ itemId: entry.id, expectedRevision: 3 }],
       }),
@@ -458,6 +459,7 @@ it('counts a branched checklist once and uses live reportee authority for descen
   ).rejects.toMatchObject({ code: 'CURRENT_REPORTEE_REQUIRED' });
   await run((manager) =>
     reopenTask(manager, project, parent.taskId, assignee, {
+      note: 'Inspect the branch work again',
       idempotencyKey: randomUUID(),
       items: [{ itemId: entry.id, expectedRevision: 3 }],
     }),

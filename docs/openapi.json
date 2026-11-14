@@ -15993,9 +15993,21 @@
               "anyOf": [{ "type": "null" }, { "type": "string" }]
             },
             "createdAt": { "type": "string", "format": "date-time" },
-            "taskId": { "anyOf": [{ "type": "null" }, { "type": "string" }] }
+            "taskId": { "anyOf": [{ "type": "null" }, { "type": "string" }] },
+            "reason": { "anyOf": [{ "type": "null" }, { "type": "string" }] },
+            "resourceId": {
+              "anyOf": [{ "type": "null" }, { "type": "string" }]
+            }
           },
-          "required": ["id", "eventType", "actorUserId", "createdAt", "taskId"],
+          "required": [
+            "id",
+            "eventType",
+            "actorUserId",
+            "createdAt",
+            "taskId",
+            "reason",
+            "resourceId"
+          ],
           "additionalProperties": false
         }
       },
@@ -22170,6 +22182,7 @@
       "RequestReopenTaskDto": {
         "type": "object",
         "properties": {
+          "note": { "type": "string", "minLength": 1, "maxLength": 10000 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
@@ -22183,7 +22196,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["idempotencyKey", "items"]
+        "required": ["note", "idempotencyKey", "items"]
       },
       "RequestUpdateTaskDto": {
         "type": "object",

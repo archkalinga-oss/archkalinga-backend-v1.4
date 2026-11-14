@@ -592,3 +592,26 @@ Verification on Node 24.22.0:
 - Changed-file formatting, documentation links and diff whitespace passed. Repository-wide format:check still reports the same **19 untouched files with existing formatting debt** outside this fix.
 
 No production task/application behavior, public contract, schema/migration, existing application database, frontend, deployment or real storage/email provider operation was changed. The previous unexplained HTTP 404 limitation is resolved by an owned, matching IPv4 test listener; the host's lower-level port-routing behavior was not modified.
+
+## Task acceptance joins workspace and project — 14 November 2026
+
+Replaced the separate membership prerequisite for a valid pending task acceptance. The authenticated recipient now joins the task's workspace and project in the same EntityManager transaction as assignment acceptance, audit history, saved request result and delivery intent. Missing/inactive memberships receive the existing protected Member roles; active memberships and roles are preserved. Existing identity-before-project locks serialize membership writes. Stale/cancelled/unauthorized decisions cannot enroll anyone, declines grant nothing, and acceptance replays require current access rather than restoring revoked membership. No separate membership invitations are required.
+
+Updated the assignment controller documentation and frontend integration/wizard/consent contracts. This supersedes the earlier membership prerequisite recorded above. Kept all public routes, response shapes, 41 tables and migration assets unchanged. No frontend or existing application database was modified, and nothing was deployed.
+
+Verification on Node 24.22.0:
+
+- Typecheck, warning-free lint and build passed. Serializer generate/check retained 245 closed shapes / 140 serializers; API contract and frontend reference checks retained 124 operations.
+- Unit/DTO/contract/compiled HTTP privacy: 149 tests across 30 files passed, plus 9 script tests.
+- Complete disposable PostgreSQL/Redis integration/API suite: 135 tests across 24 files passed in 90.54 seconds.
+- Final expanded compiled task HTTP regression file: all 15 tests passed in 12.20 seconds on a fresh disposable PostgreSQL container. Covers acceptance without invitations, standard roles, preserved active Owner role, late-delivery rollback of both membership grants, duplicate retry without duplicate memberships, recipient-only decisions, stale/cancelled offers, concurrent accept/decline, access revocation on replay and joining again through a separate pending offer.
+- Changed TypeScript files pass Prettier; diff whitespace and frontend reference checks pass. Repository-wide format:check still reports the same 19 untouched files with existing formatting debt.
+- Initial sandbox-only test attempts could not bind HTTP listeners or access Docker. Re-running with approved local listener/Docker access passed as recorded above; no default or existing database was used.
+
+The frontend still contains its existing invitation-prerequisite wording; its repository is outside this task's authorized scope. The backend and updated handoff contracts now support immediate joining when Accept task succeeds.
+
+## 14 November 2026 — reopening reason and connected task flows
+
+User-authorized frontend workflow improvements required a small backend contract extension. Individual checklist commands reject a blank REOPEN note; task-level reopening requires a note and forwards it to each checklist. The existing transactional CHECKLIST_REOPENED audit event stores the trimmed reason alongside the accepted attempt identity. Accepted submission/evidence records remain unchanged. Authorized project activity now exposes nullable reason and public resourceId fields through its explicit serializer; only reopening events expose a reason. No migration or existing application database was used.
+
+Validation: backend build, TypeScript, lint, serializer/API checks, 149 unit/privacy tests, 9 tooling tests and all 135 disposable integration tests passed. The compiled task HTTP regression checks omitted/empty/whitespace reasons, persisted reason, the activity response and retained workflow history. Frontend browser evidence is maintained in the sibling frontend docs/qa/workflow-improvements directory.
