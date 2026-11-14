@@ -1,13 +1,14 @@
 import type { EntityManager } from 'typeorm';
-import { queryRows } from '../../../database/query.js';
 import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import { requireProjectAccess, hasPermission } from '../shared/access.js';
-import type { ScheduleInput } from '../../interfaces/schedule-input.js';
-import type { GanttResultRow } from '../../interfaces/gantt-result-row.js';
+import { Project } from '../../../projects/entities/project.entity.js';
 import type { ScheduleGanttDto } from '../../dtos/scheduling/schedule-planning.dto.js';
+import { TaskScheduleCalculationRun } from '../../entities/task-schedule-calculation-run.entity.js';
+import type { IScheduleCalculationInput } from '../../interfaces/schedule-calculation-input.interface.js';
+import { hasPermission, requireProjectAccess } from '../shared/access.js';
+import { loadGanttRows } from './load-gantt-rows.js';
 
 export async function readGantt(
   manager: EntityManager,
@@ -17,45 +18,35 @@ export async function readGantt(
 ) {
   const access = await requireProjectAccess(manager, projectId, userId);
   const project = requireFound(
-    (
-      await queryRows<{ current_schedule_run_id: string | null }>(
-        manager,
-        'select current_schedule_run_id from projects_uuid_rows where id=$1',
-        [projectId],
-      )
-    )[0],
+    await manager.findOne(Project, {
+      where: { id: projectId },
+      relations: { currentScheduleRun: true },
+      select: { currentScheduleRun: { pkid: true, id: true } },
+    }),
   );
-  const runId = query.runId ?? project.current_schedule_run_id;
+  const runId = query.runId ?? project.currentScheduleRun?.id;
   if (!runId)
     return { runId: null, items: [], dependencies: [], hasMore: false };
   const run = requireFound(
-    (
-      await queryRows<{
+    await manager
+      .createQueryBuilder(TaskScheduleCalculationRun, 'run')
+      .innerJoin('run.project', 'project', 'project.id = :projectId', {
+        projectId,
+      })
+      .select('run.algorithmVersion', 'algorithm_version')
+      .addSelect('run.inputSnapshot', 'input_snapshot')
+      .where('run.id = :runId', { runId })
+      .getRawOne<{
         algorithm_version: string;
-        input_snapshot: ScheduleInput;
-      }>(
-        manager,
-        'select algorithm_version,input_snapshot from task_schedule_calculation_runs_uuid_rows where id=$1 and project_id=$2',
-        [runId, projectId],
-      )
-    )[0],
+        input_snapshot: IScheduleCalculationInput;
+      }>(),
   );
-  const rows = await queryRows<GanttResultRow>(
+  const rows = await loadGanttRows(
     manager,
-    `select r.*,r.early_start_date::text as early_start_date,r.early_finish_date::text as early_finish_date,r.late_start_date::text as late_start_date,r.late_finish_date::text as late_finish_date,t.title task_title,c.title checklist_title from schedule_results_uuid_rows r
- left join checklists_uuid_rows c on c.id=r.checklist_entry_id join tasks_uuid_rows t on t.id=coalesce(r.task_id,c.task_id)
- where r.project_id=$1 and r.run_id=$2 and t.deleted_at is null and (r.checklist_entry_id is null or c.deleted_at is null)
- and ($4::boolean or exists(select 1 from task_assignees_uuid_rows a where a.status='ACCEPTED' and a.task_id=t.id and a.user_id=$3) or exists(
- with recursive ancestry as (select z.id,z.parent_task_id,z.reportee_user_id,array[z.id] path from tasks_uuid_rows z where z.id=t.id
- union all select p.id,p.parent_task_id,p.reportee_user_id,a.path||p.id from tasks_uuid_rows p join ancestry a on p.id=a.parent_task_id
- where p.project_id=$1 and p.deleted_at is null and not p.id=any(a.path) and cardinality(a.path)<2000)
- select 1 from ancestry where reportee_user_id=$3)) order by r.early_start_date,coalesce(r.task_id,r.checklist_entry_id) limit 2001`,
-    [
-      projectId,
-      runId,
-      userId,
-      hasPermission(access.permissions, 'tasks.read_all'),
-    ],
+    projectId,
+    runId,
+    userId,
+    hasPermission(access.permissions, 'tasks.read_all'),
   );
   if (rows.length > 2000) throw new DomainError('WORK_GRAPH_LIMIT', 422);
   const filtered = rows.filter((row) =>

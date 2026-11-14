@@ -9,10 +9,7 @@ export function findTaskByPublicId(
 ): Promise<Task | null> {
   return taskWithPublicRelations(manager)
     .where('task.id = :taskId', { taskId })
-    .andWhere(
-      'task.project_pkid = (select pkid from projects where id = :projectId)',
-      { projectId },
-    )
+    .andWhere('project.id = :projectId', { projectId })
     .getOne();
 }
 

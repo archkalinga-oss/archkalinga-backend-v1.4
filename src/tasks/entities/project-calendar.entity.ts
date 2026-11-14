@@ -1,6 +1,6 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { Project } from '../../projects/entities/project.entity.js';
 
 /** One mapped row in project_calendars; reviewed SQL migrations own constraints and defaults. */

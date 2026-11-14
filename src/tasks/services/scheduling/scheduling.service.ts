@@ -1,23 +1,31 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
 import { Database } from '../../../database/database.js';
-import { queryRows } from '../../../database/query.js';
-import { readProjectScheduleRevision } from '../../helpers/scheduling/read-project-schedule-revision.js';
-import { scheduleResultResponse } from '../../helpers/scheduling/schedule-result-response.js';
-import { lockActorAndProject } from '../../helpers/transactions/lock-actor-and-project.js';
-import type { ScheduleCalculationsOperations } from '../../interfaces/providers/schedule-calculations.js';
-import type { ScheduleInputsOperations } from '../../interfaces/providers/schedule-inputs.js';
-import { SCHEDULE_CALCULATIONS } from '../../providers/scheduling/schedule-calculations.provider.js';
-import { SCHEDULE_INPUTS } from '../../providers/scheduling/schedule-inputs.provider.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { ScheduleResult } from '../../entities/schedule-result.entity.js';
+import { readProjectScheduleRevision } from '../../queries/scheduling/read-project-schedule-revision.js';
+import { listScheduleRuns } from '../../queries/scheduling/read-schedule-history.js';
 import {
   requireScheduleAdmin,
   scheduleTargetAccess,
-  type TargetKind,
+  type ScheduleTargetKind,
 } from '../../queries/scheduling/schedule-access.js';
+import {
+  scheduleResultFields,
+  scheduleResultRelations,
+} from '../../queries/scheduling/schedule-result-fields.js';
+import { scheduleResultResponse } from '../../queries/scheduling/schedule-result-response.js';
 import {
   hasPermission,
   requireTaskAccess,
 } from '../../queries/shared/access.js';
+import { lockActorAndProject } from '../shared/lock-actor-and-project.js';
+import { recalculateProject } from './recalculate-project.js';
+import {
+  addDependency,
+  changeScheduleInputs,
+  deleteDependency,
+} from './schedule-inputs.js';
 
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import type { ListQueryDto } from '../../../common/http/dtos/list-query.dto.js';
@@ -33,30 +41,24 @@ import type {
 
 @Injectable()
 export class SchedulingService {
-  constructor(
-    private readonly database: Database,
-    @Inject(SCHEDULE_INPUTS)
-    private readonly scheduleInputs: ScheduleInputsOperations,
-    @Inject(SCHEDULE_CALCULATIONS)
-    private readonly scheduleCalculations: ScheduleCalculationsOperations,
-  ) {}
+  constructor(private readonly database: Database) {}
 
   changeScheduleInputs(
     projectId: string,
     userId: string,
-    kind: TargetKind,
+    kind: ScheduleTargetKind,
     id: string,
-    input: ScheduleOverrideDto,
+    scheduleOverrideDto: ScheduleOverrideDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.scheduleInputs.changeScheduleInputs(
+      return changeScheduleInputs(
         manager,
         projectId,
         userId,
         kind,
         id,
-        input,
+        scheduleOverrideDto,
       );
     });
   }
@@ -64,37 +66,31 @@ export class SchedulingService {
   addDependency(
     projectId: string,
     userId: string,
-    kind: TargetKind,
-    input: AddDependencyDto,
+    kind: ScheduleTargetKind,
+    addDependencyDto: AddDependencyDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.scheduleInputs.addDependency(
-        manager,
-        projectId,
-        userId,
-        kind,
-        input,
-      );
+      return addDependency(manager, projectId, userId, kind, addDependencyDto);
     });
   }
 
   deleteDependency(
     projectId: string,
     userId: string,
-    kind: TargetKind,
+    kind: ScheduleTargetKind,
     id: string,
-    input: ScheduleRevisionDto,
+    scheduleRevisionDto: ScheduleRevisionDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.scheduleInputs.deleteDependency(
+      return deleteDependency(
         manager,
         projectId,
         userId,
         kind,
         id,
-        input,
+        scheduleRevisionDto,
       );
     });
   }
@@ -102,7 +98,7 @@ export class SchedulingService {
   recalculateSchedule(
     projectId: string,
     userId: string,
-    input: ScheduleRevisionDto,
+    scheduleRevisionDto: ScheduleRevisionDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
@@ -112,15 +108,19 @@ export class SchedulingService {
         actorUserId: userId,
         operationName: 'RECALCULATE_SCHEDULE',
         scope: 'PROJECT' as const,
-        idempotencyKey: input.idempotencyKey,
+        idempotencyKey: scheduleRevisionDto.idempotencyKey,
       };
-      const replay = await findSavedRequestResult(manager, scope, input);
+      const replay = await findSavedRequestResult(
+        manager,
+        scope,
+        scheduleRevisionDto,
+      );
       if (replay !== undefined) return replay;
       assertRevision(
         await readProjectScheduleRevision(manager, projectId),
-        input.expectedRevision,
+        scheduleRevisionDto.expectedRevision,
       );
-      const result = await this.scheduleCalculations.recalculateProject(
+      const result = await recalculateProject(
         manager,
         projectId,
         userId,
@@ -135,7 +135,7 @@ export class SchedulingService {
         visibility: 'PROJECT',
         metadata: result,
       });
-      await saveRequestResult(manager, scope, input, result);
+      await saveRequestResult(manager, scope, scheduleRevisionDto, result);
       return result;
     });
   }
@@ -143,18 +143,14 @@ export class SchedulingService {
   listScheduleRuns(projectId: string, userId: string, page: ListQueryDto) {
     return this.database.transaction(async (manager) => {
       await requireScheduleAdmin(manager, projectId, userId);
-      return queryRows(
-        manager,
-        'select id,input_revision as "inputRevision",trigger,algorithm_version as "algorithmVersion",status,finished_at as "finishedAt" from task_schedule_calculation_runs_uuid_rows where project_id=$1 order by input_revision desc limit $2 offset $3',
-        [projectId, page.limit, page.offset],
-      );
+      return listScheduleRuns(manager, projectId, page);
     });
   }
 
   getScheduleResult(
     projectId: string,
     userId: string,
-    kind: TargetKind,
+    kind: ScheduleTargetKind,
     id: string,
     runId?: string,
   ) {
@@ -165,13 +161,22 @@ export class SchedulingService {
               includeDeletedTask: true,
             })
           : await scheduleTargetAccess(manager, projectId, kind, id, userId);
-      const row = (
-        await queryRows<Record<string, unknown>>(
-          manager,
-          `select r.*,r.early_start_date::text as early_start_date,r.early_finish_date::text as early_finish_date,r.late_start_date::text as late_start_date,r.late_finish_date::text as late_finish_date from schedule_results_uuid_rows r join projects_uuid_rows p on p.id=r.project_id where r.project_id=$1 and r.${kind === 'task' ? 'task_id' : 'checklist_entry_id'}=$2 and r.run_id=coalesce($3::uuid,p.current_schedule_run_id)`,
-          [projectId, id, runId ?? null],
-        )
-      )[0];
+      const project = await manager.findOne(Project, {
+        where: { id: projectId },
+        relations: { currentScheduleRun: true },
+        select: { currentScheduleRun: { pkid: true, id: true } },
+      });
+      const currentRunId = runId ?? project?.currentScheduleRun?.id;
+      if (!currentRunId) return null;
+      const result = await manager.findOne(ScheduleResult, {
+        ...scheduleResultRelations,
+        where: {
+          project: { id: projectId },
+          run: { id: currentRunId },
+          ...(kind === 'task' ? { task: { id } } : { checklistEntry: { id } }),
+        },
+      });
+      const row = result ? scheduleResultFields(result) : null;
       if (!row) return null;
       return scheduleResultResponse(
         row,

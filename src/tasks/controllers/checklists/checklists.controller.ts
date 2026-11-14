@@ -1,4 +1,3 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,22 +10,23 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import {
-  UpdateChecklistEntryDto,
-  ReviewNoteDto,
-} from '../../dtos/checklists/update-checklist-entry.dto.js';
+import { ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
-import { ChecklistsService } from '../../services/checklists/checklists.service.js';
 import { ChecklistActionDto } from '../../dtos/checklists/checklist-action.dto.js';
 import {
   ChecklistSubmissionListDto,
   SubmissionHistoryListDto,
 } from '../../dtos/checklists/checklist-history.dto.js';
+import {
+  ReviewNoteDto,
+  UpdateChecklistEntryDto,
+} from '../../dtos/checklists/update-checklist-entry.dto.js';
+import { ChecklistsService } from '../../services/checklists/checklists.service.js';
 
 @Controller('projects/:projectId/checklist/:itemId')
 @UseGuards(SessionGuard)
 export class ChecklistsController {
-  constructor(private readonly service: ChecklistsService) {}
+  constructor(private readonly checklistsService: ChecklistsService) {}
 
   @ApiOperation({ operationId: 'ChecklistController_edit' })
   @Patch()
@@ -34,13 +34,13 @@ export class ChecklistsController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('itemId', ParseUUIDPipe) entryId: string,
     @Req() request: { userId: string },
-    @Body() input: UpdateChecklistEntryDto,
+    @Body() updateChecklistEntryDto: UpdateChecklistEntryDto,
   ) {
-    return this.service.updateChecklistEntry(
+    return this.checklistsService.updateChecklistEntry(
       projectId,
       entryId,
       request.userId,
-      input,
+      updateChecklistEntryDto,
     );
   }
 
@@ -50,13 +50,13 @@ export class ChecklistsController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('itemId', ParseUUIDPipe) entryId: string,
     @Req() request: { userId: string },
-    @Body() input: ReviewNoteDto,
+    @Body() reviewNoteDto: ReviewNoteDto,
   ) {
-    return this.service.saveReviewNote(
+    return this.checklistsService.saveReviewNote(
       projectId,
       entryId,
       request.userId,
-      input,
+      reviewNoteDto,
     );
   }
 
@@ -70,7 +70,7 @@ export class ChecklistsController {
     @Req() request: { userId: string },
     @Query() page: SubmissionHistoryListDto,
   ) {
-    return this.service.submissionHistory(
+    return this.checklistsService.submissionHistory(
       projectId,
       entryId,
       submissionId,
@@ -86,13 +86,13 @@ export class ChecklistsController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('itemId', ParseUUIDPipe) entryId: string,
     @Req() request: { userId: string },
-    @Body() input: ChecklistActionDto,
+    @Body() checklistActionDto: ChecklistActionDto,
   ) {
-    return this.service.applyChecklistAction(
+    return this.checklistsService.applyChecklistAction(
       projectId,
       entryId,
       request.userId,
-      input,
+      checklistActionDto,
     );
   }
 
@@ -104,7 +104,7 @@ export class ChecklistsController {
     @Req() request: { userId: string },
     @Query() page: ChecklistSubmissionListDto,
   ) {
-    return this.service.listChecklistSubmissions(
+    return this.checklistsService.listChecklistSubmissions(
       projectId,
       entryId,
       request.userId,

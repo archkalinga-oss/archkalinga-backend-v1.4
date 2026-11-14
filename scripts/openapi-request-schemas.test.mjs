@@ -3,7 +3,10 @@ import test from 'node:test';
 import ts from 'typescript';
 import { createRequestSchemas } from './openapi-request-schemas.mjs';
 
-function schemas(source) {
+function schemas(
+  source,
+  richDescription = { type: 'string', maxLength: 20000 },
+) {
   const parsed = ts.createSourceFile(
     'fixture.ts',
     source,
@@ -32,7 +35,7 @@ function schemas(source) {
   return createRequestSchemas(classes, {
     call,
     literal,
-    richDescription: { type: 'string', maxLength: 20000 },
+    richDescription,
   });
 }
 
@@ -117,4 +120,22 @@ test('nullable required scheduling fields remain required while omission guards 
     { type: 'string', format: 'uuid' },
     { type: 'null' },
   ]);
+});
+
+test('does not copy creation defaults from a rich-text validator into an explicit patch DTO', () => {
+  const api = schemas(
+    `
+    class Creation { @Validate(TaskDescriptionValidator) description = ''; }
+    class Edit { @ValidateIf((_object, value) => value !== undefined) @Validate(TaskDescriptionValidator) declare description?: JsonValue; }
+  `,
+    { type: 'string', default: '' },
+  );
+  api.reference('Creation');
+  api.reference('Edit');
+  assert.equal(api.schemas.RequestCreation.properties.description.default, '');
+  assert.equal(
+    Object.hasOwn(api.schemas.RequestEdit.properties.description, 'default'),
+    false,
+  );
+  assert.equal(api.schemas.RequestEdit.required, undefined);
 });

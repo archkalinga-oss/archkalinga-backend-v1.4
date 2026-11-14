@@ -1,5 +1,5 @@
-import type { TaskDependency } from '../../entities/task-dependency.entity.js';
 import { requireFound } from '../../../common/errors/domain-error.js';
+import type { TaskDependency } from '../../entities/task-dependency.entity.js';
 
 /** Explicit UUID response projection; relations must be selected by the owning query. */
 export function publicTaskDependencyFields(row: TaskDependency) {

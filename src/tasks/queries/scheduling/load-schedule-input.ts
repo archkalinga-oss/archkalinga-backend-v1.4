@@ -1,26 +1,26 @@
 import type { EntityManager } from 'typeorm';
 import { IsNull } from 'typeorm';
-import { Project } from '../../../projects/entities/project.entity.js';
-import { Task } from '../../entities/task.entity.js';
-import { Checklist } from '../../entities/checklist.entity.js';
-import { ProjectCalendar } from '../../entities/project-calendar.entity.js';
-import { ProjectCalendarException } from '../../entities/project-calendar-exception.entity.js';
-import { TaskDependency } from '../../entities/task-dependency.entity.js';
-import { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
+import { Checklist } from '../../entities/checklist.entity.js';
+import { ProjectCalendarException } from '../../entities/project-calendar-exception.entity.js';
+import { ProjectCalendar } from '../../entities/project-calendar.entity.js';
+import { TaskDependency } from '../../entities/task-dependency.entity.js';
+import { Task } from '../../entities/task.entity.js';
 import type {
-  ScheduleInput,
-  ScheduleTarget,
   DependencyType,
-} from '../../rules/types.js';
+  IScheduleCalculationInput,
+  IScheduleTarget,
+} from '../../rules/scheduling/types.js';
 
 export async function loadScheduleInput(
   manager: EntityManager,
   projectId: string,
-): Promise<{ input: ScheduleInput; revision: number }> {
+): Promise<{ input: IScheduleCalculationInput; revision: number }> {
   const project = requireFound(
     await manager.findOneBy(Project, { id: projectId }),
   );
@@ -74,7 +74,7 @@ export async function loadScheduleInput(
     exceptions.length > 3660
   )
     throw new DomainError('SCHEDULE_GRAPH_LIMIT', 422);
-  const items: ScheduleTarget[] = [
+  const items: IScheduleTarget[] = [
     ...tasks.map((task) => ({
       ...fields(task),
       id: task.id,

@@ -1,18 +1,18 @@
 import { type EntityManager } from 'typeorm';
-import { visibleTasks } from '../tasks/read-tasks.js';
 import { loadProjectProgress } from '../tasks/calculate-project-progress.js';
+import { visibleTasks } from '../tasks/read-tasks.js';
 
-import { filterVisibleTasks } from './filter-task-views.js';
-import { treeItems } from './read-task-tree.js';
-import { checklistBoard } from './read-checklist-board.js';
 import type { ProjectViewDto } from '../../dtos/views/task-view.dto.js';
+import { filterVisibleTasks } from './filter-task-views.js';
+import { checklistBoard } from './read-checklist-board.js';
+import { treeItems } from './read-task-tree.js';
 
 export async function getProjectView(
   manager: EntityManager,
   projectId: string,
   userId: string,
   kind: 'tree' | 'board',
-  input: ProjectViewDto,
+  projectViewDto: ProjectViewDto,
 ) {
   const visible = await visibleTasks(manager, projectId, userId);
   const progress = await loadProjectProgress(manager, projectId);
@@ -21,7 +21,7 @@ export async function getProjectView(
     projectId,
     visible,
     progress,
-    input,
+    projectViewDto,
     kind === 'board',
   );
   if (kind === 'board')
@@ -31,14 +31,17 @@ export async function getProjectView(
       userId,
       filtered,
       progress,
-      input,
+      projectViewDto,
     );
   return {
     items: await treeItems(
       manager,
       projectId,
       visible,
-      filtered.slice(input.offset, input.offset + input.limit),
+      filtered.slice(
+        projectViewDto.offset,
+        projectViewDto.offset + projectViewDto.limit,
+      ),
       progress,
     ),
   };

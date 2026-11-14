@@ -1,12 +1,9 @@
-import { lockActorAndProject } from '../../helpers/transactions/lock-actor-and-project.js';
-import type { ChecklistActionsOperations } from '../../interfaces/providers/checklist-actions.js';
-import type { ChecklistReviewsOperations } from '../../interfaces/providers/checklist-reviews.js';
-import type { ChecklistUpdatesOperations } from '../../interfaces/providers/checklist-updates.js';
-import { CHECKLIST_ACTIONS } from '../../providers/checklists/checklist-actions.provider.js';
-import { CHECKLIST_REVIEWS } from '../../providers/checklists/checklist-reviews.provider.js';
-import { CHECKLIST_UPDATES } from '../../providers/checklists/checklist-updates.provider.js';
+import { lockActorAndProject } from '../shared/lock-actor-and-project.js';
+import { applyChecklistAction } from './apply-checklist-action.js';
+import { saveReviewNote } from './save-review-note.js';
+import { updateChecklistEntry } from './update-checklist-entry.js';
 
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Database } from '../../../database/database.js';
 import type {
   ReviewNoteDto,
@@ -25,30 +22,22 @@ import type {
 
 @Injectable()
 export class ChecklistsService {
-  constructor(
-    private readonly database: Database,
-    @Inject(CHECKLIST_UPDATES)
-    private readonly checklistUpdates: ChecklistUpdatesOperations,
-    @Inject(CHECKLIST_REVIEWS)
-    private readonly checklistReviews: ChecklistReviewsOperations,
-    @Inject(CHECKLIST_ACTIONS)
-    private readonly checklistActions: ChecklistActionsOperations,
-  ) {}
+  constructor(private readonly database: Database) {}
 
   applyChecklistAction(
     projectId: string,
     entryId: string,
     userId: string,
-    input: ChecklistActionDto,
+    checklistActionDto: ChecklistActionDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.checklistActions.applyChecklistAction(
+      return applyChecklistAction(
         manager,
         projectId,
         entryId,
         userId,
-        input,
+        checklistActionDto,
       );
     });
   }
@@ -57,16 +46,16 @@ export class ChecklistsService {
     projectId: string,
     entryId: string,
     userId: string,
-    input: UpdateChecklistEntryDto,
+    updateChecklistEntryDto: UpdateChecklistEntryDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.checklistUpdates.updateChecklistEntry(
+      return updateChecklistEntry(
         manager,
         projectId,
         entryId,
         userId,
-        input,
+        updateChecklistEntryDto,
       );
     });
   }
@@ -75,17 +64,11 @@ export class ChecklistsService {
     projectId: string,
     entryId: string,
     userId: string,
-    input: ReviewNoteDto,
+    reviewNoteDto: ReviewNoteDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.checklistReviews.saveReviewNote(
-        manager,
-        projectId,
-        entryId,
-        userId,
-        input,
-      );
+      return saveReviewNote(manager, projectId, entryId, userId, reviewNoteDto);
     });
   }
 

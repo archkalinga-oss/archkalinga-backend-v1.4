@@ -1,34 +1,40 @@
 import type { EntityManager } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
-import { requireFound } from '../../../common/errors/domain-error.js';
 import {
   findSavedRequestResult,
   saveRequestResult,
 } from '../../../common/request-deduplication/saved-request-results.js';
-import { queryRows } from '../../../database/query.js';
 import type {
   AddDependencyDto,
   ScheduleOverrideDto,
   ScheduleRevisionDto,
 } from '../../dtos/scheduling/scheduling.dto.js';
-import { readProjectScheduleRevision } from '../../helpers/scheduling/read-project-schedule-revision.js';
+import { readProjectScheduleRevision } from '../../queries/scheduling/read-project-schedule-revision.js';
 import {
   assertScheduleEditable,
   requireScheduleAdmin,
   scheduleTargetAccess,
-  type TargetKind,
+  type ScheduleTargetKind,
 } from '../../queries/scheduling/schedule-access.js';
-import { parseCalendarDate } from '../../rules/calendar.js';
+import { requireManager } from '../../queries/shared/access.js';
+import { parseCalendarDate } from '../../rules/scheduling/calendar.js';
 import { recalculateProject } from './recalculate-project.js';
+import {
+  insertScheduleDependency,
+  readScheduleDependency,
+  readScheduleTarget,
+  removeScheduleDependency,
+  saveScheduleTarget,
+} from './schedule-input-records.js';
 
 export async function changeScheduleInputs(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  kind: TargetKind,
+  kind: ScheduleTargetKind,
   id: string,
-  input: ScheduleOverrideDto,
+  scheduleOverrideDto: ScheduleOverrideDto,
 ) {
   const access = await scheduleTargetAccess(
     manager,
@@ -36,8 +42,8 @@ export async function changeScheduleInputs(
     kind,
     id,
     userId,
-    true,
   );
+  requireManager(access);
   const scope = {
     projectId,
     actorUserId: userId,
@@ -45,38 +51,24 @@ export async function changeScheduleInputs(
     scope: kind === 'task' ? ('TASK' as const) : ('CHECKLIST' as const),
     taskId: kind === 'task' ? id : undefined,
     checklistEntryId: kind === 'checklist' ? id : undefined,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: scheduleOverrideDto.idempotencyKey,
   };
-  const replay = await findSavedRequestResult(manager, scope, input);
+  const replay = await findSavedRequestResult(
+    manager,
+    scope,
+    scheduleOverrideDto,
+  );
   if (replay !== undefined) return replay;
   for (const date of [
-    input.earliestStartDate,
-    input.manualStartDate,
-    input.manualFinishDate,
+    scheduleOverrideDto.earliestStartDate,
+    scheduleOverrideDto.manualStartDate,
+    scheduleOverrideDto.manualFinishDate,
   ])
     if (date) parseCalendarDate(date);
   await assertScheduleEditable(manager, projectId, kind, id);
-  const table = kind === 'task' ? 'tasks' : 'checklists';
-  const before = requireFound(
-    (
-      await queryRows<{ revision: number }>(
-        manager,
-        `select *,earliest_start_date::text as earliest_start_date,manual_start_date::text as manual_start_date,manual_finish_date::text as manual_finish_date from ${table}_uuid_rows where id=$1 and project_id=$2`,
-        [id, projectId],
-      )
-    )[0],
-  );
-  assertRevision(before.revision, input.expectedRevision);
-  await manager.query(
-    `update ${table} set duration_days=$1,earliest_start_date=$2,manual_start_date=$3,manual_finish_date=$4,revision=revision+1,updated_at=now() where id=$5`,
-    [
-      input.durationDays,
-      input.earliestStartDate ?? null,
-      input.manualStartDate ?? null,
-      input.manualFinishDate ?? null,
-      id,
-    ],
-  );
+  const before = await readScheduleTarget(manager, projectId, kind, id);
+  assertRevision(before.revision, scheduleOverrideDto.expectedRevision);
+  await saveScheduleTarget(manager, kind, id, scheduleOverrideDto);
   const result = await recalculateProject(
     manager,
     projectId,
@@ -90,18 +82,11 @@ export async function changeScheduleInputs(
     eventType: 'SCHEDULE_OVERRIDE',
     resourceType: kind.toUpperCase(),
     resourceId: id,
-    before: Object.fromEntries(
-      Object.entries(before).map(([key, value]) => [
-        key.replace(/_([a-z])/g, (_match: string, letter: string) =>
-          letter.toUpperCase(),
-        ),
-        value,
-      ]),
-    ),
-    after: input,
-    metadata: { reason: input.reason, ...result },
+    before,
+    after: scheduleOverrideDto,
+    metadata: { reason: scheduleOverrideDto.reason, ...result },
   });
-  await saveRequestResult(manager, scope, input, result);
+  await saveRequestResult(manager, scope, scheduleOverrideDto, result);
   return result;
 }
 
@@ -109,22 +94,22 @@ export async function addDependency(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  kind: TargetKind,
-  input: AddDependencyDto,
+  kind: ScheduleTargetKind,
+  addDependencyDto: AddDependencyDto,
 ) {
   const access = await scheduleTargetAccess(
     manager,
     projectId,
     kind,
-    input.successorId,
+    addDependencyDto.successorId,
     userId,
-    true,
   );
+  requireManager(access);
   await scheduleTargetAccess(
     manager,
     projectId,
     kind,
-    input.predecessorId,
+    addDependencyDto.predecessorId,
     userId,
   );
   const scope = {
@@ -132,32 +117,26 @@ export async function addDependency(
     actorUserId: userId,
     operationName: 'ADD_DEPENDENCY',
     scope: 'PROJECT' as const,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: addDependencyDto.idempotencyKey,
   };
-  const payload = { kind, ...input };
+  const payload = { kind, ...addDependencyDto };
   const replay = await findSavedRequestResult(manager, scope, payload);
   if (replay !== undefined) return replay;
   assertRevision(
     await readProjectScheduleRevision(manager, projectId),
-    input.expectedRevision,
+    addDependencyDto.expectedRevision,
   );
-  await assertScheduleEditable(manager, projectId, kind, input.successorId);
-  const table =
-    kind === 'task' ? 'task_dependencies' : 'checklist_dependencies';
-  const edge = requireFound(
-    (
-      await queryRows<{ id: string }>(
-        manager,
-        `insert into ${table}(project_pkid,predecessor_pkid,successor_pkid,type,lag_days) values((select pkid from projects where id=$1),(select pkid from ${kind === 'task' ? 'tasks' : 'checklists'} where id=$2),(select pkid from ${kind === 'task' ? 'tasks' : 'checklists'} where id=$3),$4,$5) returning id`,
-        [
-          projectId,
-          input.predecessorId,
-          input.successorId,
-          input.type,
-          input.lagDays,
-        ],
-      )
-    )[0],
+  await assertScheduleEditable(
+    manager,
+    projectId,
+    kind,
+    addDependencyDto.successorId,
+  );
+  const edge = await insertScheduleDependency(
+    manager,
+    projectId,
+    kind,
+    addDependencyDto,
   );
   const result = {
     dependencyId: edge.id,
@@ -175,7 +154,7 @@ export async function addDependency(
     eventType: 'DEPENDENCY_ADDED',
     resourceType: 'DEPENDENCY',
     resourceId: edge.id,
-    after: input,
+    after: addDependencyDto,
     metadata: result,
   });
   await saveRequestResult(manager, scope, payload, result);
@@ -186,9 +165,9 @@ export async function deleteDependency(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  kind: TargetKind,
+  kind: ScheduleTargetKind,
   id: string,
-  input: ScheduleRevisionDto,
+  scheduleRevisionDto: ScheduleRevisionDto,
 ) {
   await requireScheduleAdmin(manager, projectId, userId);
   const scope = {
@@ -196,36 +175,27 @@ export async function deleteDependency(
     actorUserId: userId,
     operationName: 'DELETE_DEPENDENCY',
     scope: 'PROJECT' as const,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: scheduleRevisionDto.idempotencyKey,
   };
-  const payload = { kind, id, ...input };
+  const payload = { kind, id, ...scheduleRevisionDto };
   const replay = await findSavedRequestResult(manager, scope, payload);
   if (replay !== undefined) return replay;
   assertRevision(
     await readProjectScheduleRevision(manager, projectId),
-    input.expectedRevision,
+    scheduleRevisionDto.expectedRevision,
   );
-  const table =
-    kind === 'task' ? 'task_dependencies' : 'checklist_dependencies';
-  const edge = requireFound(
-    (
-      await queryRows<{ successor_id: string }>(
-        manager,
-        `select * from ${table}_uuid_rows where id=$1 and project_id=$2`,
-        [id, projectId],
-      )
-    )[0],
-  );
-  await scheduleTargetAccess(
-    manager,
-    projectId,
-    kind,
-    edge.successor_id,
-    userId,
-    true,
+  const edge = await readScheduleDependency(manager, projectId, kind, id);
+  requireManager(
+    await scheduleTargetAccess(
+      manager,
+      projectId,
+      kind,
+      edge.successor_id,
+      userId,
+    ),
   );
   await assertScheduleEditable(manager, projectId, kind, edge.successor_id);
-  await manager.query(`delete from ${table} where id=$1`, [id]);
+  await removeScheduleDependency(manager, kind, id);
   const result = await recalculateProject(
     manager,
     projectId,

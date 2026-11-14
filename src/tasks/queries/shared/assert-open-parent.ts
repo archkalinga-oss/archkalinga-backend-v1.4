@@ -3,7 +3,7 @@ import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import { queryRows } from '../../../database/query.js';
+import { Task } from '../../entities/task.entity.js';
 import { loadProjectProgress } from '../tasks/calculate-project-progress.js';
 
 export async function assertOpenParent(
@@ -19,15 +19,13 @@ export async function assertOpenParent(
     seen.add(current);
     if (progress.tasks.get(current)?.stage === 'DONE')
       throw new DomainError('REOPEN_BEFORE_STRUCTURE_CHANGE');
-    const row: { parent_task_id: string | null } = requireFound(
-      (
-        await queryRows<{ parent_task_id: string | null }>(
-          manager,
-          'select parent_task_id from tasks_uuid_rows where id=$1 and project_id=$2',
-          [current, projectId],
-        )
-      )[0],
+    const row: Task = requireFound(
+      await manager.findOne(Task, {
+        where: { id: current, project: { id: projectId } },
+        relations: { parentTask: true },
+        select: { pkid: true, id: true, parentTask: { pkid: true, id: true } },
+      }),
     );
-    current = row.parent_task_id;
+    current = row.parentTask?.id ?? null;
   }
 }

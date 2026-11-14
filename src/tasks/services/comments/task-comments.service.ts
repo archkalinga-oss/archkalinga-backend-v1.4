@@ -1,8 +1,11 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Database } from '../../../database/database.js';
-import { withTaskActorTransaction } from '../../helpers/transactions/with-task-actor-transaction.js';
-import type { TaskCommentsOperations } from '../../interfaces/providers/task-comments.js';
-import { TASK_COMMENTS } from '../../providers/comments/task-comments.provider.js';
+import { withTaskActorTransaction } from '../shared/with-task-actor-transaction.js';
+import {
+  addTaskComment,
+  listTaskComments,
+  updateTaskComment,
+} from './task-comments.js';
 
 import type {
   AddTaskCommentDto,
@@ -13,26 +16,20 @@ import type { TaskPageDto } from '../../dtos/shared/task-page.dto.js';
 
 @Injectable()
 export class TaskCommentsService {
-  constructor(
-    private readonly db: Database,
-    @Inject(TASK_COMMENTS)
-    private readonly taskComments: TaskCommentsOperations,
-  ) {}
+  constructor(private readonly database: Database) {}
 
   listTaskComments(
     projectId: string,
     taskId: string,
     userId: string,
-    input: TaskPageDto,
+    taskPageDto: TaskPageDto,
   ) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskComments.listTaskComments(
-        manager,
-        projectId,
-        taskId,
-        userId,
-        input,
-      ),
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) =>
+        listTaskComments(manager, projectId, taskId, userId, taskPageDto),
     );
   }
 
@@ -40,16 +37,14 @@ export class TaskCommentsService {
     projectId: string,
     taskId: string,
     userId: string,
-    input: AddTaskCommentDto,
+    addTaskCommentDto: AddTaskCommentDto,
   ) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskComments.addTaskComment(
-        manager,
-        projectId,
-        taskId,
-        userId,
-        input,
-      ),
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) =>
+        addTaskComment(manager, projectId, taskId, userId, addTaskCommentDto),
     );
   }
 
@@ -58,17 +53,21 @@ export class TaskCommentsService {
     taskId: string,
     id: string,
     userId: string,
-    input: UpdateTaskCommentDto,
+    updateTaskCommentDto: UpdateTaskCommentDto,
   ) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskComments.updateTaskComment(
-        manager,
-        projectId,
-        taskId,
-        id,
-        userId,
-        input,
-      ),
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) =>
+        updateTaskComment(
+          manager,
+          projectId,
+          taskId,
+          id,
+          userId,
+          updateTaskCommentDto,
+        ),
     );
   }
 }

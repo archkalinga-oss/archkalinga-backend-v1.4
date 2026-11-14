@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import 'reflect-metadata';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
@@ -101,7 +102,7 @@ beforeAll(async () => {
   )
     throw new Error('Compile application');
   app = await (imported.createApplication as () => Promise<INestApplication>)();
-  await app.init();
+  await startHttpTestApplication(app);
 });
 
 afterAll(async () => {
@@ -1013,8 +1014,8 @@ it('replaces local checklist dependencies without removing dependencies owned by
       successorId: target.body.current.checklist[0].id,
       type: 'FS',
       lagDays: 0,
-    })
-    .expect(201);
+    });
+  expect(linked.status, JSON.stringify(linked.body)).toBe(201);
   const taskId: string = target.body.receipt.taskId;
   const form = await request(app.getHttpServer())
     .get(`/projects/${projectId}/task-submissions/${taskId}`)

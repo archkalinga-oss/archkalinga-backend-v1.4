@@ -1,18 +1,18 @@
+import { In, IsNull, type EntityManager } from 'typeorm';
+import { DomainError } from '../../../common/errors/domain-error.js';
+import {
+  checklistDependencyResponseRelations,
+  publicChecklistDependencyFields,
+} from '../scheduling/public-checklist-dependency-fields.js';
 import {
   publicTaskDependencyFields,
   taskDependencyResponseRelations,
 } from '../scheduling/public-task-dependency-fields.js';
-import {
-  publicChecklistDependencyFields,
-  checklistDependencyResponseRelations,
-} from '../scheduling/public-checklist-dependency-fields.js';
-import { DomainError } from '../../../common/errors/domain-error.js';
-import { In, IsNull, type EntityManager } from 'typeorm';
 import { visibleTasks } from '../tasks/read-tasks.js';
 
+import { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 import { Checklist } from '../../entities/checklist.entity.js';
 import { TaskDependency } from '../../entities/task-dependency.entity.js';
-import { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 
 export async function getProjectDependencies(
   manager: EntityManager,
@@ -29,7 +29,7 @@ export async function getProjectDependencies(
           task: { id: In(visible) },
           deletedAt: IsNull(),
         },
-        select: { id: true },
+        select: { pkid: true, id: true },
       })
     : [];
   const tasks = visible.length

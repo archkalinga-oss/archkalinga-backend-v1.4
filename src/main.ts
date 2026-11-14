@@ -1,5 +1,5 @@
 import { registerRequestBodyParsers } from './common/http/request-body-parsers.js';
-import { taskSubmissionLimits } from './tasks/services/creation/task-submission-limits.js';
+import { readTaskSubmissionLimits } from './tasks/services/shared/read-task-submission-limits.js';
 import { PublicResponseInterceptor } from './common/serializers/public-response.interceptor.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -29,7 +29,7 @@ export async function createApplication(): Promise<NestExpressApplication> {
   app.use(cookieParser());
   registerRequestBodyParsers(
     app,
-    taskSubmissionLimits().TASK_SUBMISSION_MAX_JSON_BYTES,
+    readTaskSubmissionLimits().TASK_SUBMISSION_MAX_JSON_BYTES,
   );
   app.use((_request: Request, response: Response, next: NextFunction) => {
     response.locals.requestId = randomUUID();

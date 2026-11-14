@@ -1,5 +1,5 @@
+import { Type } from 'class-transformer';
 import {
-  ValidateIf,
   IsIn,
   IsInt,
   IsString,
@@ -8,9 +8,9 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
 export class ChecklistPlacementDto {
   @ValidateIf((_object: object, value: unknown) => value !== null)

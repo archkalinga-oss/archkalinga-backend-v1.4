@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { decideTaskAssignment } from '../src/tasks/rules/task-assignment-transitions.js';
+import { decideTaskAssignment } from '../src/tasks/rules/tasks/task-assignment-transitions.js';
 
 it('activates responsibility only on explicit acceptance of a pending request', () => {
   expect(decideTaskAssignment('PENDING', 'ACCEPT')).toBe('ACCEPTED');

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { assertBranchDates } from '../src/tasks/rules/validate-branch-dates.js';
+import { assertBranchDates } from '../src/tasks/rules/scheduling/validate-branch-dates.js';
 
 it('allows inclusive parent boundaries and omitted branch dates', () => {
   expect(() =>

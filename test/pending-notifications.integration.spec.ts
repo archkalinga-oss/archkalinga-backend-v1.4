@@ -9,7 +9,7 @@ import { WorkspaceInvitationsService } from '../src/workspaces/services/invitati
 import { ProjectInvitationsService } from '../src/projects/services/invitations.service.js';
 import { NotificationsService } from '../src/notifications/services/notifications.service.js';
 import { NotificationQueryDto } from '../src/notifications/dtos/notification-query.dto.js';
-import { saveAssignmentRequests } from '../src/tasks/services/updates/save-assignment-requests.js';
+import { saveAssignmentRequests } from '../src/tasks/services/tasks/save-assignment-requests.js';
 import { deliverInbox } from '../src/notifications/deliver-inbox.js';
 import { recordActivityAndQueueDelivery } from '../src/activity/record-activity.js';
 import { serializeOperationResponse } from '../src/common/serializers/serialize-response.js';

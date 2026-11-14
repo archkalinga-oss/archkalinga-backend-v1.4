@@ -1,9 +1,7 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
   Get,
-  Inject,
   Param,
   ParseUUIDPipe,
   Post,
@@ -12,25 +10,25 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
-import { SchedulePlanningService } from '../../services/scheduling/schedule-planning.service.js';
-import { SchedulingService } from '../../services/scheduling/scheduling.service.js';
 import {
-  ChangePlanningDto,
   ChangeCalendarDto,
+  ChangePlanningDto,
+  RestoreScheduleOverrideDto,
   ScheduleGanttDto,
   ScheduleOverrideListDto,
-  RestoreScheduleOverrideDto,
 } from '../../dtos/scheduling/schedule-planning.dto.js';
 import { ScheduleRevisionDto } from '../../dtos/scheduling/scheduling.dto.js';
+import { SchedulePlanningService } from '../../services/scheduling/schedule-planning.service.js';
+import { SchedulingService } from '../../services/scheduling/scheduling.service.js';
 
 @Controller('projects/:projectId/schedule')
 @UseGuards(SessionGuard)
 export class SchedulePlanningController {
   constructor(
-    @Inject(SchedulePlanningService)
-    private readonly service: SchedulePlanningService,
-    @Inject(SchedulingService) private readonly scheduling: SchedulingService,
+    private readonly schedulePlanningService: SchedulePlanningService,
+    private readonly schedulingService: SchedulingService,
   ) {}
 
   @ApiOperation({ operationId: 'SchedulePlanningController_planning' })
@@ -38,9 +36,13 @@ export class SchedulePlanningController {
   planning(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Body() input: ChangePlanningDto,
+    @Body() changePlanningDto: ChangePlanningDto,
   ) {
-    return this.service.planning(projectId, request.userId, input);
+    return this.schedulePlanningService.planning(
+      projectId,
+      request.userId,
+      changePlanningDto,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulePlanningController_currentCalendar' })
@@ -49,7 +51,10 @@ export class SchedulePlanningController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
   ) {
-    return this.service.currentCalendar(projectId, request.userId);
+    return this.schedulePlanningService.currentCalendar(
+      projectId,
+      request.userId,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulePlanningController_calendar' })
@@ -57,9 +62,13 @@ export class SchedulePlanningController {
   calendar(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Body() input: ChangeCalendarDto,
+    @Body() changeCalendarDto: ChangeCalendarDto,
   ) {
-    return this.service.calendar(projectId, request.userId, input);
+    return this.schedulePlanningService.calendar(
+      projectId,
+      request.userId,
+      changeCalendarDto,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulePlanningController_calculate' })
@@ -67,12 +76,12 @@ export class SchedulePlanningController {
   calculate(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Body() input: ScheduleRevisionDto,
+    @Body() scheduleRevisionDto: ScheduleRevisionDto,
   ) {
-    return this.scheduling.recalculateSchedule(
+    return this.schedulingService.recalculateSchedule(
       projectId,
       request.userId,
-      input,
+      scheduleRevisionDto,
     );
   }
 
@@ -83,7 +92,11 @@ export class SchedulePlanningController {
     @Param('runId', ParseUUIDPipe) runId: string,
     @Req() request: { userId: string },
   ) {
-    return this.service.getScheduleRun(projectId, request.userId, runId);
+    return this.schedulePlanningService.getScheduleRun(
+      projectId,
+      request.userId,
+      runId,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulingController_gantt' })
@@ -91,9 +104,13 @@ export class SchedulePlanningController {
   getGantt(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Query() input: ScheduleGanttDto,
+    @Query() scheduleGanttDto: ScheduleGanttDto,
   ) {
-    return this.service.getGantt(projectId, request.userId, input);
+    return this.schedulePlanningService.getGantt(
+      projectId,
+      request.userId,
+      scheduleGanttDto,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulingController_overrides' })
@@ -101,9 +118,13 @@ export class SchedulePlanningController {
   listScheduleOverrides(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Query() input: ScheduleOverrideListDto,
+    @Query() scheduleOverrideListDto: ScheduleOverrideListDto,
   ) {
-    return this.service.listScheduleOverrides(projectId, request.userId, input);
+    return this.schedulePlanningService.listScheduleOverrides(
+      projectId,
+      request.userId,
+      scheduleOverrideListDto,
+    );
   }
 
   @ApiOperation({ operationId: 'ScheduleItemsController_restore' })
@@ -112,13 +133,13 @@ export class SchedulePlanningController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('eventId', ParseUUIDPipe) eventId: string,
     @Req() request: { userId: string },
-    @Body() input: RestoreScheduleOverrideDto,
+    @Body() restoreScheduleOverrideDto: RestoreScheduleOverrideDto,
   ) {
-    return this.service.restoreScheduleOverride(
+    return this.schedulePlanningService.restoreScheduleOverride(
       projectId,
       request.userId,
       eventId,
-      input,
+      restoreScheduleOverrideDto,
     );
   }
 }

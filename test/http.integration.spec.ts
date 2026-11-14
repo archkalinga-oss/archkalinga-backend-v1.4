@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import 'reflect-metadata';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
@@ -25,7 +26,7 @@ beforeAll(async () => {
   )
     throw new Error('Compile the application before HTTP tests');
   app = await (imported.createApplication as () => Promise<INestApplication>)();
-  await app.init();
+  await startHttpTestApplication(app);
 });
 
 afterAll(async () => {

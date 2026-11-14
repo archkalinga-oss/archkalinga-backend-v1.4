@@ -1,4 +1,3 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -10,17 +9,20 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
-import { TaskAssignmentConsentService } from '../../services/updates/task-assignment-consent.service.js';
 import {
   TaskAssignmentDecisionDto,
   TaskAssignmentListDto,
-} from '../../dtos/updates/task-assignment-decision.dto.js';
+} from '../../dtos/tasks/task-assignment-decision.dto.js';
+import { TaskAssignmentConsentService } from '../../services/tasks/task-assignment-consent.service.js';
 
 @Controller('projects/:projectId')
 @UseGuards(SessionGuard)
 export class TaskAssignmentConsentController {
-  constructor(private readonly service: TaskAssignmentConsentService) {}
+  constructor(
+    private readonly taskAssignmentConsentService: TaskAssignmentConsentService,
+  ) {}
 
   @ApiOperation({
     operationId: 'TaskAssignmentConsentController_list',
@@ -31,9 +33,13 @@ export class TaskAssignmentConsentController {
   list(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Req() request: { userId: string },
-    @Query() input: TaskAssignmentListDto,
+    @Query() taskAssignmentListDto: TaskAssignmentListDto,
   ) {
-    return this.service.list(projectId, request.userId, input);
+    return this.taskAssignmentConsentService.list(
+      projectId,
+      request.userId,
+      taskAssignmentListDto,
+    );
   }
 
   @ApiOperation({
@@ -46,8 +52,13 @@ export class TaskAssignmentConsentController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
-    @Body() input: TaskAssignmentDecisionDto,
+    @Body() taskAssignmentDecisionDto: TaskAssignmentDecisionDto,
   ) {
-    return this.service.decide(projectId, taskId, request.userId, input);
+    return this.taskAssignmentConsentService.decide(
+      projectId,
+      taskId,
+      request.userId,
+      taskAssignmentDecisionDto,
+    );
   }
 }

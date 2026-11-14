@@ -1,20 +1,20 @@
-import { TaskScheduleDto } from './task-schedule.dto.js';
 import { Transform } from 'class-transformer';
 import {
-  Validate,
-  IsString,
-  Length,
-  IsOptional,
-  IsUUID,
-  ValidateIf,
-  IsArray,
   ArrayMaxSize,
+  IsArray,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Validate,
+  ValidateIf,
 } from 'class-validator';
+import type { JsonValue } from '../../../database/interfaces/json-value.js';
 import {
   TaskDescriptionValidator,
   normalizeTaskDescription,
 } from './task-description.js';
-import type { JsonValue } from '../../../database/interfaces/json-value.js';
+import { TaskScheduleDto } from './task-schedule.dto.js';
 
 export class TaskDetailsDto extends TaskScheduleDto {
   @Transform(({ value }: { value: unknown }) =>

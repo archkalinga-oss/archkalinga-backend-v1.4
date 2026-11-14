@@ -1,4 +1,3 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,20 +10,21 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
-import { TasksService } from '../../services/tasks.service.js';
+import { TaskListDto } from '../../dtos/tasks/task-list.dto.js';
 import {
+  AddChecklistEntryDto,
   AssignTaskDto,
   ChangeTaskReporteeDto,
   UpdateTaskDto,
-  AddChecklistEntryDto,
-} from '../../dtos/updates/task-mutation.dto.js';
-import { TaskListDto } from '../../dtos/tasks/task-list.dto.js';
+} from '../../dtos/tasks/task-mutation.dto.js';
+import { TasksService } from '../../services/tasks/tasks.service.js';
 
 @Controller('projects/:projectId')
 @UseGuards(SessionGuard)
 export class TasksController {
-  constructor(private readonly service: TasksService) {}
+  constructor(private readonly tasksService: TasksService) {}
 
   @ApiOperation({ operationId: 'WorkController_list' })
   @Get('tasks')
@@ -33,7 +33,7 @@ export class TasksController {
     @Req() request: { userId: string },
     @Query() page: TaskListDto,
   ) {
-    return this.service.listTasks(projectId, request.userId, page);
+    return this.tasksService.listTasks(projectId, request.userId, page);
   }
 
   @ApiOperation({ operationId: 'WorkController_detail' })
@@ -43,7 +43,7 @@ export class TasksController {
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
   ) {
-    return this.service.getTask(projectId, taskId, request.userId);
+    return this.tasksService.getTask(projectId, taskId, request.userId);
   }
 
   @ApiOperation({ operationId: 'WorkController_edit' })
@@ -52,9 +52,14 @@ export class TasksController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
-    @Body() input: UpdateTaskDto,
+    @Body() updateTaskDto: UpdateTaskDto,
   ) {
-    return this.service.updateTask(projectId, taskId, request.userId, input);
+    return this.tasksService.updateTask(
+      projectId,
+      taskId,
+      request.userId,
+      updateTaskDto,
+    );
   }
 
   @ApiOperation({ operationId: 'WorkController_assign' })
@@ -63,9 +68,14 @@ export class TasksController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
-    @Body() input: AssignTaskDto,
+    @Body() assignTaskDto: AssignTaskDto,
   ) {
-    return this.service.assignTask(projectId, taskId, request.userId, input);
+    return this.tasksService.assignTask(
+      projectId,
+      taskId,
+      request.userId,
+      assignTaskDto,
+    );
   }
 
   @ApiOperation({ operationId: 'WorkController_reportee' })
@@ -74,13 +84,13 @@ export class TasksController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
-    @Body() input: ChangeTaskReporteeDto,
+    @Body() changeTaskReporteeDto: ChangeTaskReporteeDto,
   ) {
-    return this.service.changeTaskReportee(
+    return this.tasksService.changeTaskReportee(
       projectId,
       taskId,
       request.userId,
-      input,
+      changeTaskReporteeDto,
     );
   }
 
@@ -90,13 +100,13 @@ export class TasksController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: { userId: string },
-    @Body() input: AddChecklistEntryDto,
+    @Body() addChecklistEntryDto: AddChecklistEntryDto,
   ) {
-    return this.service.addChecklistEntry(
+    return this.tasksService.addChecklistEntry(
       projectId,
       taskId,
       request.userId,
-      input,
+      addChecklistEntryDto,
     );
   }
 }
