@@ -1,11 +1,11 @@
-import type { TaskDocument } from '../../documents/entities/task-document.entity.js';
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { ChecklistSubmission } from './checklist-submission.entity.js';
-import type { Project } from '../../projects/entities/project.entity.js';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { TaskDocumentAttachment } from '../../documents/entities/task-document-attachment.entity.js';
 import type { TaskDocumentRevision } from '../../documents/entities/task-document-revision.entity.js';
+import type { TaskDocument } from '../../documents/entities/task-document.entity.js';
+import type { Project } from '../../projects/entities/project.entity.js';
+import type { ChecklistSubmission } from './checklist-submission.entity.js';
 
 /** One mapped row in checklist_submission_evidence; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'checklist_submission_evidence' })

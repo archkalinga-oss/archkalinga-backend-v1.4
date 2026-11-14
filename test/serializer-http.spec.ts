@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import { User } from '../src/users/entities/user.entity.js';
 import 'reflect-metadata';
 import { Controller, Get, Module } from '@nestjs/common';
@@ -118,7 +119,7 @@ beforeAll(async () => {
   app = await NestFactory.create(SerializerFixtureModule, { logger: false });
   app.useGlobalInterceptors(new PublicResponseInterceptor());
   app.useGlobalFilters(new ErrorFilter());
-  await app.init();
+  await startHttpTestApplication(app);
 });
 
 afterAll(async () => {

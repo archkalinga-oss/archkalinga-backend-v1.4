@@ -1,25 +1,25 @@
-import {
-  publicChecklistSubmissionFields,
-  checklistSubmissionResponseRelations,
-} from './public-checklist-submission-fields.js';
-import {
-  publicChecklistReviewNoteFields,
-  checklistReviewNoteResponseRelations,
-} from './public-checklist-review-note-fields.js';
 import type { EntityManager } from 'typeorm';
-import { Checklist } from '../../entities/checklist.entity.js';
-import { ChecklistSubmission } from '../../entities/checklist-submission.entity.js';
-import { ChecklistReviewNote } from '../../entities/checklist-review-note.entity.js';
-import { queryRows } from '../../../database/query.js';
 import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import { requireTaskAccess } from '../shared/access.js';
 import type {
   ChecklistSubmissionListDto,
   SubmissionHistoryListDto,
 } from '../../dtos/checklists/checklist-history.dto.js';
+import { ChecklistReviewNote } from '../../entities/checklist-review-note.entity.js';
+import { ChecklistSubmissionEvidence } from '../../entities/checklist-submission-evidence.entity.js';
+import { ChecklistSubmission } from '../../entities/checklist-submission.entity.js';
+import { Checklist } from '../../entities/checklist.entity.js';
+import { requireTaskAccess } from '../shared/access.js';
+import {
+  checklistReviewNoteResponseRelations,
+  publicChecklistReviewNoteFields,
+} from './public-checklist-review-note-fields.js';
+import {
+  checklistSubmissionResponseRelations,
+  publicChecklistSubmissionFields,
+} from './public-checklist-submission-fields.js';
 
 async function authorizeHistory(
   manager: EntityManager,
@@ -51,22 +51,42 @@ async function evidencePage(
   id: string,
   page: SubmissionHistoryListDto,
 ) {
-  return queryRows<{
-    id: string;
-    projectId: string;
-    submissionId: string;
-    documentId: string;
-    attachmentId: string | null;
-    definitionRevisionId: string;
-    displayName: string;
-    fileName: string | null;
-    createdAt: Date;
-    fileAvailable: boolean;
-  }>(
-    manager,
-    `select e.id,e.project_id as "projectId",e.submission_id as "submissionId",e.document_id as "documentId",e.attachment_id as "attachmentId",e.definition_revision_id as "definitionRevisionId",e.display_name as "displayName",e.file_name as "fileName",e.created_at as "createdAt",(e.attachment_id is not null and a.tombstoned_at is null and d.deleted_at is null) as "fileAvailable" from checklist_submission_evidence_uuid_rows e join task_documents_uuid_rows d on d.id=e.document_id left join task_document_attachments_uuid_rows a on a.id=e.attachment_id where e.submission_id=$1 order by e.created_at,e.id limit $2 offset $3`,
-    [id, page.limit, page.offset],
-  );
+  const rows = await manager.find(ChecklistSubmissionEvidence, {
+    where: { submission: { id } },
+    relations: {
+      project: true,
+      submission: true,
+      document: true,
+      attachment: true,
+      definitionRevision: true,
+    },
+    select: {
+      project: { pkid: true, id: true },
+      submission: { pkid: true, id: true },
+      document: { pkid: true, id: true, deletedAt: true },
+      attachment: { pkid: true, id: true, tombstonedAt: true },
+      definitionRevision: { pkid: true, id: true },
+    },
+    order: { createdAt: 'ASC', id: 'ASC' },
+    take: page.limit,
+    skip: page.offset,
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    projectId: requireFound(row.project).id,
+    submissionId: requireFound(row.submission).id,
+    documentId: requireFound(row.document).id,
+    attachmentId: row.attachment?.id ?? null,
+    definitionRevisionId: requireFound(row.definitionRevision).id,
+    displayName: row.displayName,
+    fileName: row.fileName,
+    createdAt: row.createdAt,
+    fileAvailable: Boolean(
+      row.attachment &&
+      !row.attachment.tombstonedAt &&
+      !row.document?.deletedAt,
+    ),
+  }));
 }
 
 async function notePage(
@@ -76,7 +96,7 @@ async function notePage(
 ) {
   const notes = await manager.find(ChecklistReviewNote, {
     ...checklistReviewNoteResponseRelations,
-    where: { submission: { id: id } },
+    where: { submission: { id } },
     order: { createdAt: 'ASC', id: 'ASC' },
     skip: page.offset,
     take: page.limit,

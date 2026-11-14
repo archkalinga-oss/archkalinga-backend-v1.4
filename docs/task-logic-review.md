@@ -6,7 +6,7 @@ Four confirmed P2 inconsistencies remain in the current task module. They affect
 
 ## 1. Deleted checklist work can still be branched
 
-**P2 — `src/tasks/services/structure/branch-checklist-entry.ts:39–49`.** The branch query loads a checklist item by UUID/project without filtering `deletedAt`, and the subsequent state guards do not reject deleted items. `Checklist.deletedAt` is an ordinary nullable column, so TypeORM does not automatically exclude it. Both standalone branching and wizard `branchFrom` share this implementation. In contrast, checklist edits, workflow commands and scheduling target access reject deleted items.
+**P2 — `src/tasks/services/tasks/branch-checklist-entry.ts:39–49`.** The branch query loads a checklist item by UUID/project without filtering `deletedAt`, and the subsequent state guards do not reject deleted items. `Checklist.deletedAt` is an ordinary nullable column, so TypeORM does not automatically exclude it. Both standalone branching and wizard `branchFrom` share this implementation. In contrast, checklist edits, workflow commands and scheduling target access reject deleted items.
 
 Compiled HTTP reproduction, repeated for each branch path:
 
@@ -19,7 +19,7 @@ This creates active child work from a source that has disappeared from task deta
 
 ## 2. Placement changes sibling ranks without advancing their revisions
 
-**P2 — `src/tasks/workflows/apply-checklist-action.ts:234–240`.** `resolveRank` rewrites sibling ranks using `update checklists set rank=...` without changing sibling `revision` or `updated_at`. Only the explicitly moved entry gets its revision advanced later. However, checklist definition PATCH accepts rank changes guarded by the item's revision.
+**P2 — `src/tasks/services/checklists/apply-checklist-action.ts:234–240`.** `resolveRank` rewrites sibling ranks using `update checklists set rank=...` without changing sibling `revision` or `updated_at`. Only the explicitly moved entry gets its revision advanced later. However, checklist definition PATCH accepts rank changes guarded by the item's revision.
 
 Compiled HTTP reproduction:
 

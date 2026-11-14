@@ -1,17 +1,19 @@
+import { randomUUID } from 'node:crypto';
 import 'reflect-metadata';
 import { expect, it } from 'vitest';
-import { randomUUID } from 'node:crypto';
-import { taskSubmissionPayload } from '../src/tasks/controllers/creation/task-submission-payload.js';
+import {
+  readTaskCreationPayload,
+  readTaskEditPayload,
+} from '../src/tasks/controllers/shared/task-form-payload.js';
 
 it('preserves omitted nested edit fields while retaining explicit empty lists', async () => {
-  const input = await taskSubmissionPayload(
+  const input = await readTaskEditPayload(
     {
       idempotencyKey: randomUUID(),
       expectedRevision: 1,
       task: { title: 'Changed', assigneeMembershipIds: [] },
     },
     false,
-    true,
   );
   expect(input).toEqual({
     idempotencyKey: input.idempotencyKey,
@@ -30,10 +32,10 @@ it('requires a title for creation and validates optional wizard UUIDs, dates and
     { title: 'Task', manualStartDate: '2026-02-30' },
   ]) {
     await expect(
-      taskSubmissionPayload({ idempotencyKey: randomUUID(), task }, false),
+      readTaskCreationPayload({ idempotencyKey: randomUUID(), task }, false),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   }
-  const created = await taskSubmissionPayload(
+  const created = await readTaskCreationPayload(
     { idempotencyKey: randomUUID(), task: { title: 'Minimal task' } },
     false,
   );
@@ -50,17 +52,16 @@ it('rejects numeric identities and derived state in edit requests', async () => 
     { task: null },
   ]) {
     await expect(
-      taskSubmissionPayload(
+      readTaskEditPayload(
         { idempotencyKey: randomUUID(), expectedRevision: 1, ...extra },
         false,
-        true,
       ),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   }
 });
 
 it('allows nullable schedule boundaries to be cleared without defaulting other fields', async () => {
-  const input = await taskSubmissionPayload(
+  const input = await readTaskEditPayload(
     {
       idempotencyKey: randomUUID(),
       expectedRevision: 1,
@@ -71,7 +72,6 @@ it('allows nullable schedule boundaries to be cleared without defaulting other f
       },
     },
     false,
-    true,
   );
   expect(input.task).toEqual({
     manualStartDate: null,
@@ -91,16 +91,16 @@ it('accepts the same one-task form shape for root and branch creation and editin
     taskDependencies: [],
   };
   const source = { checklistItemId: randomUUID(), expectedRevision: 2 };
-  const parent = await taskSubmissionPayload(
+  const parent = await readTaskCreationPayload(
     { idempotencyKey: randomUUID(), ...form },
     false,
   );
-  const branch = await taskSubmissionPayload(
+  const branch = await readTaskCreationPayload(
     { idempotencyKey: randomUUID(), ...form, branchFrom: source },
     false,
   );
   expect(branch.task).toEqual(parent.task);
-  const edit = await taskSubmissionPayload(
+  const edit = await readTaskEditPayload(
     {
       idempotencyKey: randomUUID(),
       expectedRevision: 1,
@@ -108,7 +108,6 @@ it('accepts the same one-task form shape for root and branch creation and editin
       branchFrom: source,
     },
     false,
-    true,
   );
   expect(edit.branchFrom).toEqual(source);
 });
@@ -135,18 +134,18 @@ it('rejects nested tasks, change requests, workflow decisions and calculated dat
       task: { title: 'Task' },
       ...fields,
     };
-    await expect(taskSubmissionPayload(form, false)).rejects.toMatchObject({
+    await expect(readTaskCreationPayload(form, false)).rejects.toMatchObject({
       code: 'VALIDATION_FAILED',
     });
     await expect(
-      taskSubmissionPayload({ ...form, expectedRevision: 1 }, false, true),
+      readTaskEditPayload({ ...form, expectedRevision: 1 }, false),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   }
 });
 
 it('accepts app user UUIDs and rejects mixed or numeric assignee identities', async () => {
   const userId = randomUUID();
-  const create = await taskSubmissionPayload(
+  const create = await readTaskCreationPayload(
     {
       idempotencyKey: randomUUID(),
       task: { title: 'Task', assigneeUserIds: [userId] },
@@ -159,6 +158,24 @@ it('accepts app user UUIDs and rejects mixed or numeric assignee identities', as
     { title: 'Task', assigneeUserIds: [userId], assigneeMembershipIds: [] },
   ])
     await expect(
-      taskSubmissionPayload({ idempotencyKey: randomUUID(), task }, false),
+      readTaskCreationPayload({ idempotencyKey: randomUUID(), task }, false),
     ).rejects.toMatchObject({ status: 400 });
+});
+
+it('keeps document, checklist and dependency omissions without copying creation defaults', async () => {
+  const id = randomUUID();
+  const input = await readTaskEditPayload(
+    {
+      idempotencyKey: randomUUID(),
+      expectedRevision: 1,
+      starterDocuments: [{ id, expectedRevision: 1 }],
+      checklists: [{ id, expectedRevision: 1 }],
+      dependencies: [{ predecessor: 'first', successor: 'second', type: 'FS' }],
+    },
+    false,
+  );
+  expect(input).not.toHaveProperty('task');
+  expect(input.starterDocuments?.[0]).not.toHaveProperty('description');
+  expect(input.checklists?.[0]).not.toHaveProperty('description');
+  expect(input.dependencies?.[0]).not.toHaveProperty('lagDays');
 });

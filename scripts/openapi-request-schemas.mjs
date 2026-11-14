@@ -96,8 +96,11 @@ export function createRequestSchemas(
         schema.anyOf?.length === 2 && schema.anyOf[1].type === 'null';
       if (inheritedNullable) schema = structuredClone(schema.anyOf[0]);
       const custom = call(member, 'Validate');
-      if (custom?.arguments[0]?.getText() === 'TaskDescriptionValidator')
+      if (custom?.arguments[0]?.getText() === 'TaskDescriptionValidator') {
         schema = structuredClone(richDescription);
+        // A validator describes accepted values; defaults come from the DTO itself.
+        if (!member.initializer) delete schema.default;
+      }
       const array = call(member, 'IsArray') || schema.type === 'array';
       const target = array ? (schema.items ??= {}) : schema;
       if (array) schema.type = 'array';

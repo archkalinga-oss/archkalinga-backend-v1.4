@@ -1,11 +1,11 @@
-import 'reflect-metadata';
-import { expect, it } from 'vitest';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { TaskSubmissionDetailsDto } from '../creation/task-submission.dto.js';
+import 'reflect-metadata';
+import { expect, it } from 'vitest';
+import { TaskSubmissionDetailsDto } from '../tasks/task-submission.dto.js';
 import {
-  validTaskDescription,
   normalizeTaskDescription,
+  validTaskDescription,
 } from './task-description.js';
 
 it('accepts plain and bounded rich descriptions with marks and default content', () => {

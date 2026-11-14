@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -35,7 +36,7 @@ beforeAll(async () => {
   )
     throw new Error('BUILD_REQUIRED');
   app = await (imported.createApplication as () => Promise<INestApplication>)();
-  await app.init();
+  await startHttpTestApplication(app);
   await database.source.query(
     'insert into users(id,email,display_name,password_hash,email_verified_at) values($1,$2,$3,$4,now())',
     [user, `${user}@example.test`, 'HTTP task owner', 'unused'],

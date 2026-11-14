@@ -1,8 +1,8 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { Project } from '../../projects/entities/project.entity.js';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { ProjectStatus } from '../../projects/entities/project-status.entity.js';
+import type { Project } from '../../projects/entities/project.entity.js';
 import type { Task } from './task.entity.js';
 
 /** One mapped row in checklists; reviewed SQL migrations own constraints and defaults. */

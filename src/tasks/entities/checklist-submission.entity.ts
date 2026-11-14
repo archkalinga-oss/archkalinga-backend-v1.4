@@ -1,9 +1,9 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { Checklist } from './checklist.entity.js';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { Project } from '../../projects/entities/project.entity.js';
 import type { User } from '../../users/entities/user.entity.js';
+import type { Checklist } from './checklist.entity.js';
 
 /** One mapped row in checklist_submissions; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'checklist_submissions' })

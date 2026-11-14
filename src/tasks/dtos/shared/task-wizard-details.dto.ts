@@ -1,13 +1,13 @@
 import {
+  ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsInt,
   IsString,
   IsUUID,
-  ArrayMaxSize,
-  ArrayUnique,
   Length,
-  Min,
   Max,
+  Min,
   ValidateIf,
 } from 'class-validator';
 import { TaskDetailsDto } from './task-details.dto.js';

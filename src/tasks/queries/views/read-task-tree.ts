@@ -1,18 +1,18 @@
 import { In, type EntityManager } from 'typeorm';
-import type { Task } from '../../entities/task.entity.js';
-import { TaskAssignee } from '../../entities/task-assignee.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
-import { Project } from '../../../projects/entities/project.entity.js';
-import { queryRows } from '../../../database/query.js';
 import { requireFound } from '../../../common/errors/domain-error.js';
-import type { loadProjectProgress } from '../tasks/calculate-project-progress.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { User } from '../../../users/entities/user.entity.js';
+import { ScheduleResult } from '../../entities/schedule-result.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import type { Task } from '../../entities/task.entity.js';
+import type { IProjectProgress } from '../../interfaces/project-progress.interface.js';
 
 export async function treeItems(
   manager: EntityManager,
   projectId: string,
   visible: Task[],
   page: Task[],
-  progress: Awaited<ReturnType<typeof loadProjectProgress>>,
+  progress: IProjectProgress,
 ) {
   if (!page.length) return [];
   const ids = page.map((task) => task.id);
@@ -34,7 +34,7 @@ export async function treeItems(
   ];
   const people = await manager.find(User, {
     where: { id: In(userIds) },
-    select: { id: true, displayName: true },
+    select: { pkid: true, id: true, displayName: true },
   });
   const project = requireFound(
     await manager.findOne(Project, {
@@ -43,14 +43,28 @@ export async function treeItems(
       where: { id: projectId },
     }),
   );
-  const dates =
-    (project.currentScheduleRun?.id ?? null)
-      ? await queryRows<{ taskId: string; startDate: string; endDate: string }>(
-          manager,
-          `select task_id as "taskId",early_start_date as "startDate",early_finish_date as "endDate" from schedule_results_uuid_rows where project_id=$1 and run_id=$2 and task_id=any($3::uuid[])`,
-          [projectId, project.currentScheduleRun?.id ?? null, ids],
-        )
-      : [];
+  const dates = project.currentScheduleRun
+    ? (
+        await manager.find(ScheduleResult, {
+          where: {
+            project: { id: projectId },
+            run: { id: project.currentScheduleRun.id },
+            task: { id: In(ids) },
+          },
+          relations: { task: true },
+          select: {
+            pkid: true,
+            task: { pkid: true, id: true },
+            earlyStartDate: true,
+            earlyFinishDate: true,
+          },
+        })
+      ).map((row) => ({
+        taskId: requireFound(row.task).id,
+        startDate: row.earlyStartDate,
+        endDate: row.earlyFinishDate,
+      }))
+    : [];
   return page.map((task) => {
     const parent = visible.find(
       (candidate) => candidate.id === (task.parentTask?.id ?? null),

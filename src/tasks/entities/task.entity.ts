@@ -1,11 +1,11 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { JsonValue } from '../../database/interfaces/json-value.js';
-import type { Project } from '../../projects/entities/project.entity.js';
 import type { ProjectPriority } from '../../projects/entities/project-priority.entity.js';
 import type { ProjectSeverity } from '../../projects/entities/project-severity.entity.js';
 import type { ProjectTaskType } from '../../projects/entities/project-task-type.entity.js';
+import type { Project } from '../../projects/entities/project.entity.js';
 import type { User } from '../../users/entities/user.entity.js';
 
 /** One mapped row in tasks; reviewed SQL migrations own constraints and defaults. */

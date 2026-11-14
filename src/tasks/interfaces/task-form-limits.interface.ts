@@ -1,0 +1,6 @@
+export interface ITaskFormLimits {
+  TASK_SUBMISSION_MAX_CHECKLISTS: number;
+  TASK_SUBMISSION_MAX_FILES: number;
+  TASK_SUBMISSION_MAX_FILE_BYTES: number;
+  TASK_SUBMISSION_MAX_JSON_BYTES: number;
+}

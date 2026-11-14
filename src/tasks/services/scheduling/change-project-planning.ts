@@ -6,18 +6,17 @@ import {
   findSavedRequestResult,
   saveRequestResult,
 } from '../../../common/request-deduplication/saved-request-results.js';
-import { queryRows } from '../../../database/query.js';
+import { Project } from '../../../projects/entities/project.entity.js';
 import type { ChangePlanningDto } from '../../dtos/scheduling/schedule-planning.dto.js';
-import type { PlanningProject } from '../../interfaces/planning-project.js';
 import { requireScheduleAdmin } from '../../queries/scheduling/schedule-access.js';
-import { parseCalendarDate } from '../../rules/calendar.js';
+import { parseCalendarDate } from '../../rules/scheduling/calendar.js';
 import { recalculateProject } from './recalculate-project.js';
 
 export async function changeProjectPlanning(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  input: ChangePlanningDto,
+  changePlanningDto: ChangePlanningDto,
 ) {
   await requireScheduleAdmin(manager, projectId, userId);
   const scope = {
@@ -25,33 +24,36 @@ export async function changeProjectPlanning(
     actorUserId: userId,
     operationName: 'CHANGE_PROJECT_PLANNING',
     scope: 'PROJECT' as const,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: changePlanningDto.idempotencyKey,
   };
-  const replay = await findSavedRequestResult(manager, scope, input);
+  const replay = await findSavedRequestResult(
+    manager,
+    scope,
+    changePlanningDto,
+  );
   if (replay !== undefined) return replay;
   const project = requireFound(
-    (
-      await queryRows<PlanningProject>(
-        manager,
-        'select *,planned_start_date::text as planned_start_date,required_finish_date::text as required_finish_date from projects_uuid_rows where id=$1',
-        [projectId],
-      )
-    )[0],
+    await manager.findOne(Project, { where: { id: projectId } }),
   );
-  assertRevision(project.revision, input.expectedRevision);
-  parseCalendarDate(input.plannedStartDate);
-  if (input.requiredFinishDate) parseCalendarDate(input.requiredFinishDate);
+  assertRevision(project.revision, changePlanningDto.expectedRevision);
+  parseCalendarDate(changePlanningDto.plannedStartDate);
+  if (changePlanningDto.requiredFinishDate)
+    parseCalendarDate(changePlanningDto.requiredFinishDate);
   const before = {
-    plannedStartDate: project.planned_start_date,
-    requiredFinishDate: project.required_finish_date,
+    plannedStartDate: project.plannedStartDate,
+    requiredFinishDate: project.requiredFinishDate,
   };
   const after = {
-    plannedStartDate: input.plannedStartDate,
-    requiredFinishDate: input.requiredFinishDate,
+    plannedStartDate: changePlanningDto.plannedStartDate,
+    requiredFinishDate: changePlanningDto.requiredFinishDate,
   };
-  await manager.query(
-    'update projects set planned_start_date=$2,required_finish_date=$3 where id=$1',
-    [projectId, input.plannedStartDate, input.requiredFinishDate],
+  await manager.update(
+    Project,
+    { id: projectId },
+    {
+      plannedStartDate: changePlanningDto.plannedStartDate,
+      requiredFinishDate: changePlanningDto.requiredFinishDate ?? null,
+    },
   );
   const result = {
     ...(await recalculateProject(
@@ -71,8 +73,8 @@ export async function changeProjectPlanning(
     resourceId: projectId,
     before,
     after,
-    metadata: { reason: input.reason, ...result },
+    metadata: { reason: changePlanningDto.reason, ...result },
   });
-  await saveRequestResult(manager, scope, input, result);
+  await saveRequestResult(manager, scope, changePlanningDto, result);
   return result;
 }

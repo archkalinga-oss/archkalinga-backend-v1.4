@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
 import type { INestApplication } from '@nestjs/common';
@@ -23,7 +24,7 @@ beforeAll(async () => {
   )
     throw new Error('Compile the application before Swagger tests');
   app = await (imported.createApplication as () => Promise<INestApplication>)();
-  await app.init();
+  await startHttpTestApplication(app);
 });
 
 afterAll(async () => {

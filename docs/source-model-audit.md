@@ -39,7 +39,7 @@ Nine TypeORM migration wrappers preserve exact source SQL assets in `src/databas
 
 `test/naming-migration.integration.spec.ts` checks populated upgrade identity preservation, immutable accepted evidence/results/calculations, deferred workflow/evidence guards and concurrent retry deduplication. Its historical Drizzle ledger checks need adaptation for a fresh TypeORM database, while SQL/domain assertions remain relevant.
 
-`src/tasks/rules/checklist-transitions.spec.ts` establishes fileless submit from Todo, legitimate dual-role self-approval, explicit Review resolution, custom-status rejection behavior, current reportee-only reopen, membership revocation and non-executable branch sources. `progress-rollup.spec.ts` establishes equal immediate-unit weighting, branch counting once, root-only averaging, hidden work inclusion, reopening ancestor decrease, no intermediate rounding, deep nesting and malformed hierarchy detection.
+`src/tasks/rules/checklists/checklist-transitions.spec.ts` establishes fileless submit from Todo, legitimate dual-role self-approval, explicit Review resolution, custom-status rejection behavior, current reportee-only reopen, membership revocation and non-executable branch sources. `progress-rollup.spec.ts` establishes equal immediate-unit weighting, branch counting once, root-only averaging, hidden work inclusion, reopening ancestor decrease, no intermediate rounding, deep nesting and malformed hierarchy detection.
 
 No test was executed by this audit. Runtime concurrency, migration installation and ORM metadata checks must be run on an isolated disposable database before completion is claimed.
 

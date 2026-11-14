@@ -9,8 +9,6 @@ import {
   findSavedRequestResult,
   saveRequestResult,
 } from '../../../common/request-deduplication/saved-request-results.js';
-import { Project } from '../../../projects/entities/project.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
 import type {
   AddTaskCommentDto,
   UpdateTaskCommentDto,
@@ -23,14 +21,14 @@ import {
   taskCommentResponseRelations,
 } from '../../queries/comments/public-task-comment-fields.js';
 import { requireTaskAccess } from '../../queries/shared/access.js';
-import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
+import { createTaskCommentRecord } from './task-comment-records.js';
 
 export async function addTaskComment(
   manager: EntityManager,
   projectId: string,
   taskId: string,
   userId: string,
-  input: AddTaskCommentDto,
+  addTaskCommentDto: AddTaskCommentDto,
 ) {
   await requireTaskAccess(manager, projectId, taskId, userId);
   const scope = {
@@ -39,9 +37,13 @@ export async function addTaskComment(
     taskId,
     scope: 'TASK' as const,
     operationName: 'COMMENT_CREATE',
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: addTaskCommentDto.idempotencyKey,
   };
-  const previous = await findSavedRequestResult(manager, scope, input);
+  const previous = await findSavedRequestResult(
+    manager,
+    scope,
+    addTaskCommentDto,
+  );
   if (previous !== undefined) {
     const savedId = readSavedRequestId(
       previous,
@@ -64,63 +66,26 @@ export async function addTaskComment(
       current: current ? publicTaskCommentFields(current) : null,
     };
   }
-  if (input.parentCommentId)
-    requireFound(
-      await manager.findOne(TaskComment, {
-        ...taskCommentResponseRelations,
-        where: {
-          id: input.parentCommentId,
-          project: { id: projectId },
-          task: { id: taskId },
-          deletedAt: IsNull(),
-        },
-      }),
-    );
-  const inserted = await manager.save(
-    TaskComment,
-    manager.create(TaskComment, {
-      project: {
-        pkid: requireFound(
-          await manager.findOne(Project, {
-            select: { id: true, pkid: true },
-            where: { id: projectId },
-          }),
-        ).pkid,
-      },
-      task: {
-        pkid: requireFound(await findTaskByPublicId(manager, projectId, taskId))
-          .pkid,
-      },
-      author: {
-        pkid: requireFound(
-          await manager.findOne(User, {
-            select: { id: true, pkid: true },
-            where: { id: userId },
-          }),
-        ).pkid,
-      },
-      body: input.body,
-      parentComment:
-        input.parentCommentId == null
-          ? null
-          : {
-              pkid: requireFound(
-                await manager.findOne(TaskComment, {
-                  ...taskCommentResponseRelations,
-                  where: {
-                    id: input.parentCommentId,
-                    project: { id: projectId },
-                  },
-                }),
-              ).pkid,
-            },
-    }),
-  );
-  const comment = requireFound(
-    await manager.findOne(TaskComment, {
-      ...taskCommentResponseRelations,
-      where: { id: inserted.id },
-    }),
+  const parentComment = addTaskCommentDto.parentCommentId
+    ? requireFound(
+        await manager.findOne(TaskComment, {
+          ...taskCommentResponseRelations,
+          where: {
+            id: addTaskCommentDto.parentCommentId,
+            project: { id: projectId },
+            task: { id: taskId },
+            deletedAt: IsNull(),
+          },
+        }),
+      )
+    : null;
+  const comment = await createTaskCommentRecord(
+    manager,
+    projectId,
+    taskId,
+    userId,
+    addTaskCommentDto,
+    parentComment,
   );
   await recordActivityAndQueueDelivery(manager, {
     projectId,
@@ -130,7 +95,9 @@ export async function addTaskComment(
     resourceType: 'COMMENT',
     resourceId: comment.id,
   });
-  await saveRequestResult(manager, scope, input, { id: comment.id });
+  await saveRequestResult(manager, scope, addTaskCommentDto, {
+    id: comment.id,
+  });
   return {
     ...publicTaskCommentFields(comment),
     replayed: false,
@@ -145,7 +112,7 @@ export async function updateTaskComment(
   taskId: string,
   id: string,
   userId: string,
-  input: UpdateTaskCommentDto,
+  updateTaskCommentDto: UpdateTaskCommentDto,
 ) {
   const access = await requireTaskAccess(manager, projectId, taskId, userId);
   const comment = requireFound(
@@ -159,15 +126,18 @@ export async function updateTaskComment(
       },
     }),
   );
-  if (comment.author!.id !== userId && !(input.deleted && access.canManage))
+  if (
+    comment.author!.id !== userId &&
+    !(updateTaskCommentDto.deleted && access.canManage)
+  )
     throw new DomainError('COMMENT_AUTHOR_REQUIRED', 403);
-  assertRevision(comment.revision, input.expectedRevision);
+  assertRevision(comment.revision, updateTaskCommentDto.expectedRevision);
   await manager.update(
     TaskComment,
     { id },
     {
-      body: input.body,
-      deletedAt: input.deleted ? new Date() : undefined,
+      body: updateTaskCommentDto.body,
+      deletedAt: updateTaskCommentDto.deleted ? new Date() : undefined,
       revision: comment.revision + 1,
       updatedAt: new Date(),
     },
@@ -182,7 +152,9 @@ export async function updateTaskComment(
     projectId,
     actorUserId: userId,
     taskId,
-    eventType: input.deleted ? 'COMMENT_DELETED' : 'COMMENT_EDITED',
+    eventType: updateTaskCommentDto.deleted
+      ? 'COMMENT_DELETED'
+      : 'COMMENT_EDITED',
     resourceType: 'COMMENT',
     resourceId: id,
     before: { body: comment.body },
@@ -196,7 +168,7 @@ export async function listTaskComments(
   projectId: string,
   taskId: string,
   userId: string,
-  input: TaskPageDto,
+  taskPageDto: TaskPageDto,
 ) {
   await requireTaskAccess(manager, projectId, taskId, userId);
   const comments = await manager.find(TaskComment, {
@@ -207,8 +179,8 @@ export async function listTaskComments(
       deletedAt: IsNull(),
     },
     order: { createdAt: 'ASC', id: 'ASC' },
-    skip: input.offset,
-    take: input.limit,
+    skip: taskPageDto.offset,
+    take: taskPageDto.limit,
   });
   return comments.map(publicTaskCommentFields);
 }

@@ -1,10 +1,19 @@
 import type { EntityManager } from 'typeorm';
-import { queryRows } from '../../../database/query.js';
+import { IsNull } from 'typeorm';
 import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import type { TaskRow } from '../../interfaces/task-row.js';
+import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
+import { Project } from '../../../projects/entities/project.entity.js';
+import { WorkspaceMember } from '../../../workspaces/entities/workspace-member.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import { Task } from '../../entities/task.entity.js';
+import type { IProjectAccess } from '../../interfaces/project-access.interface.js';
+import type { ITaskAccessSnapshot } from '../../interfaces/task-access-snapshot.interface.js';
+import type { ITaskAccess } from '../../interfaces/task-access.interface.js';
+import { taskResponseRelations } from '../tasks/public-task-fields.js';
+import { findTaskAncestors } from './task-ancestors.js';
 
 export function hasPermission(
   permissions: unknown,
@@ -20,23 +29,48 @@ export async function requireProjectAccess(
   manager: EntityManager,
   projectId: string,
   userId: string,
-) {
+): Promise<IProjectAccess> {
   const access = requireFound(
-    (
-      await queryRows<{ workspaceId: string; permissions: unknown }>(
-        manager,
-        `
- select p.workspace_id as "workspaceId", r.permissions from projects_uuid_rows p
- join project_memberships_uuid_rows pm on pm.project_id=p.id and pm.user_id=$2 and pm.active
- join project_roles_uuid_rows r on r.id=pm.role_id and r.project_id=p.id
- join workspace_members_uuid_rows wm on wm.workspace_id=p.workspace_id and wm.user_id=$2 and wm.active
- join workspaces_uuid_rows w on w.id=p.workspace_id and w.archived_at is null
- join users_uuid_rows u on u.id=$2 and u.disabled_at is null
- where p.id=$1 and p.archived_at is null for share of p,pm,r,wm,w,u`,
-        [projectId, userId],
+    await manager
+      .createQueryBuilder(Project, 'project')
+      .innerJoin(
+        'project.workspace',
+        'workspace',
+        'workspace.archivedAt IS NULL',
       )
-    )[0],
+      .innerJoin(
+        ProjectMembership,
+        'membership',
+        'membership.project = project.pkid AND membership.active = true',
+      )
+      .innerJoin(
+        'membership.user',
+        'actor',
+        'actor.id = :userId AND actor.disabledAt IS NULL',
+        { userId },
+      )
+      .innerJoin('membership.role', 'role', 'role.project = project.pkid')
+      .innerJoin(
+        WorkspaceMember,
+        'workspace_member',
+        'workspace_member.workspace = workspace.pkid AND workspace_member.user = actor.pkid AND workspace_member.active = true',
+      )
+      .select('workspace.id', 'workspaceId')
+      .addSelect('role.permissions', 'permissions')
+      .where('project.id = :projectId AND project.archivedAt IS NULL', {
+        projectId,
+      })
+      .setLock('pessimistic_read', undefined, [
+        'project',
+        'membership',
+        'role',
+        'workspace_member',
+        'workspace',
+        'actor',
+      ])
+      .getRawOne<{ workspaceId: string; permissions: unknown }>(),
   );
+
   return access;
 }
 
@@ -46,48 +80,49 @@ export async function requireTaskAccess(
   taskId: string,
   userId: string,
   options: { includeDeletedTask?: boolean } = {},
-) {
-  const project = await requireProjectAccess(manager, projectId, userId);
-  const task = requireFound(
-    (
-      await queryRows<TaskRow>(
-        manager,
-        `select * from tasks_uuid_rows where id=$1 and project_id=$2 ${options.includeDeletedTask ? '' : 'and deleted_at is null'}`,
-        [taskId, projectId],
-      )
-    )[0],
+): Promise<ITaskAccess> {
+  const projectAccess = await requireProjectAccess(manager, projectId, userId);
+  const taskEntity = requireFound(
+    await manager.findOne(Task, {
+      ...taskResponseRelations,
+      where: {
+        id: taskId,
+        project: { id: projectId },
+        ...(options.includeDeletedTask ? {} : { deletedAt: IsNull() }),
+      },
+    }),
   );
-  const isAssignee =
-    (
-      await queryRows<{ id: string }>(
-        manager,
-        "select id from task_assignees_uuid_rows where task_id=$1 and user_id=$2 and status='ACCEPTED'",
-        [taskId, userId],
-      )
-    ).length > 0;
-  const ancestors = await queryRows<{ reportee_user_id: string }>(
-    manager,
-    `with recursive parents as (
- select id,parent_task_id,reportee_user_id,array[id] as path from tasks_uuid_rows where id=$1 and project_id=$2
- union all select t.id,t.parent_task_id,t.reportee_user_id,p.path||t.id from tasks_uuid_rows t join parents p on t.id=p.parent_task_id
- where t.project_id=$2 and t.deleted_at is null and not t.id=any(p.path) and cardinality(p.path)<2000)
- select reportee_user_id from parents`,
-    [taskId, projectId],
-  );
-  const canManage = ancestors.some(
-    (parent) => parent.reportee_user_id === userId,
-  );
+  const taskSnapshot: ITaskAccessSnapshot = {
+    id: taskEntity.id,
+    projectId: requireFound(taskEntity.project).id,
+    parentTaskId: taskEntity.parentTask?.id ?? null,
+    reporteeUserId: requireFound(taskEntity.reportee).id,
+    createdByUserId: requireFound(taskEntity.createdBy).id,
+    title: taskEntity.title,
+    description: taskEntity.description,
+    rank: taskEntity.rank,
+    revision: taskEntity.revision,
+    deletedAt: taskEntity.deletedAt,
+  };
+  const isAssignee = await manager.exists(TaskAssignee, {
+    where: { task: { id: taskId }, user: { id: userId }, status: 'ACCEPTED' },
+  });
+  const ancestors = await findTaskAncestors(manager, projectId, taskId, {
+    activeAncestorsOnly: true,
+    maxDepth: 2000,
+  });
+  const canManage = ancestors.some((parent) => parent.reportee?.id === userId);
   if (
     !canManage &&
     !isAssignee &&
-    !hasPermission(project.permissions, 'tasks.read_all')
+    !hasPermission(projectAccess.permissions, 'tasks.read_all')
   )
     throw new DomainError('NOT_FOUND', 404);
   return {
-    project,
-    task,
+    project: projectAccess,
+    task: taskSnapshot,
     isAssignee,
-    isReportee: task.reportee_user_id === userId,
+    isReportee: taskSnapshot.reporteeUserId === userId,
     canManage,
   };
 }
@@ -96,7 +131,7 @@ export function requireManager(access: { canManage: boolean }): void {
   if (!access.canManage) throw new DomainError('TASK_MANAGER_REQUIRED', 403);
 }
 
-export async function validateAssignees(
+export async function requireActiveProjectUsers(
   manager: EntityManager,
   projectId: string,
   userIds: string[],
@@ -106,3 +141,6 @@ export async function validateAssignees(
   for (const userId of userIds)
     await requireProjectAccess(manager, projectId, userId);
 }
+
+/** Existing callers outside tasks retain their import while task code uses the precise name. */
+export { requireActiveProjectUsers as validateAssignees };

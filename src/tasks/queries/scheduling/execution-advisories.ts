@@ -1,16 +1,17 @@
 import { IsNull, type EntityManager } from 'typeorm';
 import { Project } from '../../../projects/entities/project.entity.js';
-import { ProjectCalendar } from '../../entities/project-calendar.entity.js';
-import { TaskDependency } from '../../entities/task-dependency.entity.js';
 import { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 import { Checklist } from '../../entities/checklist.entity.js';
-import { queryRows } from '../../../database/query.js';
-import type { loadProjectProgress } from '../tasks/calculate-project-progress.js';
+import { ProjectCalendar } from '../../entities/project-calendar.entity.js';
+import { ScheduleResult } from '../../entities/schedule-result.entity.js';
+import { TaskDependency } from '../../entities/task-dependency.entity.js';
+import { Task } from '../../entities/task.entity.js';
+import type { IProjectProgress } from '../../interfaces/project-progress.interface.js';
 
 export async function executionAdvisories(
   manager: EntityManager,
   projectId: string,
-  progress: Awaited<ReturnType<typeof loadProjectProgress>>,
+  progress: IProjectProgress,
   now = new Date(),
 ) {
   const project = await manager.findOne(Project, {
@@ -27,21 +28,33 @@ export async function executionAdvisories(
     month: '2-digit',
     day: '2-digit',
   }).format(now);
-  const outputs =
-    (project?.currentScheduleRun?.id ?? null)
-      ? await queryRows<{
-          taskId: string | null;
-          checklistEntryId: string | null;
-          earlyStartDate: string;
-          earlyFinishDate: string;
-          lateFinishDate: string;
-          totalFloat: string;
-        }>(
-          manager,
-          `select task_id as "taskId",checklist_entry_id as "checklistEntryId",early_start_date as "earlyStartDate",early_finish_date as "earlyFinishDate",late_finish_date as "lateFinishDate",total_float as "totalFloat" from schedule_results_uuid_rows where project_id=$1 and run_id=$2`,
-          [projectId, project?.currentScheduleRun?.id ?? null],
-        )
-      : [];
+  const outputs = project?.currentScheduleRun
+    ? (
+        await manager.find(ScheduleResult, {
+          where: {
+            project: { id: projectId },
+            run: { id: project.currentScheduleRun.id },
+          },
+          relations: { task: true, checklistEntry: true },
+          select: {
+            pkid: true,
+            task: { pkid: true, id: true },
+            checklistEntry: { pkid: true, id: true },
+            earlyStartDate: true,
+            earlyFinishDate: true,
+            lateFinishDate: true,
+            totalFloat: true,
+          },
+        })
+      ).map((row) => ({
+        taskId: row.task?.id ?? null,
+        checklistEntryId: row.checklistEntry?.id ?? null,
+        earlyStartDate: row.earlyStartDate,
+        earlyFinishDate: row.earlyFinishDate,
+        lateFinishDate: row.lateFinishDate,
+        totalFloat: row.totalFloat,
+      }))
+    : [];
   const taskEdges = await manager.find(TaskDependency, {
     relations: { predecessor: true, successor: true },
     select: {
@@ -69,11 +82,13 @@ export async function executionAdvisories(
       deletedAt: IsNull(),
     },
   });
-  const tasks = await queryRows<{ id: string; parentTaskId: string | null }>(
-    manager,
-    'select id,parent_task_id as "parentTaskId" from tasks_uuid_rows where project_id=$1 and deleted_at is null',
-    [projectId],
-  );
+  const tasks = (
+    await manager.find(Task, {
+      where: { project: { id: projectId }, deletedAt: IsNull() },
+      relations: { parentTask: true },
+      select: { pkid: true, id: true, parentTask: { pkid: true, id: true } },
+    })
+  ).map((row) => ({ id: row.id, parentTaskId: row.parentTask?.id ?? null }));
   const stages = new Map<string, string | null>(
     [...progress.tasks].map(([id, value]) => [id, value.stage]),
   );

@@ -1,26 +1,27 @@
-import {
-  publicChecklistEntryFields,
-  checklistEntryResponseRelations,
-} from '../checklists/public-checklist-entry-fields.js';
 import { In, IsNull, type EntityManager } from 'typeorm';
-import type { Task } from '../../entities/task.entity.js';
-import { TaskAssignee } from '../../entities/task-assignee.entity.js';
-import { Checklist } from '../../entities/checklist.entity.js';
-import { ChecklistSubmission } from '../../entities/checklist-submission.entity.js';
+import { requireFound } from '../../../common/errors/domain-error.js';
 import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
-import { boardCapabilities } from '../../rules/board-capabilities.js';
-import { executionAdvisories } from '../scheduling/execution-advisories.js';
-import type { Stage } from '../../rules/checklist-transitions.js';
-import type { loadProjectProgress } from '../tasks/calculate-project-progress.js';
 import type { ProjectViewDto } from '../../dtos/views/task-view.dto.js';
+import { ChecklistSubmission } from '../../entities/checklist-submission.entity.js';
+import { Checklist } from '../../entities/checklist.entity.js';
+import { TaskAssignee } from '../../entities/task-assignee.entity.js';
+import type { Task } from '../../entities/task.entity.js';
+import type { IProjectProgress } from '../../interfaces/project-progress.interface.js';
+import { boardCapabilities } from '../../rules/checklists/board-capabilities.js';
+import { checklistStage } from '../../rules/checklists/checklist-stage.js';
+import {
+  checklistEntryResponseRelations,
+  publicChecklistEntryFields,
+} from '../checklists/public-checklist-entry-fields.js';
+import { executionAdvisories } from '../scheduling/execution-advisories.js';
 
 export async function checklistBoard(
   manager: EntityManager,
   projectId: string,
   userId: string,
   visible: Task[],
-  progress: Awaited<ReturnType<typeof loadProjectProgress>>,
-  input: ProjectViewDto,
+  progress: IProjectProgress,
+  projectViewDto: ProjectViewDto,
 ) {
   const ids = visible.map((task) => task.id);
   const all = ids.length
@@ -37,13 +38,20 @@ export async function checklistBoard(
       ).filter(
         (entry) =>
           !(entry.linkedChildTask?.id ?? null) &&
-          (!input.stage || entry.effectiveStage === input.stage) &&
-          (!input.statusId || (entry.status?.id ?? null) === input.statusId) &&
-          (!input.search ||
-            entry.title.toLowerCase().includes(input.search.toLowerCase())),
+          (!projectViewDto.stage ||
+            entry.effectiveStage === projectViewDto.stage) &&
+          (!projectViewDto.statusId ||
+            (entry.status?.id ?? null) === projectViewDto.statusId) &&
+          (!projectViewDto.search ||
+            entry.title
+              .toLowerCase()
+              .includes(projectViewDto.search.toLowerCase())),
       )
     : [];
-  const page = all.slice(input.offset, input.offset + input.limit);
+  const page = all.slice(
+    projectViewDto.offset,
+    projectViewDto.offset + projectViewDto.limit,
+  );
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
@@ -67,10 +75,10 @@ export async function checklistBoard(
   return {
     cardKind: 'CHECKLIST',
     total: all.length,
-    hasMore: input.offset + input.limit < all.length,
+    hasMore: projectViewDto.offset + projectViewDto.limit < all.length,
     nextOffset:
-      input.offset + input.limit < all.length
-        ? input.offset + input.limit
+      projectViewDto.offset + projectViewDto.limit < all.length
+        ? projectViewDto.offset + projectViewDto.limit
         : null,
     items: page.map((entry) => {
       const task = visible.find((task) => task.id === entry.task!.id)!;
@@ -99,19 +107,14 @@ export async function checklistBoard(
         advisories: advisories.get(entry.id) ?? [],
         capabilities: boardCapabilities(
           {
-            stage: entry.effectiveStage as Stage,
-            statusId: entry.status?.id ?? '',
-            branchedTaskId: null,
-            pendingAttemptId: attempts.some(
+            stage: requireFound(checklistStage(entry.effectiveStage)),
+            isBranched: false,
+            hasPendingAttempt: attempts.some(
               (attempt) => attempt.outcome === 'PENDING',
-            )
-              ? 'pending'
-              : null,
-            acceptedAttemptId: attempts.some(
+            ),
+            hasAcceptedAttempt: attempts.some(
               (attempt) => attempt.outcome === 'ACCEPTED',
-            )
-              ? 'accepted'
-              : null,
+            ),
           },
           {
             activeMember: true,

@@ -1,11 +1,11 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type { Checklist } from './checklist.entity.js';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { JsonValue } from '../../database/interfaces/json-value.js';
 import type { Project } from '../../projects/entities/project.entity.js';
-import type { Task } from './task.entity.js';
+import type { Checklist } from './checklist.entity.js';
 import type { TaskScheduleCalculationRun } from './task-schedule-calculation-run.entity.js';
+import type { Task } from './task.entity.js';
 
 /** One mapped row in schedule_results; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'schedule_results' })

@@ -6,18 +6,19 @@ import {
   findSavedRequestResult,
   saveRequestResult,
 } from '../../../common/request-deduplication/saved-request-results.js';
-import { queryRows } from '../../../database/query.js';
+import { Project } from '../../../projects/entities/project.entity.js';
 import type { ChangeCalendarDto } from '../../dtos/scheduling/schedule-planning.dto.js';
-import type { PlanningProject } from '../../interfaces/planning-project.js';
+import { ProjectCalendarException } from '../../entities/project-calendar-exception.entity.js';
+import { ProjectCalendar } from '../../entities/project-calendar.entity.js';
 import { requireScheduleAdmin } from '../../queries/scheduling/schedule-access.js';
-import { parseCalendarDate } from '../../rules/calendar.js';
+import { parseCalendarDate } from '../../rules/scheduling/calendar.js';
 import { recalculateProject } from './recalculate-project.js';
 
 export async function changeProjectCalendar(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  input: ChangeCalendarDto,
+  changeCalendarDto: ChangeCalendarDto,
 ) {
   await requireScheduleAdmin(manager, projectId, userId);
   const scope = {
@@ -25,58 +26,47 @@ export async function changeProjectCalendar(
     actorUserId: userId,
     operationName: 'CHANGE_CALENDAR',
     scope: 'PROJECT' as const,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: changeCalendarDto.idempotencyKey,
   };
-  const replay = await findSavedRequestResult(manager, scope, input);
+  const replay = await findSavedRequestResult(
+    manager,
+    scope,
+    changeCalendarDto,
+  );
   if (replay !== undefined) return replay;
   const project = requireFound(
-    (
-      await queryRows<PlanningProject>(
-        manager,
-        'select * from projects_uuid_rows where id=$1',
-        [projectId],
-      )
-    )[0],
+    await manager.findOne(Project, { where: { id: projectId } }),
   );
-  assertRevision(project.schedule_input_revision, input.expectedRevision);
-  for (const exception of input.exceptions) parseCalendarDate(exception.date);
-  const before = (
-    await queryRows<{ id: string; revision: number }>(
-      manager,
-      'select * from project_calendars_uuid_rows where project_id=$1',
-      [projectId],
-    )
-  )[0];
-  const calendar = requireFound(
-    (
-      await queryRows<{ id: string; revision: number }>(
-        manager,
-        `insert into project_calendars(project_pkid,timezone,work_week,hours_per_day) values((select pkid from projects where id=$1),$2,$3,$4)
- on conflict(project_pkid) do update set timezone=excluded.timezone,work_week=excluded.work_week,hours_per_day=excluded.hours_per_day,revision=project_calendars.revision+1,updated_at=now() returning project_calendars.id,(select id from projects ref where ref.pkid=project_calendars.project_pkid) as project_id,project_calendars.timezone,project_calendars.work_week,project_calendars.hours_per_day,project_calendars.revision,project_calendars.updated_at,project_calendars.created_at`,
-        [
-          projectId,
-          input.timezone,
-          input.workingWeekdays,
-          String(input.hoursPerDay),
-        ],
-      )
-    )[0],
+  assertRevision(
+    project.scheduleInputRevision,
+    changeCalendarDto.expectedRevision,
   );
-  await manager.query(
-    'delete from project_calendar_exceptions where calendar_pkid=(select pkid from project_calendars where id=$1)',
-    [calendar.id],
+  for (const exception of changeCalendarDto.exceptions)
+    parseCalendarDate(exception.date);
+  const previous = await manager.findOne(ProjectCalendar, {
+    where: { project: { id: projectId } },
+  });
+  const before = previous
+    ? calendarAuditFields(previous, projectId)
+    : undefined;
+  const calendar = await saveProjectCalendar(
+    manager,
+    project,
+    changeCalendarDto,
+    previous,
   );
-  for (const exception of input.exceptions)
-    await manager.query(
-      'insert into project_calendar_exceptions(project_pkid,calendar_pkid,date,working,reason) values((select pkid from projects where id=$1),(select pkid from project_calendars where id=$2),$3,$4,$5)',
-      [
-        projectId,
-        calendar.id,
-        exception.date,
-        exception.working,
-        exception.reason ?? null,
-      ],
-    );
+  await manager.delete(ProjectCalendarException, {
+    calendar: { pkid: calendar.pkid },
+  });
+  for (const exception of changeCalendarDto.exceptions) {
+    const row = new ProjectCalendarException();
+    row.project = project;
+    row.calendar = calendar;
+    row.date = exception.date;
+    row.working = exception.working;
+    row.reason = exception.reason ?? null;
+    await manager.save(row);
+  }
   const result = await recalculateProject(
     manager,
     projectId,
@@ -91,9 +81,57 @@ export async function changeProjectCalendar(
     resourceType: 'CALENDAR',
     resourceId: calendar.id,
     before,
-    after: calendar,
-    metadata: { reason: input.reason, ...result },
+    after: calendarAuditFields(calendar, projectId),
+    metadata: { reason: changeCalendarDto.reason, ...result },
   });
-  await saveRequestResult(manager, scope, input, result);
+  await saveRequestResult(manager, scope, changeCalendarDto, result);
   return result;
+}
+
+async function saveProjectCalendar(
+  manager: EntityManager,
+  project: Project,
+  changeCalendarDto: ChangeCalendarDto,
+  previous: ProjectCalendar | null,
+) {
+  const values = {
+    timezone: changeCalendarDto.timezone,
+    workWeek: changeCalendarDto.workingWeekdays,
+    hoursPerDay: String(changeCalendarDto.hoursPerDay),
+  };
+  if (previous) {
+    await manager
+      .createQueryBuilder()
+      .update(ProjectCalendar)
+      .set({
+        ...values,
+        revision: () => 'revision + 1',
+        updatedAt: () => 'CURRENT_TIMESTAMP',
+      })
+      .where({ id: previous.id })
+      .execute();
+    return requireFound(
+      await manager.findOne(ProjectCalendar, { where: { id: previous.id } }),
+    );
+  }
+  const calendar = new ProjectCalendar();
+  Object.assign(calendar, values);
+  calendar.project = project;
+  await manager.save(calendar);
+  return requireFound(
+    await manager.findOne(ProjectCalendar, { where: { id: calendar.id } }),
+  );
+}
+
+function calendarAuditFields(calendar: ProjectCalendar, projectId: string) {
+  return {
+    id: calendar.id,
+    project_id: projectId,
+    timezone: calendar.timezone,
+    work_week: calendar.workWeek,
+    hours_per_day: calendar.hoursPerDay,
+    revision: calendar.revision,
+    updated_at: calendar.updatedAt,
+    created_at: calendar.createdAt,
+  };
 }

@@ -1,6 +1,7 @@
 import type { EntityManager } from 'typeorm';
+import { IsNull } from 'typeorm';
 import { DomainError } from '../../../common/errors/domain-error.js';
-import { queryRows } from '../../../database/query.js';
+import { User } from '../../../users/entities/user.entity.js';
 import { resolveMemberships } from './resolve-memberships.js';
 
 /** Pending offers target enabled app users; acceptance separately requires membership. */
@@ -20,12 +21,10 @@ export async function resolveTaskAssignees(
   if (new Set(input.assigneeUserIds).size !== input.assigneeUserIds.length)
     throw new DomainError('DUPLICATE_ASSIGNEE', 400);
   for (const userId of input.assigneeUserIds) {
-    const rows = await queryRows(
-      manager,
-      'select id from users_uuid_rows where id=$1 and disabled_at is null',
-      [userId],
-    );
-    if (!rows.length) throw new DomainError('ASSIGNEE_UNAVAILABLE', 400);
+    const available = await manager.exists(User, {
+      where: { id: userId, disabledAt: IsNull() },
+    });
+    if (!available) throw new DomainError('ASSIGNEE_UNAVAILABLE', 400);
   }
   return input.assigneeUserIds;
 }

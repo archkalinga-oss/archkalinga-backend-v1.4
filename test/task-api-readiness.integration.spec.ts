@@ -1,3 +1,4 @@
+import { startHttpTestApplication } from './support/start-http-test-application.js';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
@@ -89,7 +90,7 @@ beforeAll(async () => {
   )
     throw new Error('Build first');
   app = await (imported.createApplication as () => Promise<INestApplication>)();
-  await app.init();
+  await startHttpTestApplication(app);
 });
 
 afterAll(async () => {

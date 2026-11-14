@@ -27,7 +27,7 @@ export async function saveReviewNote(
   projectId: string,
   entryId: string,
   userId: string,
-  input: ReviewNoteDto,
+  reviewNoteDto: ReviewNoteDto,
 ) {
   const entry = requireFound(
     await manager.findOne(Checklist, {
@@ -52,13 +52,13 @@ export async function saveReviewNote(
     operationName: 'REVIEW_NOTE',
     scope: 'CHECKLIST' as const,
     checklistEntryId: entryId,
-    idempotencyKey: input.idempotencyKey,
+    idempotencyKey: reviewNoteDto.idempotencyKey,
   };
-  const replay = await findSavedRequestResult(manager, scope, input);
+  const replay = await findSavedRequestResult(manager, scope, reviewNoteDto);
   if (replay !== undefined) return replay;
   if (!access.isReportee)
     throw new DomainError('CURRENT_REPORTEE_REQUIRED', 403);
-  assertRevision(entry.revision, input.expectedRevision);
+  assertRevision(entry.revision, reviewNoteDto.expectedRevision);
   if (
     entry.effectiveStage !== 'IN_REVIEW' ||
     (entry.linkedChildTask?.id ?? null)
@@ -70,9 +70,9 @@ export async function saveReviewNote(
       outcome: 'PENDING',
     }),
   );
-  const noteId = input.noteId ?? randomUUID();
+  const noteId = reviewNoteDto.noteId ?? randomUUID();
   let revisionNumber = 1;
-  if (input.noteId) {
+  if (reviewNoteDto.noteId) {
     const prior = requireFound(
       await manager.findOne(ChecklistReviewNote, {
         select: {
@@ -116,7 +116,7 @@ export async function saveReviewNote(
           }),
         ).pkid,
       },
-      body: input.body,
+      body: reviewNoteDto.body,
     }),
   );
   const note = requireFound(
@@ -140,6 +140,6 @@ export async function saveReviewNote(
     metadata: { noteRevisionId: note.id },
   });
   const response = publicChecklistReviewNoteFields(note);
-  await saveRequestResult(manager, scope, input, response);
+  await saveRequestResult(manager, scope, reviewNoteDto, response);
   return response;
 }

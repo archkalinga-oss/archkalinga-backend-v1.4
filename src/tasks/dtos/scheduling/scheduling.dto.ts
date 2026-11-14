@@ -1,13 +1,13 @@
 import {
-  ValidateIf,
   IsIn,
   IsInt,
   IsString,
   IsUUID,
   Length,
+  Matches,
   Max,
   Min,
-  Matches,
+  ValidateIf,
 } from 'class-validator';
 
 export class ScheduleRevisionDto {

@@ -2,9 +2,9 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { expect, it } from 'vitest';
-import { TaskSubmissionDto } from '../src/tasks/dtos/creation/task-submission.dto.js';
-import { validateTaskSubmission } from '../src/tasks/rules/validate-task-submission.js';
-import { taskSubmissionLimits } from '../src/tasks/services/creation/task-submission-limits.js';
+import { TaskSubmissionDto } from '../src/tasks/dtos/tasks/task-submission.dto.js';
+import { validateTaskSubmission } from '../src/tasks/rules/tasks/validate-task-submission.js';
+import { readTaskSubmissionLimits } from '../src/tasks/services/shared/read-task-submission-limits.js';
 
 const parse = (value: unknown) => plainToInstance(TaskSubmissionDto, value);
 
@@ -59,7 +59,7 @@ it('validates file references, cycles, duplicated local identities and mode-spec
         ],
       }),
       [],
-      taskSubmissionLimits(),
+      readTaskSubmissionLimits(),
     ),
   ).toThrow('DUPLICATE_LOCAL_ID');
   expect(() =>
@@ -72,7 +72,7 @@ it('validates file references, cycles, duplicated local identities and mode-spec
         ],
       }),
       [],
-      taskSubmissionLimits(),
+      readTaskSubmissionLimits(),
     ),
   ).toThrow('DEPENDENCY_CYCLE');
   expect(() =>
@@ -82,7 +82,7 @@ it('validates file references, cycles, duplicated local identities and mode-spec
         starterDocuments: [{ mode: 'UPLOAD', name: 'File', fileKey: 'file' }],
       }),
       [],
-      taskSubmissionLimits(),
+      readTaskSubmissionLimits(),
     ),
   ).toThrow('FILE_PART_MISMATCH');
   expect(() =>
@@ -99,7 +99,7 @@ it('validates file references, cycles, duplicated local identities and mode-spec
         ],
       }),
       [],
-      taskSubmissionLimits(),
+      readTaskSubmissionLimits(),
     ),
   ).toThrow('INVALID_DOCUMENT_SOURCE');
 });
@@ -137,7 +137,7 @@ it.each([
     });
     expect(await validate(input)).not.toEqual([]);
     expect(() =>
-      validateTaskSubmission(input, [], taskSubmissionLimits()),
+      validateTaskSubmission(input, [], readTaskSubmissionLimits()),
     ).toThrow();
   },
 );
@@ -156,6 +156,6 @@ it('accepts positive integer durations and negative integer dependency lags', as
   });
   expect(await validate(input)).toEqual([]);
   expect(() =>
-    validateTaskSubmission(input, [], taskSubmissionLimits()),
+    validateTaskSubmission(input, [], readTaskSubmissionLimits()),
   ).not.toThrow();
 });

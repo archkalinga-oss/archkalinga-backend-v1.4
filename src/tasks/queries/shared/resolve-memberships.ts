@@ -3,7 +3,7 @@ import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import { queryRows } from '../../../database/query.js';
+import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
 
 export async function resolveMemberships(
   manager: EntityManager,
@@ -15,15 +15,13 @@ export async function resolveMemberships(
   const result: string[] = [];
   for (const id of ids) {
     const member = requireFound(
-      (
-        await queryRows<{ user_id: string }>(
-          manager,
-          'select user_id from project_memberships_uuid_rows where id=$1 and project_id=$2 and active',
-          [id, projectId],
-        )
-      )[0],
+      await manager.findOne(ProjectMembership, {
+        where: { id, project: { id: projectId }, active: true },
+        relations: { user: true },
+        select: { pkid: true, id: true, user: { pkid: true, id: true } },
+      }),
     );
-    result.push(member.user_id);
+    result.push(requireFound(member.user).id);
   }
   return result;
 }

@@ -1,5 +1,5 @@
-import type { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 import { requireFound } from '../../../common/errors/domain-error.js';
+import type { ChecklistDependency } from '../../entities/checklist-dependency.entity.js';
 
 /** Explicit UUID response projection; relations must be selected by the owning query. */
 export function publicChecklistDependencyFields(row: ChecklistDependency) {

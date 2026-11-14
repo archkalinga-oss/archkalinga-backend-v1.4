@@ -1,6 +1,6 @@
-import { NumericEntity } from '../../common/entities/base.entity.js';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { NumericEntity } from '../../common/entities/base.entity.js';
 import type { JsonValue } from '../../database/interfaces/json-value.js';
 import type { Project } from '../../projects/entities/project.entity.js';
 import type { User } from '../../users/entities/user.entity.js';

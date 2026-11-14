@@ -1,4 +1,3 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -12,20 +11,21 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { ListQueryDto } from '../../../common/http/dtos/list-query.dto.js';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
-import { SchedulingService } from '../../services/scheduling/scheduling.service.js';
-import { targetKind } from '../../queries/scheduling/schedule-access.js';
 import {
-  ScheduleOverrideDto,
   AddDependencyDto,
+  ScheduleOverrideDto,
   ScheduleRevisionDto,
 } from '../../dtos/scheduling/scheduling.dto.js';
-import { ListQueryDto } from '../../../common/http/dtos/list-query.dto.js';
+import { targetKind } from '../../queries/scheduling/schedule-access.js';
+import { SchedulingService } from '../../services/scheduling/scheduling.service.js';
 
 @Controller('projects/:projectId/schedule')
 @UseGuards(SessionGuard)
 export class SchedulingController {
-  constructor(private readonly service: SchedulingService) {}
+  constructor(private readonly schedulingService: SchedulingService) {}
 
   @ApiOperation({ operationId: 'ScheduleItemsController_override' })
   @Put('items/:kind/:id')
@@ -34,14 +34,14 @@ export class SchedulingController {
     @Param('kind') kind: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
-    @Body() input: ScheduleOverrideDto,
+    @Body() scheduleOverrideDto: ScheduleOverrideDto,
   ) {
-    return this.service.changeScheduleInputs(
+    return this.schedulingService.changeScheduleInputs(
       projectId,
       request.userId,
       targetKind(kind),
       id,
-      input,
+      scheduleOverrideDto,
     );
   }
 
@@ -51,13 +51,13 @@ export class SchedulingController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('kind') kind: string,
     @Req() request: { userId: string },
-    @Body() input: AddDependencyDto,
+    @Body() addDependencyDto: AddDependencyDto,
   ) {
-    return this.service.addDependency(
+    return this.schedulingService.addDependency(
       projectId,
       request.userId,
       targetKind(kind),
-      input,
+      addDependencyDto,
     );
   }
 
@@ -68,14 +68,14 @@ export class SchedulingController {
     @Param('kind') kind: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: { userId: string },
-    @Body() input: ScheduleRevisionDto,
+    @Body() scheduleRevisionDto: ScheduleRevisionDto,
   ) {
-    return this.service.deleteDependency(
+    return this.schedulingService.deleteDependency(
       projectId,
       request.userId,
       targetKind(kind),
       id,
-      input,
+      scheduleRevisionDto,
     );
   }
 
@@ -86,7 +86,11 @@ export class SchedulingController {
     @Req() request: { userId: string },
     @Query() page: ListQueryDto,
   ) {
-    return this.service.listScheduleRuns(projectId, request.userId, page);
+    return this.schedulingService.listScheduleRuns(
+      projectId,
+      request.userId,
+      page,
+    );
   }
 
   @ApiOperation({ operationId: 'SchedulingController_item' })
@@ -98,7 +102,7 @@ export class SchedulingController {
     @Req() request: { userId: string },
     @Query('runId', new ParseUUIDPipe({ optional: true })) runId?: string,
   ) {
-    return this.service.getScheduleResult(
+    return this.schedulingService.getScheduleResult(
       projectId,
       request.userId,
       targetKind(kind),

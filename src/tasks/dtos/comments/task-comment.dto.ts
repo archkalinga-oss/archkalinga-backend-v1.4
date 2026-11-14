@@ -1,12 +1,12 @@
 import {
   IsBoolean,
   IsInt,
-  ValidateIf,
   IsString,
   IsUUID,
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class AddTaskCommentDto {

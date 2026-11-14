@@ -1,14 +1,19 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { requireFound } from '../../../common/errors/domain-error.js';
+import { Injectable } from '@nestjs/common';
 import { Database } from '../../../database/database.js';
-import { queryRows } from '../../../database/query.js';
-import { lockActorAndProject } from '../../helpers/transactions/lock-actor-and-project.js';
-import type { SchedulePlanningOperations } from '../../interfaces/providers/schedule-planning.js';
-import { SCHEDULE_PLANNING } from '../../providers/scheduling/schedule-planning.provider.js';
+import { readGantt } from '../../queries/scheduling/read-gantt.js';
+import { readProjectCalendar } from '../../queries/scheduling/read-project-calendar.js';
+import {
+  listScheduleOverrides,
+  readScheduleRun,
+} from '../../queries/scheduling/read-schedule-history.js';
 import {
   requireScheduleAdmin,
   scheduleTargetAccess,
 } from '../../queries/scheduling/schedule-access.js';
+import { lockActorAndProject } from '../shared/lock-actor-and-project.js';
+import { changeProjectCalendar } from './change-project-calendar.js';
+import { changeProjectPlanning } from './change-project-planning.js';
+import { restoreScheduleOverride } from './restore-schedule-override.js';
 
 import type {
   ChangeCalendarDto,
@@ -20,83 +25,79 @@ import type {
 
 @Injectable()
 export class SchedulePlanningService {
-  constructor(
-    @Inject(Database) private readonly database: Database,
-    @Inject(SCHEDULE_PLANNING)
-    private readonly schedulePlanning: SchedulePlanningOperations,
-  ) {}
+  constructor(private readonly database: Database) {}
 
-  planning(projectId: string, userId: string, input: ChangePlanningDto) {
+  planning(
+    projectId: string,
+    userId: string,
+    changePlanningDto: ChangePlanningDto,
+  ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.schedulePlanning.changeProjectPlanning(
+      return changeProjectPlanning(
         manager,
         projectId,
         userId,
-        input,
+        changePlanningDto,
       );
     });
   }
 
-  calendar(projectId: string, userId: string, input: ChangeCalendarDto) {
+  calendar(
+    projectId: string,
+    userId: string,
+    changeCalendarDto: ChangeCalendarDto,
+  ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.schedulePlanning.changeProjectCalendar(
+      return changeProjectCalendar(
         manager,
         projectId,
         userId,
-        input,
+        changeCalendarDto,
       );
     });
   }
 
   currentCalendar(projectId: string, userId: string) {
     return this.database.transaction((manager) =>
-      this.schedulePlanning.readProjectCalendar(manager, projectId, userId),
+      readProjectCalendar(manager, projectId, userId),
     );
   }
 
-  getGantt(projectId: string, userId: string, input: ScheduleGanttDto) {
+  getGantt(
+    projectId: string,
+    userId: string,
+    scheduleGanttDto: ScheduleGanttDto,
+  ) {
     return this.database.transaction((manager) =>
-      this.schedulePlanning.readGantt(manager, projectId, userId, input),
+      readGantt(manager, projectId, userId, scheduleGanttDto),
     );
   }
 
   getScheduleRun(projectId: string, userId: string, runId: string) {
     return this.database.transaction(async (manager) => {
       await requireScheduleAdmin(manager, projectId, userId);
-      return requireFound(
-        (
-          await queryRows(
-            manager,
-            `select id,project_id as "projectId",input_revision as "inputRevision",actor_user_id as "actorUserId",trigger,algorithm_version as "algorithmVersion",status,input_snapshot as "inputSnapshot",summary,errors,started_at as "startedAt",finished_at as "finishedAt",created_at as "createdAt" from task_schedule_calculation_runs_uuid_rows where id=$1 and project_id=$2`,
-            [runId, projectId],
-          )
-        )[0],
-      );
+      return readScheduleRun(manager, projectId, runId);
     });
   }
 
   listScheduleOverrides(
     projectId: string,
     userId: string,
-    input: ScheduleOverrideListDto,
+    scheduleOverrideListDto: ScheduleOverrideListDto,
   ) {
     return this.database.transaction(async (manager) => {
-      if (input.taskId)
+      if (scheduleOverrideListDto.taskId)
         await scheduleTargetAccess(
           manager,
           projectId,
           'task',
-          input.taskId,
+          scheduleOverrideListDto.taskId,
           userId,
         );
       else await requireScheduleAdmin(manager, projectId, userId);
-      return queryRows(
-        manager,
-        `select id,workspace_id as "workspaceId",project_id as "projectId",actor_user_id as "actorUserId",event_type as "eventType",resource_type as "resourceType",resource_id as "resourceId",visibility,task_id as "taskId","before","after",metadata,created_at as "createdAt" from audit_events_uuid_rows where project_id=$1 and event_type='SCHEDULE_OVERRIDE' and ($2::uuid is null or task_id=$2) order by created_at desc,id limit $3 offset $4`,
-        [projectId, input.taskId ?? null, input.limit, input.offset],
-      );
+      return listScheduleOverrides(manager, projectId, scheduleOverrideListDto);
     });
   }
 
@@ -104,16 +105,16 @@ export class SchedulePlanningService {
     projectId: string,
     userId: string,
     eventId: string,
-    input: RestoreScheduleOverrideDto,
+    restoreScheduleOverrideDto: RestoreScheduleOverrideDto,
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      return this.schedulePlanning.restoreScheduleOverride(
+      return restoreScheduleOverride(
         manager,
         projectId,
         userId,
         eventId,
-        input,
+        restoreScheduleOverrideDto,
       );
     });
   }

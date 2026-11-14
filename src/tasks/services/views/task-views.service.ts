@@ -1,8 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Database } from '../../../database/database.js';
-import { withTaskActorTransaction } from '../../helpers/transactions/with-task-actor-transaction.js';
-import type { TaskViewsOperations } from '../../interfaces/providers/task-views.js';
-import { TASK_VIEWS } from '../../providers/views/task-views.provider.js';
+import { listProjectActivity } from '../../queries/views/read-task-activity.js';
+import { getProjectDependencies } from '../../queries/views/read-task-dependencies.js';
+import { getProjectView } from '../../queries/views/read-task-views.js';
+import { searchTasks } from '../../queries/views/search-tasks.js';
+import { withTaskActorTransaction } from '../shared/with-task-actor-transaction.js';
 
 import type { TaskPageDto } from '../../dtos/shared/task-page.dto.js';
 import type { TaskSearchDto } from '../../dtos/views/task-search.dto.js';
@@ -10,37 +12,51 @@ import type { ProjectViewDto } from '../../dtos/views/task-view.dto.js';
 
 @Injectable()
 export class TaskViewsService {
-  constructor(
-    private readonly db: Database,
-    @Inject(TASK_VIEWS) private readonly taskViews: TaskViewsOperations,
-  ) {}
+  constructor(private readonly database: Database) {}
 
   getTaskView(
     projectId: string,
     userId: string,
     kind: 'tree' | 'board',
-    input: ProjectViewDto,
+    projectViewDto: ProjectViewDto,
   ) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskViews.getProjectView(manager, projectId, userId, kind, input),
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) =>
+        getProjectView(manager, projectId, userId, kind, projectViewDto),
     );
   }
 
-  searchTasks(projectId: string, userId: string, input: TaskSearchDto) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskViews.searchTasks(manager, projectId, userId, input),
+  searchTasks(projectId: string, userId: string, taskSearchDto: TaskSearchDto) {
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) => searchTasks(manager, projectId, userId, taskSearchDto),
     );
   }
 
   listTaskDependencies(projectId: string, userId: string) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskViews.getProjectDependencies(manager, projectId, userId),
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) => getProjectDependencies(manager, projectId, userId),
     );
   }
 
-  listTaskActivity(projectId: string, userId: string, input: TaskPageDto) {
-    return withTaskActorTransaction(this.db, projectId, userId, (manager) =>
-      this.taskViews.listProjectActivity(manager, projectId, userId, input),
+  listTaskActivity(
+    projectId: string,
+    userId: string,
+    taskPageDto: TaskPageDto,
+  ) {
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) => listProjectActivity(manager, projectId, userId, taskPageDto),
     );
   }
 }

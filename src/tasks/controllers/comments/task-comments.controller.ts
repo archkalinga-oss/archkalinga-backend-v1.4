@@ -1,4 +1,3 @@
-import { ApiOperation } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,19 +10,22 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { SessionGuard } from '../../../users/guards/session.guard.js';
 
+import {
+  AddTaskCommentDto,
+  UpdateTaskCommentDto,
+} from '../../dtos/comments/task-comment.dto.js';
 import { TaskCommentsService } from '../../services/comments/task-comments.service.js';
-import { AddTaskCommentDto } from '../../dtos/comments/task-comment.dto.js';
-import { UpdateTaskCommentDto } from '../../dtos/comments/task-comment.dto.js';
 
 import { TaskPageDto } from '../../dtos/shared/task-page.dto.js';
 
 @Controller('projects/:projectId')
 @UseGuards(SessionGuard)
 export class TaskCommentsController {
-  constructor(private readonly service: TaskCommentsService) {}
+  constructor(private readonly taskCommentsService: TaskCommentsService) {}
 
   @ApiOperation({ operationId: 'CollaborationController_comments' })
   @Get('tasks/:taskId/comments')
@@ -33,7 +35,7 @@ export class TaskCommentsController {
     @Req() request: Request & { userId: string },
     @Query() query: TaskPageDto,
   ) {
-    return this.service.listTaskComments(
+    return this.taskCommentsService.listTaskComments(
       projectId,
       taskId,
       request.userId,
@@ -47,13 +49,13 @@ export class TaskCommentsController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Req() request: Request & { userId: string },
-    @Body() input: AddTaskCommentDto,
+    @Body() addTaskCommentDto: AddTaskCommentDto,
   ) {
-    return this.service.addTaskComment(
+    return this.taskCommentsService.addTaskComment(
       projectId,
       taskId,
       request.userId,
-      input,
+      addTaskCommentDto,
     );
   }
 
@@ -64,14 +66,14 @@ export class TaskCommentsController {
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: Request & { userId: string },
-    @Body() input: UpdateTaskCommentDto,
+    @Body() updateTaskCommentDto: UpdateTaskCommentDto,
   ) {
-    return this.service.editTaskComment(
+    return this.taskCommentsService.editTaskComment(
       projectId,
       taskId,
       id,
       request.userId,
-      input,
+      updateTaskCommentDto,
     );
   }
 }

@@ -1,20 +1,20 @@
 import type { EntityManager } from 'typeorm';
-import {
-  requireTaskAccess,
-  requireManager,
-  requireProjectAccess,
-  hasPermission,
-} from '../shared/access.js';
+import { IsNull } from 'typeorm';
 import {
   DomainError,
   requireFound,
 } from '../../../common/errors/domain-error.js';
-import { queryRows } from '../../../database/query.js';
+import { Checklist } from '../../entities/checklist.entity.js';
+import {
+  hasPermission,
+  requireProjectAccess,
+  requireTaskAccess,
+} from '../shared/access.js';
 import { loadProjectProgress } from '../tasks/calculate-project-progress.js';
 
-export type TargetKind = 'task' | 'checklist';
+export type ScheduleTargetKind = 'task' | 'checklist';
 
-export function targetKind(value: string): TargetKind {
+export function targetKind(value: string): ScheduleTargetKind {
   if (value !== 'task' && value !== 'checklist')
     throw new DomainError('INVALID_TARGET_KIND', 400);
   return value;
@@ -23,25 +23,22 @@ export function targetKind(value: string): TargetKind {
 export async function scheduleTargetAccess(
   manager: EntityManager,
   projectId: string,
-  kind: TargetKind,
+  kind: ScheduleTargetKind,
   id: string,
   userId: string,
-  manage = false,
 ) {
-  const taskId =
-    kind === 'task'
-      ? id
-      : requireFound(
-          (
-            await queryRows<{ task_id: string }>(
-              manager,
-              'select task_id from checklists_uuid_rows where id=$1 and project_id=$2 and deleted_at is null',
-              [id, projectId],
-            )
-          )[0],
-        ).task_id;
+  const entry =
+    kind === 'checklist'
+      ? requireFound(
+          await manager.findOne(Checklist, {
+            where: { id, project: { id: projectId }, deletedAt: IsNull() },
+            relations: { task: true },
+            select: { task: { pkid: true, id: true } },
+          }),
+        )
+      : undefined;
+  const taskId = entry ? requireFound(entry.task).id : id;
   const access = await requireTaskAccess(manager, projectId, taskId, userId);
-  if (manage) requireManager(access);
   return access;
 }
 
@@ -62,7 +59,7 @@ export async function requireScheduleAdmin(
 export async function assertScheduleEditable(
   manager: EntityManager,
   projectId: string,
-  kind: TargetKind,
+  kind: ScheduleTargetKind,
   id: string,
 ) {
   if (kind === 'task') {
@@ -75,19 +72,17 @@ export async function assertScheduleEditable(
     return;
   }
   const entry = requireFound(
-    (
-      await queryRows<{
-        effective_stage: string;
-        linked_child_task_id: string | null;
-      }>(
-        manager,
-        'select effective_stage,linked_child_task_id from checklists_uuid_rows where id=$1 and project_id=$2',
-        [id, projectId],
-      )
-    )[0],
+    await manager.findOne(Checklist, {
+      where: { id, project: { id: projectId } },
+      relations: { linkedChildTask: true },
+      select: {
+        pkid: true,
+        effectiveStage: true,
+        linkedChildTask: { pkid: true, id: true },
+      },
+    }),
   );
-  if (entry.linked_child_task_id)
-    throw new DomainError('BRANCHED_SOURCE_READ_ONLY');
-  if (entry.effective_stage === 'DONE')
+  if (entry.linkedChildTask) throw new DomainError('BRANCHED_SOURCE_READ_ONLY');
+  if (entry.effectiveStage === 'DONE')
     throw new DomainError('REOPEN_BEFORE_SCHEDULE_CHANGE');
 }

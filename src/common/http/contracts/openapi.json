@@ -6969,234 +6969,6 @@
         "summary": "Edit Task Comment"
       }
     },
-    "/projects/{projectId}/task-submissions": {
-      "post": {
-        "operationId": "TaskCreationController_createTask",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestTaskSubmissionDto"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": ["payload"],
-                "properties": {
-                  "payload": {
-                    "type": "string",
-                    "description": "JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey.",
-                    "contentMediaType": "application/json",
-                    "contentSchema": {
-                      "$ref": "#/components/schemas/RequestTaskSubmissionDto"
-                    }
-                  }
-                },
-                "additionalProperties": { "type": "string", "format": "binary" }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskCreationController_createTask"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "401": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "403": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "404": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "409": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "413": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "422": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "429": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "500": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          },
-          "503": {
-            "description": "Normalized API error; use error.code to determine recovery.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiError" }
-              }
-            }
-          }
-        },
-        "security": [{ "bearerAuth": [] }],
-        "tags": ["Tasks"],
-        "summary": "Create Task"
-      }
-    },
-    "/projects/{projectId}/task-submissions/{taskId}": {
-      "get": {
-        "operationId": "TaskEditWizardController_getTaskForm",
-        "summary": "Get Task Form",
-        "tags": ["Tasks"],
-        "security": [{ "bearerAuth": [] }],
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          },
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One task form with existing UUIDs and revisions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskEditWizardController_getTaskForm"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "operationId": "TaskEditWizardController_editTask",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          },
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestEditTaskSubmissionDto"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": ["payload"],
-                "properties": {
-                  "payload": {
-                    "type": "string",
-                    "description": "JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey.",
-                    "contentMediaType": "application/json",
-                    "contentSchema": {
-                      "$ref": "#/components/schemas/RequestEditTaskSubmissionDto"
-                    }
-                  }
-                },
-                "additionalProperties": { "type": "string", "format": "binary" }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskCreationController_createTask"
-                }
-              }
-            }
-          }
-        },
-        "security": [{ "bearerAuth": [] }],
-        "tags": ["Tasks"],
-        "summary": "Edit Task"
-      }
-    },
     "/projects/{projectId}/schedule/planning": {
       "put": {
         "operationId": "SchedulePlanningController_planning",
@@ -8842,6 +8614,334 @@
         "summary": "Delete Dependency"
       }
     },
+    "/projects/{projectId}/assignment-requests": {
+      "get": {
+        "operationId": "TaskAssignmentConsentController_list",
+        "tags": ["Tasks"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_list"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            },
+            "required": false
+          },
+          {
+            "name": "taskId",
+            "in": "query",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": false
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
+      "post": {
+        "operationId": "TaskAssignmentConsentController_decide",
+        "tags": ["Tasks"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_decide"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTaskAssignmentDecisionDto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{projectId}/task-submissions": {
+      "post": {
+        "operationId": "TaskCreationController_createTask",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestTaskSubmissionDto"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "string",
+                    "description": "JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey.",
+                    "contentMediaType": "application/json",
+                    "contentSchema": {
+                      "$ref": "#/components/schemas/RequestTaskSubmissionDto"
+                    }
+                  }
+                },
+                "additionalProperties": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreationController_createTask"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "404": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "409": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "413": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "422": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "429": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "500": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Normalized API error; use error.code to determine recovery.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "tags": ["Tasks"],
+        "summary": "Create Task"
+      }
+    },
+    "/projects/{projectId}/task-submissions/{taskId}": {
+      "get": {
+        "operationId": "TaskEditWizardController_getTaskForm",
+        "summary": "Get Task Form",
+        "tags": ["Tasks"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One task form with existing UUIDs and revisions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskEditWizardController_getTaskForm"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "TaskEditWizardController_editTask",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEditTaskSubmissionDto"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "string",
+                    "description": "JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey.",
+                    "contentMediaType": "application/json",
+                    "contentSchema": {
+                      "$ref": "#/components/schemas/RequestEditTaskSubmissionDto"
+                    }
+                  }
+                },
+                "additionalProperties": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCreationController_createTask"
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearerAuth": [] }],
+        "tags": ["Tasks"],
+        "summary": "Edit Task"
+      }
+    },
     "/projects/{projectId}/tasks/{id}/move": {
       "post": {
         "operationId": "StructureController_move",
@@ -9576,106 +9676,6 @@
         "security": [{ "bearerAuth": [] }],
         "tags": ["Tasks"],
         "summary": "Branch Checklist Entry"
-      }
-    },
-    "/projects/{projectId}/assignment-requests": {
-      "get": {
-        "operationId": "TaskAssignmentConsentController_list",
-        "tags": ["Tasks"],
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "200": {
-            "description": "Task assignment acknowledgement",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskAssignmentConsentController_list"
-                }
-              }
-            }
-          }
-        },
-        "summary": "List",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100000,
-              "default": 0
-            },
-            "required": false
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 30
-            },
-            "required": false
-          },
-          {
-            "name": "taskId",
-            "in": "query",
-            "schema": { "type": "string", "format": "uuid" },
-            "required": false
-          }
-        ]
-      }
-    },
-    "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
-      "post": {
-        "operationId": "TaskAssignmentConsentController_decide",
-        "tags": ["Tasks"],
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "201": {
-            "description": "Task assignment acknowledgement",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskAssignmentConsentController_decide"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Decide",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          },
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestTaskAssignmentDecisionDto"
-              }
-            }
-          }
-        }
       }
     },
     "/projects/{projectId}/tasks": {
@@ -21370,6 +21370,193 @@
         "additionalProperties": false,
         "required": ["expectedRevision"]
       },
+      "RequestChangePlanningDto": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": { "type": "integer", "minimum": 0 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "plannedStartDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requiredFinishDate": {
+            "anyOf": [
+              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              { "type": "null" }
+            ]
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "additionalProperties": false,
+        "required": [
+          "expectedRevision",
+          "idempotencyKey",
+          "plannedStartDate",
+          "requiredFinishDate",
+          "reason"
+        ]
+      },
+      "RequestCalendarExceptionDto": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "working": { "type": "boolean" },
+          "reason": { "type": "string", "maxLength": 1000 }
+        },
+        "additionalProperties": false,
+        "required": ["date", "working"]
+      },
+      "RequestChangeCalendarDto": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": { "type": "integer", "minimum": 0 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "timezone": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "workingWeekdays": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0, "maximum": 6 },
+            "maxItems": 7,
+            "minItems": 1
+          },
+          "hoursPerDay": {
+            "type": "number",
+            "maximum": 24,
+            "exclusiveMinimum": 0
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestCalendarExceptionDto"
+            },
+            "maxItems": 3660
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "additionalProperties": false,
+        "required": [
+          "expectedRevision",
+          "idempotencyKey",
+          "timezone",
+          "workingWeekdays",
+          "hoursPerDay",
+          "exceptions",
+          "reason"
+        ]
+      },
+      "RequestScheduleRevisionDto": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": { "type": "integer", "minimum": 0 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "required": ["expectedRevision", "idempotencyKey"]
+      },
+      "RequestRestoreScheduleOverrideDto": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1500 }
+        },
+        "additionalProperties": false,
+        "required": ["idempotencyKey", "expectedRevision", "reason"]
+      },
+      "RequestScheduleOverrideDto": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": { "type": "integer", "minimum": 0 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "durationDays": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "earliestStartDate": {
+            "anyOf": [
+              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              { "type": "null" }
+            ]
+          },
+          "manualStartDate": {
+            "anyOf": [
+              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              { "type": "null" }
+            ]
+          },
+          "manualFinishDate": {
+            "anyOf": [
+              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              { "type": "null" }
+            ]
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "additionalProperties": false,
+        "required": [
+          "expectedRevision",
+          "idempotencyKey",
+          "durationDays",
+          "earliestStartDate",
+          "manualStartDate",
+          "manualFinishDate",
+          "reason"
+        ]
+      },
+      "RequestAddDependencyDto": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": { "type": "integer", "minimum": 0 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "predecessorId": { "type": "string", "format": "uuid" },
+          "successorId": { "type": "string", "format": "uuid" },
+          "type": { "enum": ["FS", "SS", "FF", "SF"] },
+          "lagDays": { "type": "integer", "minimum": -10000, "maximum": 10000 }
+        },
+        "additionalProperties": false,
+        "required": [
+          "expectedRevision",
+          "idempotencyKey",
+          "predecessorId",
+          "successorId",
+          "type",
+          "lagDays"
+        ]
+      },
+      "RequestTaskAssignmentDecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": { "enum": ["ACCEPT", "DECLINE"] },
+          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "required": ["decision", "expectedRevision", "idempotencyKey"]
+      },
       "RequestTaskSubmissionDetailsDto": {
         "type": "object",
         "properties": {
@@ -21771,10 +21958,10 @@
       "RequestEditTaskDocumentDto": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
-          "description": { "type": "string", "maxLength": 4000 },
           "id": { "type": "string", "format": "uuid" },
-          "expectedRevision": { "type": "integer", "minimum": 1 }
+          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 4000 }
         },
         "additionalProperties": false
       },
@@ -21812,11 +21999,11 @@
               { "type": "null" }
             ]
           },
+          "id": { "type": "string", "format": "uuid" },
+          "expectedRevision": { "type": "integer", "minimum": 1 },
           "localId": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,80}$" },
           "title": { "type": "string", "minLength": 1, "maxLength": 1000 },
           "description": { "type": "string", "maxLength": 10000 },
-          "id": { "type": "string", "format": "uuid" },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
           "deliverables": {
             "type": "array",
             "items": {
@@ -21830,6 +22017,8 @@
       "RequestEditTaskStarterDocumentDto": {
         "type": "object",
         "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "expectedRevision": { "type": "integer", "minimum": 1 },
           "name": { "type": "string", "minLength": 1, "maxLength": 160 },
           "description": { "type": "string", "maxLength": 4000 },
           "mode": { "enum": ["UPLOAD", "FROM_DELIVERABLE"] },
@@ -21844,11 +22033,33 @@
             "description": "Required when mode is FROM_DELIVERABLE."
           },
           "sourceDocumentId": { "type": "string", "format": "uuid" },
-          "sourceTaskId": { "type": "string", "format": "uuid" },
-          "id": { "type": "string", "format": "uuid" },
-          "expectedRevision": { "type": "integer", "minimum": 1 }
+          "sourceTaskId": { "type": "string", "format": "uuid" }
         },
         "additionalProperties": false
+      },
+      "RequestEditChecklistDependencyDto": {
+        "type": "object",
+        "properties": {
+          "predecessor": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "successor": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,80}$" },
+          "type": { "enum": ["FS", "SS", "FF", "SF"] },
+          "lagDays": { "type": "integer", "minimum": -10000, "maximum": 10000 }
+        },
+        "additionalProperties": false,
+        "required": ["predecessor", "successor", "type"]
+      },
+      "RequestEditTaskPredecessorDto": {
+        "type": "object",
+        "properties": {
+          "predecessorTaskId": { "type": "string", "format": "uuid" },
+          "type": { "enum": ["FS", "SS", "FF", "SF"] },
+          "lagDays": { "type": "integer", "minimum": -10000, "maximum": 10000 }
+        },
+        "additionalProperties": false,
+        "required": ["predecessorTaskId", "type"]
       },
       "RequestEditTaskSubmissionDto": {
         "type": "object",
@@ -21880,193 +22091,20 @@
           "dependencies": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RequestChecklistDependencyInputDto"
+              "$ref": "#/components/schemas/RequestEditChecklistDependencyDto"
             },
             "maxItems": 1000
           },
           "taskDependencies": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RequestTaskPredecessorInputDto"
+              "$ref": "#/components/schemas/RequestEditTaskPredecessorDto"
             },
             "maxItems": 100
           }
         },
         "additionalProperties": false,
         "required": ["idempotencyKey", "expectedRevision"]
-      },
-      "RequestChangePlanningDto": {
-        "type": "object",
-        "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          },
-          "plannedStartDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "requiredFinishDate": {
-            "anyOf": [
-              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-              { "type": "null" }
-            ]
-          },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
-        },
-        "additionalProperties": false,
-        "required": [
-          "expectedRevision",
-          "idempotencyKey",
-          "plannedStartDate",
-          "requiredFinishDate",
-          "reason"
-        ]
-      },
-      "RequestCalendarExceptionDto": {
-        "type": "object",
-        "properties": {
-          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-          "working": { "type": "boolean" },
-          "reason": { "type": "string", "maxLength": 1000 }
-        },
-        "additionalProperties": false,
-        "required": ["date", "working"]
-      },
-      "RequestChangeCalendarDto": {
-        "type": "object",
-        "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          },
-          "timezone": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "workingWeekdays": {
-            "type": "array",
-            "items": { "type": "integer", "minimum": 0, "maximum": 6 },
-            "maxItems": 7,
-            "minItems": 1
-          },
-          "hoursPerDay": {
-            "type": "number",
-            "maximum": 24,
-            "exclusiveMinimum": 0
-          },
-          "exceptions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RequestCalendarExceptionDto"
-            },
-            "maxItems": 3660
-          },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
-        },
-        "additionalProperties": false,
-        "required": [
-          "expectedRevision",
-          "idempotencyKey",
-          "timezone",
-          "workingWeekdays",
-          "hoursPerDay",
-          "exceptions",
-          "reason"
-        ]
-      },
-      "RequestScheduleRevisionDto": {
-        "type": "object",
-        "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          }
-        },
-        "additionalProperties": false,
-        "required": ["expectedRevision", "idempotencyKey"]
-      },
-      "RequestRestoreScheduleOverrideDto": {
-        "type": "object",
-        "properties": {
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 1500 }
-        },
-        "additionalProperties": false,
-        "required": ["idempotencyKey", "expectedRevision", "reason"]
-      },
-      "RequestScheduleOverrideDto": {
-        "type": "object",
-        "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          },
-          "durationDays": { "type": "integer", "minimum": 1, "maximum": 10000 },
-          "earliestStartDate": {
-            "anyOf": [
-              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-              { "type": "null" }
-            ]
-          },
-          "manualStartDate": {
-            "anyOf": [
-              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-              { "type": "null" }
-            ]
-          },
-          "manualFinishDate": {
-            "anyOf": [
-              { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-              { "type": "null" }
-            ]
-          },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
-        },
-        "additionalProperties": false,
-        "required": [
-          "expectedRevision",
-          "idempotencyKey",
-          "durationDays",
-          "earliestStartDate",
-          "manualStartDate",
-          "manualFinishDate",
-          "reason"
-        ]
-      },
-      "RequestAddDependencyDto": {
-        "type": "object",
-        "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          },
-          "predecessorId": { "type": "string", "format": "uuid" },
-          "successorId": { "type": "string", "format": "uuid" },
-          "type": { "enum": ["FS", "SS", "FF", "SF"] },
-          "lagDays": { "type": "integer", "minimum": -10000, "maximum": 10000 }
-        },
-        "additionalProperties": false,
-        "required": [
-          "expectedRevision",
-          "idempotencyKey",
-          "predecessorId",
-          "successorId",
-          "type",
-          "lagDays"
-        ]
       },
       "RequestMoveTaskDto": {
         "type": "object",
@@ -22147,20 +22185,6 @@
         "additionalProperties": false,
         "required": ["idempotencyKey", "items"]
       },
-      "RequestTaskAssignmentDecisionDto": {
-        "type": "object",
-        "properties": {
-          "decision": { "enum": ["ACCEPT", "DECLINE"] },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
-          "idempotencyKey": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 200
-          }
-        },
-        "additionalProperties": false,
-        "required": ["decision", "expectedRevision", "idempotencyKey"]
-      },
       "RequestUpdateTaskDto": {
         "type": "object",
         "properties": {
@@ -22172,7 +22196,6 @@
           },
           "title": { "type": "string", "minLength": 1, "maxLength": 300 },
           "description": {
-            "default": "",
             "anyOf": [
               { "type": "string", "maxLength": 20000 },
               {

@@ -20,7 +20,7 @@ export async function updateChecklistEntry(
   projectId: string,
   entryId: string,
   userId: string,
-  input: UpdateChecklistEntryDto,
+  updateChecklistEntryDto: UpdateChecklistEntryDto,
 ) {
   const entry = requireFound(
     await manager.findOne(Checklist, {
@@ -36,7 +36,7 @@ export async function updateChecklistEntry(
   requireManager(
     await requireTaskAccess(manager, projectId, entry.task!.id, userId),
   );
-  assertRevision(entry.revision, input.expectedRevision);
+  assertRevision(entry.revision, updateChecklistEntryDto.expectedRevision);
   if (
     (entry.linkedChildTask?.id ?? null) ||
     entry.effectiveStage === 'DONE' ||
@@ -44,7 +44,7 @@ export async function updateChecklistEntry(
   )
     throw new DomainError('CHECKLIST_DEFINITION_LOCKED');
   if (
-    input.deleted &&
+    updateChecklistEntryDto.deleted &&
     (await manager.countBy(ChecklistSubmission, {
       checklistEntry: { id: entryId },
     }))
@@ -54,20 +54,22 @@ export async function updateChecklistEntry(
     Checklist,
     { id: entryId },
     {
-      title: input.title,
-      description: input.description,
-      rank: input.rank,
-      deletedAt: input.deleted ? new Date() : undefined,
+      title: updateChecklistEntryDto.title,
+      description: updateChecklistEntryDto.description,
+      rank: updateChecklistEntryDto.rank,
+      deletedAt: updateChecklistEntryDto.deleted ? new Date() : undefined,
       revision: entry.revision + 1,
     },
   );
-  if (input.deleted)
+  if (updateChecklistEntryDto.deleted)
     await recalculateProject(manager, projectId, userId, 'CHECKLIST_DELETED');
   await recordActivityAndQueueDelivery(manager, {
     projectId,
     actorUserId: userId,
     taskId: entry.task!.id,
-    eventType: input.deleted ? 'CHECKLIST_DELETED' : 'CHECKLIST_EDITED',
+    eventType: updateChecklistEntryDto.deleted
+      ? 'CHECKLIST_DELETED'
+      : 'CHECKLIST_EDITED',
     resourceType: 'CHECKLIST',
     resourceId: entryId,
     before: {
@@ -75,7 +77,7 @@ export async function updateChecklistEntry(
       description: entry.description,
       rank: entry.rank,
     },
-    after: input,
+    after: updateChecklistEntryDto,
   });
   return { id: entryId, revision: entry.revision + 1 };
 }

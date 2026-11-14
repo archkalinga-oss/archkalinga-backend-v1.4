@@ -1,14 +1,14 @@
-import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { beforeAll, afterAll, it, expect } from 'vitest';
+import 'reflect-metadata';
 import type { EntityManager } from 'typeorm';
-import { isolatedDatabase } from './support/isolated-database.js';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import { lockProject, queryRows } from '../src/database/query.js';
-import { writeSubmissionTask } from '../src/tasks/services/creation/write-submission-task.js';
-import { applyChecklistAction } from '../src/tasks/workflows/apply-checklist-action.js';
-import { loadProjectProgress } from '../src/tasks/queries/tasks/calculate-project-progress.js';
-import type { TaskRecordInput } from '../src/tasks/interfaces/task-record-input.js';
 import { ChecklistActionDto } from '../src/tasks/dtos/checklists/checklist-action.dto.js';
+import type { ILegacyTaskCreationInput } from '../src/tasks/interfaces/legacy-task-creation-input.interface.js';
+import { loadProjectProgress } from '../src/tasks/queries/tasks/calculate-project-progress.js';
+import { applyChecklistAction } from '../src/tasks/services/checklists/apply-checklist-action.js';
+import { writeSubmissionTask } from '../src/tasks/services/tasks/write-submission-task.js';
+import { isolatedDatabase } from './support/isolated-database.js';
 
 let db: Awaited<ReturnType<typeof isolatedDatabase>>;
 
@@ -84,7 +84,7 @@ async function createTask(
   manager: EntityManager,
   projectId: string,
   actorId: string,
-  input: TaskRecordInput,
+  input: ILegacyTaskCreationInput,
 ) {
   const result = await writeSubmissionTask(manager, projectId, actorId, input);
   await manager.query(
@@ -94,7 +94,7 @@ async function createTask(
   return result;
 }
 
-function taskInput(key = randomUUID()): TaskRecordInput {
+function taskInput(key = randomUUID()): ILegacyTaskCreationInput {
   return Object.assign(
     { description: '' },
     {
@@ -383,9 +383,9 @@ it('rolls back a dependency cycle and preserves the successful immutable run poi
 
 it('counts a branched checklist once and uses live reportee authority for descendant reopening', async () => {
   const { branchChecklistEntry } =
-    await import('../src/tasks/services/structure/branch-checklist-entry.js');
+    await import('../src/tasks/services/tasks/branch-checklist-entry.js');
   const { reopenTask } =
-    await import('../src/tasks/services/structure/reopen-task.js');
+    await import('../src/tasks/services/tasks/reopen-task.js');
   const parent = await run((manager) =>
     createTask(manager, project, owner, taskInput()),
   );
@@ -573,9 +573,9 @@ it('freezes exact evidence and immutable review-note revisions through the real 
 
 it('replaces multiple resolved assignee relations, replays once and permits clearing the set', async () => {
   const { applyTaskUpdate } =
-    await import('../src/tasks/services/updates/task-updates.js');
+    await import('../src/tasks/services/tasks/task-updates.js');
   const { AssignTaskDto } =
-    await import('../src/tasks/dtos/updates/task-mutation.dto.js');
+    await import('../src/tasks/dtos/tasks/task-mutation.dto.js');
   const created = await run((manager) =>
     createTask(manager, project, owner, taskInput()),
   );
@@ -890,4 +890,219 @@ it('reorders accepted cards across tasks without changing their status or immuta
     ),
   ).toEqual(attempts);
   expect(await orderedColumn(statusId)).toHaveLength(1);
+});
+
+it('preserves empty detail updates and replays their original revision without extra history', async () => {
+  const { applyTaskUpdate } =
+    await import('../src/tasks/services/tasks/task-updates.js');
+  const { Task } = await import('../src/tasks/entities/task.entity.js');
+  const created = await run((manager) =>
+    createTask(manager, project, owner, taskInput()),
+  );
+  const before = await db.source.manager.findOneOrFail(Task, {
+    where: { id: created.taskId },
+  });
+  const operation = {
+    operationName: 'UPDATE_TASK' as const,
+    input: { expectedRevision: before.revision, idempotencyKey: randomUUID() },
+  };
+  const first = await run((manager) =>
+    applyTaskUpdate(manager, project, before.id, owner, operation),
+  );
+  const replay = await run((manager) =>
+    applyTaskUpdate(manager, project, before.id, owner, operation),
+  );
+  expect(first.replayed).toBe(false);
+  expect(replay.replayed).toBe(true);
+  expect(replay.receipt).toEqual(first.receipt);
+  const after = await db.source.manager.findOneOrFail(Task, {
+    where: { id: before.id },
+  });
+  expect({
+    title: after.title,
+    description: after.description,
+    revision: after.revision,
+  }).toEqual({
+    title: before.title,
+    description: before.description,
+    revision: before.revision + 1,
+  });
+});
+
+it('keeps legacy planned dates, schedule history and retry results at the creation boundary', async () => {
+  const { Task } = await import('../src/tasks/entities/task.entity.js');
+  const request: ILegacyTaskCreationInput = {
+    ...taskInput(),
+    plannedStartDate: '2026-11-16',
+    plannedEndDate: '2026-11-18',
+    durationDays: 2,
+    isManuallyScheduled: true,
+    manualScheduleReason: 'Agreed plan',
+  };
+  const create = () =>
+    run((manager) =>
+      writeSubmissionTask(manager, project, owner, request, {
+        recalculate: false,
+      }),
+    );
+  const first = await create();
+  const replay = await create();
+  expect(replay).toEqual({ taskId: first.taskId, replayed: true });
+  const task = await db.source.manager.findOneOrFail(Task, {
+    where: { id: first.taskId },
+  });
+  expect(task.manualStartDate).toBe(request.plannedStartDate);
+  expect(task.manualFinishDate).toBe(request.plannedEndDate);
+  const events = await db.source.query(
+    "select event_type,metadata from audit_events_uuid_rows where task_id=$1 and event_type in ('TASK_CREATED','SCHEDULE_OVERRIDE_CHANGED') order by event_type",
+    [first.taskId],
+  );
+  expect(events).toEqual([
+    {
+      event_type: 'SCHEDULE_OVERRIDE_CHANGED',
+      metadata: { reason: request.manualScheduleReason },
+    },
+    {
+      event_type: 'TASK_CREATED',
+      metadata: { manualScheduleReason: request.manualScheduleReason },
+    },
+  ]);
+  // This shared project is recalculated by later tests; remove this fixture's manual bounds.
+  await db.source.manager.update(
+    Task,
+    { id: first.taskId },
+    {
+      manualStartDate: null,
+      manualFinishDate: null,
+    },
+  );
+});
+
+it('returns the same explicit checklist snapshot on writes and retries, including branched source absence', async () => {
+  const { Checklist } =
+    await import('../src/tasks/entities/checklist.entity.js');
+  const { lockChecklistEntry, readChecklistEntry } =
+    await import('../src/tasks/queries/checklists/read-checklist-entry.js');
+  const { branchChecklistEntry } =
+    await import('../src/tasks/services/tasks/branch-checklist-entry.js');
+  const created = await run((manager) =>
+    createTask(manager, project, owner, taskInput()),
+  );
+  const entry = await db.source.manager.findOneOrFail(Checklist, {
+    where: { task: { id: created.taskId } },
+  });
+  const before = await run(async (manager) => {
+    await lockChecklistEntry(manager, project, entry.id);
+    return readChecklistEntry(manager, project, entry.id);
+  });
+  expect(before).toMatchObject({
+    id: entry.id,
+    projectId: project,
+    taskId: created.taskId,
+    statusId: statuses.TODO,
+    effectiveStage: 'TODO',
+  });
+  expect(
+    Object.keys(before).some((key) => key.includes('_') || key === 'pkid'),
+  ).toBe(false);
+  const input = Object.assign(action('MOVE', entry.revision), {
+    targetStatusId: statuses.IN_PROGRESS,
+  });
+  const first = await run((manager) =>
+    applyChecklistAction(manager, project, entry.id, assignee, input),
+  );
+  const replay = await run((manager) =>
+    applyChecklistAction(manager, project, entry.id, assignee, input),
+  );
+  expect(replay.current).toEqual(first.current);
+  const child = await run((manager) =>
+    branchChecklistEntry(manager, project, entry.id, assignee, {
+      expectedRevision: entry.revision + 1,
+      idempotencyKey: randomUUID(),
+      title: 'Child',
+      assigneeMembershipIds: [],
+      checklist: [{ title: 'Work' }],
+    }),
+  );
+  const branched = await run((manager) =>
+    applyChecklistAction(manager, project, entry.id, assignee, input),
+  );
+  expect(branched.replayed).toBe(true);
+  expect(branched.current).toMatchObject({
+    effectiveStage: null,
+    linkedChildTaskId: child.childTaskId,
+  });
+  expect(branched.current.statusId).toBeUndefined();
+});
+
+it('keeps created checklist identities in input order even when rank order differs', async () => {
+  const { Checklist } =
+    await import('../src/tasks/entities/checklist.entity.js');
+  const { saveNewTaskRecords: saveTaskRecords } =
+    await import('../src/tasks/services/tasks/save-new-task-records.js');
+  const { saveChecklistSchedulingInputs } =
+    await import('../src/tasks/services/tasks/task-submission-records.js');
+  const { mapCreatedChecklistIds } =
+    await import('../src/tasks/helpers/tasks/map-created-checklist-ids.js');
+  const definitions = [
+    {
+      localId: 'first',
+      title: 'First',
+      description: 'First detail',
+      durationDays: 2,
+      deliverables: [],
+    },
+    {
+      localId: 'second',
+      title: 'Second',
+      description: 'Second detail',
+      durationDays: 5,
+      deliverables: [],
+    },
+  ];
+  const created = await run(async (manager) => {
+    const result = await saveTaskRecords(manager, {
+      projectId: project,
+      actorUserId: owner,
+      assigneeUserIds: [],
+      input: {
+        title: 'Explicit checklist identities',
+        description: '',
+        dependencies: [],
+        checklist: definitions.map((entry, index) => ({
+          title: entry.title,
+          description: '',
+          orderIndex: index === 0 ? 20 : 10,
+        })),
+      },
+    });
+    const ids = mapCreatedChecklistIds(definitions, result.checklistEntries);
+    await saveChecklistSchedulingInputs(manager, definitions, ids);
+    return { taskId: result.task.id, ids };
+  });
+  const rows = await db.source.manager.find(Checklist, {
+    where: { task: { id: created.taskId } },
+    order: { rank: 'ASC' },
+  });
+  expect(
+    rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      duration: Number(row.durationDays),
+    })),
+  ).toEqual([
+    {
+      id: created.ids.get('second'),
+      title: 'Second',
+      description: 'Second detail',
+      duration: 5,
+    },
+    {
+      id: created.ids.get('first'),
+      title: 'First',
+      description: 'First detail',
+      duration: 2,
+    },
+  ]);
 });

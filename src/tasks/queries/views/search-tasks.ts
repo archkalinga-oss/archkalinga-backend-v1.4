@@ -9,7 +9,7 @@ export async function searchTasks(
   manager: EntityManager,
   projectId: string,
   userId: string,
-  input: TaskSearchDto,
+  taskSearchDto: TaskSearchDto,
 ) {
   const ids = (await visibleTasks(manager, projectId, userId)).map(
     (task) => task.id,
@@ -21,12 +21,12 @@ export async function searchTasks(
     .where('task.id in (:...ids)', { ids })
     .andWhere(
       "to_tsvector('simple',task.title||' '||case when jsonb_typeof(task.description)='string' then task.description #>> '{}' else jsonb_path_query_array(task.description,'$.**.text')::text end) @@ plainto_tsquery('simple',:query)",
-      { query: input.q },
+      { query: taskSearchDto.q },
     )
     .orderBy('task.rank', 'ASC')
     .addOrderBy('task.id', 'ASC')
-    .skip(input.offset)
-    .take(input.limit)
+    .skip(taskSearchDto.offset)
+    .take(taskSearchDto.limit)
     .getMany();
   return { items };
 }
