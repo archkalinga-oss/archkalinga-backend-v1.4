@@ -45,7 +45,7 @@ export class TaskAssignmentConsentController {
   @ApiOperation({
     operationId: 'TaskAssignmentConsentController_decide',
     description:
-      'Only the recipient can decide. Declining does not require membership; accepting requires active workspace and project membership and otherwise returns ASSIGNEE_MEMBERSHIP_REQUIRED. Offers never enroll users.',
+      'Only the recipient can decide. Accepting a pending assignment atomically joins its workspace and project with standard Member roles where membership is missing or inactive. Active roles are preserved. Declining does not grant membership. Acceptance retries require current access.',
   })
   @Post('tasks/:taskId/assignment-decision')
   decide(

@@ -29,6 +29,11 @@ export async function listProjectActivity(
     .addSelect('actor.id', 'actorUserId')
     .addSelect('event.createdAt', 'createdAt')
     .addSelect('task.id', 'taskId')
+    .addSelect('event.resourceId', 'resourceId')
+    .addSelect(
+      "CASE WHEN event.eventType = 'CHECKLIST_REOPENED' THEN event.metadata->>'reason' ELSE NULL END",
+      'reason',
+    )
     .where('event.visibility <> :security', { security: 'SECURITY' })
     .andWhere(
       new Brackets((where) => {
@@ -48,5 +53,7 @@ export async function listProjectActivity(
     actorUserId: string | null;
     createdAt: Date;
     taskId: string | null;
+    resourceId: string | null;
+    reason: string | null;
   }>();
 }

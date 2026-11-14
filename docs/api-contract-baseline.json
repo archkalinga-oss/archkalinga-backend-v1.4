@@ -21807,6 +21807,26 @@
                   "type": "string"
                 }
               ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "resourceId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
             }
           },
           "required": [
@@ -21814,7 +21834,9 @@
             "eventType",
             "actorUserId",
             "createdAt",
-            "taskId"
+            "taskId",
+            "reason",
+            "resourceId"
           ],
           "additionalProperties": false
         }

@@ -21,6 +21,8 @@ export async function reopenTask(
   reopenTaskDto: ReopenTaskDto,
 ) {
   await requireTaskAccess(manager, projectId, taskId, userId);
+  if (!reopenTaskDto.note?.trim())
+    throw new DomainError('REOPEN_REASON_REQUIRED', 400);
   const scope = {
     projectId,
     taskId,
@@ -53,6 +55,7 @@ export async function reopenTask(
       throw new DomainError('ITEM_OUTSIDE_TASK', 400);
     await applyChecklistAction(manager, projectId, item.itemId, userId, {
       action: 'REOPEN',
+      note: reopenTaskDto.note.trim(),
       expectedRevision: item.expectedRevision,
       idempotencyKey: `${reopenTaskDto.idempotencyKey}:${item.itemId}`,
     });

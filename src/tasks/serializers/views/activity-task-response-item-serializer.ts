@@ -15,4 +15,10 @@ export class ActivityTaskResponseItemSerializer extends PublicIdentitySerializer
 
   @Expose()
   taskId!: null | string;
+
+  @Expose()
+  reason!: null | string;
+
+  @Expose()
+  resourceId!: null | string;
 }

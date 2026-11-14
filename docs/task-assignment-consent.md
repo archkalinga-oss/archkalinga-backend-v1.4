@@ -2,7 +2,7 @@
 
 11 November 2026 · backend 1.4
 
-Assignee selection uses **app users**, and becoming responsible for a task requires the selected person's explicit acceptance. Workspace/project membership and task responsibility are separate decisions.
+Assignee selection uses **app users**, and becoming responsible for a task requires the selected person's explicit acceptance. Accepting a pending task assignment also joins its workspace and project.
 
 ## Existing discovery and membership flow
 
@@ -10,7 +10,7 @@ Search with `GET /identity/discovery/{workspaceId}?q=...&offset=0&limit=30`. The
 
 Discovery returns a **user UUID**. Send it in `task.assigneeUserIds` on canonical task creation or wizard editing, or `assigneeUserIds` on the standalone assignment action. `[]` intentionally removes selections; omission on wizard edit preserves them. Existing `assigneeMembershipIds` remains a compatibility input. Never submit both selectors; membership UUIDs and user UUIDs are distinct identities. Reportee selection remains `reporteeMembershipId` and is not changed by this assignee contract.
 
-A task manager can persist a pending offer for any enabled app user, including a person outside the workspace/project. No membership or role is created. Missing or disabled recipients return `400 ASSIGNEE_UNAVAILABLE`. The recipient can read their limited offer metadata and decline without membership. Accepting responsibility still requires active workspace and project memberships; otherwise the decision returns `403 ASSIGNEE_MEMBERSHIP_REQUIRED` and the offer remains pending. Membership invitations and access policy remain separate: use existing authorized invitation operations, never automatic enrollment. Membership is never proof of task acceptance.
+A task manager can persist a pending offer for any enabled app user, including a person outside the workspace/project. No membership or role is created. Missing or disabled recipients return `400 ASSIGNEE_UNAVAILABLE`. The recipient can read their limited offer metadata and decline without membership. Accepting a valid pending offer atomically creates or reactivates missing workspace/project memberships using their protected Member roles. Active memberships and roles are preserved. Separate invitation acceptance is unnecessary. Declining creates no memberships; membership alone is never proof of task acceptance.
 
 ## Assignment requests
 
@@ -45,13 +45,13 @@ A task manager can add `taskId={taskUuid}` to inspect all request states for tha
 
 Use `DECLINE` to decline. Revision belongs to the assignment request, not the task. The recipient is taken from the authenticated session; there is no selectable recipient field. Managers cannot accept on someone else's behalf. A successful response includes `id`, `taskId`, `status`, incremented `revision` and `decidedAt`.
 
-The XState transition, current membership/identity checks, status/timestamp, audit event, saved retry result and delivery intent share one transaction. Concurrent accept/decline decisions have one winner. Stale or cancelled requests reject decisions; identical retries reuse their outcome only for the same request revision. Disabled users cannot decide or replay. Membership is rechecked on every acceptance and acceptance retry. A recipient without membership may still decline.
+The XState transition, current membership/identity checks, status/timestamp, audit event, saved retry result and delivery intent share one transaction. Concurrent accept/decline decisions have one winner. Stale or cancelled requests reject decisions; identical retries reuse their outcome only for the same request revision. Disabled users cannot decide or replay. Acceptance retries recheck active workspace/project access and never restore revoked membership. New pending acceptance grants membership in the same transaction as assignment history, retry results and delivery intent. A recipient without membership may still decline.
 
 ## Permissions and frontend behavior
 
 Only `ACCEPTED` assignment grants assignee-based task visibility, checklist execution, branching, related change-request access and task activity visibility. Pending/declined/cancelled rows must not appear as active assignees on operational board/tree filters or schedule visibility. Selected identities in editable metadata are not an authorization signal; use actual consent status and current capabilities.
 
-The frontend flow is: search app users → save task metadata/assignment requests → show Pending acceptance → let the named person decline, or resolve membership invitations separately before acceptance → refresh task views and capabilities. Do not display selected people as officially responsible before acceptance. Pending offers are reachable through assignment-request notifications and the pending-request list, without granting access to the full task or its files. When opening a `TASK_ASSIGNMENT_REQUESTED` notification, load the recipient offer UI using its project/task UUIDs; a TASK destination does not authorize the normal task-detail endpoint. No task form field, project invitation acceptance or optimistic client update can impersonate task acknowledgement.
+The frontend flow is: search app users → save task metadata/assignment requests → show Pending acceptance → let the named person accept (joining workspace/project automatically) or decline → refresh task views and capabilities. Do not display selected people as officially responsible before acceptance. Pending offers are reachable through assignment-request notifications and the pending-request list, without granting access to the full task or its files. When opening a `TASK_ASSIGNMENT_REQUESTED` notification, load the recipient offer UI using its project/task UUIDs; a TASK destination does not authorize the normal task-detail endpoint. No task form field, project invitation acceptance or optimistic client update can impersonate task acknowledgement.
 
 ## Database and rollout
 
