@@ -21,6 +21,7 @@ import {
   ReferenceDocumentDto,
   DocumentRevisionDto,
   DocumentListDto,
+  DocumentHistoryDto,
 } from '../dtos/document.dto.js';
 
 @Controller('projects/:projectId')
@@ -67,20 +68,29 @@ export class DocumentsController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: Request & { userId: string },
-    @Query() input: DocumentListDto,
+    @Query() input: DocumentHistoryDto,
   ) {
     return this.documents.history(projectId, id, request.userId, input);
   }
 
-  @ApiOperation({ operationId: 'DocumentsController_reference' })
+  @ApiOperation({
+    operationId: 'DocumentsController_reference',
+    description:
+      'Pin an exact deliverable file version as a STARTER input; this does not create a REFERENCE-kind definition.',
+  })
   @Post('documents/:id/references')
-  reference(
+  pinOutputVersion(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: Request & { userId: string },
     @Body() input: ReferenceDocumentDto,
   ) {
-    return this.documents.reference(projectId, id, request.userId, input);
+    return this.documents.pinOutputVersion(
+      projectId,
+      id,
+      request.userId,
+      input,
+    );
   }
 
   @ApiOperation({ operationId: 'DocumentsController_deleteDefinition' })

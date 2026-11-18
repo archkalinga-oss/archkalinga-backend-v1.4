@@ -1,5 +1,7 @@
+import { UploadDocumentDto } from '../dtos/document.dto.js';
 import { ApiOperation } from '@nestjs/swagger';
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -34,16 +36,23 @@ export class DocumentFilesController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: Request & { userId: string },
+    @Body() input: UploadDocumentDto,
     @UploadedFile()
     file:
       { buffer: Buffer; originalname: string; mimetype: string } | undefined,
   ) {
     if (!file) throw new DomainError('FILE_REQUIRED', 400);
-    return this.documents.upload(projectId, id, request.userId, {
-      bytes: file.buffer,
-      name: file.originalname,
-      contentType: file.mimetype,
-    });
+    return this.documents.upload(
+      projectId,
+      id,
+      request.userId,
+      {
+        bytes: file.buffer,
+        name: file.originalname,
+        contentType: file.mimetype,
+      },
+      input.idempotencyKey,
+    );
   }
 
   @ApiOperation({ operationId: 'DocumentsController_content' })

@@ -1,5 +1,7 @@
 # Frontend app simplification contract
 
+Current workflow additions and deliberate request/response changes are documented in [the workflow API contract](workflow-api-contract.md).
+
 ArchKalinga backend 1.4 · 9 November 2026
 
 **Purpose:** simplify the whole application around a consistent way to define work, perform meaningful actions and inspect their results. Create and edit task are the central metadata experience. They manage one task at a time, using the same form for a root task and a task branched from a checklist.

@@ -19,12 +19,12 @@ import { ReopenTaskStructureResponseSerializer } from './structure/reopen-task-s
 import { HistoryChecklistResponseItemSerializer } from './checklists/history-checklist-response-item-serializer.js';
 import { HistoryChecklistResponseItemEvidenceItemSerializer } from './checklists/history-checklist-response-item-evidence-item-serializer.js';
 import { HistoryChecklistResponseItemNotesItemSerializer } from './checklists/history-checklist-response-item-notes-item-serializer.js';
+import { HistoryChecklistResponseItemEvidencePageSerializer } from './checklists/history-checklist-response-item-evidence-page-serializer.js';
 import { NoteChecklistResponseVariant2Serializer } from './checklists/note-checklist-response-variant2-serializer.js';
 import { EditChecklistResponseSerializer } from './checklists/edit-checklist-response-serializer.js';
-import { ChecklistActionReplaySerializer } from './checklists/checklist-action-replay-serializer.js';
-import { ChecklistActionReplayReceiptSerializer } from './checklists/checklist-action-replay-receipt-serializer.js';
-import { ChecklistActionReplayCurrentSerializer } from './checklists/checklist-action-replay-current-serializer.js';
 import { ChecklistActionResultSerializer } from './checklists/checklist-action-result-serializer.js';
+import { ChecklistActionResultReceiptSerializer } from './checklists/checklist-action-result-receipt-serializer.js';
+import { ChecklistActionResultCurrentSerializer } from './checklists/checklist-action-result-current-serializer.js';
 import { BoardViewResponseSerializer } from './views/board-view-response-serializer.js';
 import { BoardViewResponseItemsItemSerializer } from './views/board-view-response-items-item-serializer.js';
 import { BoardViewResponseItemsItemTaskSerializer } from './views/board-view-response-items-item-task-serializer.js';
@@ -39,16 +39,23 @@ import { ActivityTaskResponseItemSerializer } from './views/activity-task-respon
 import { CommentsTaskResponseItemSerializer } from './comments/comments-task-response-item-serializer.js';
 import { CommentTaskResponseSerializer } from './comments/comment-task-response-serializer.js';
 import { UncalculatedGanttResponseSerializer } from './scheduling/uncalculated-gantt-response-serializer.js';
+import { UncalculatedGanttResponseCalendarSerializer } from './scheduling/uncalculated-gantt-response-calendar-serializer.js';
 import { CalculatedGanttResponseSerializer } from './scheduling/calculated-gantt-response-serializer.js';
 import { CalculatedGanttResponseItemsItemSerializer } from './scheduling/calculated-gantt-response-items-item-serializer.js';
 import { CalculatedGanttResponseDependenciesItemSerializer } from './scheduling/calculated-gantt-response-dependencies-item-serializer.js';
 import { RunsScheduleResponseItemSerializer } from './scheduling/runs-schedule-response-item-serializer.js';
 import { CalculateProjectPlanningResponseSerializer } from './scheduling/calculate-project-planning-response-serializer.js';
+import { CalculateProjectPlanningResponseReceiptSerializer } from './scheduling/calculate-project-planning-response-receipt-serializer.js';
+import { CalculateProjectPlanningResponseCurrentSerializer } from './scheduling/calculate-project-planning-response-current-serializer.js';
+import { CalculateProjectPlanningResponseCurrentTargetSerializer } from './scheduling/calculate-project-planning-response-current-target-serializer.js';
 import { RunScheduleResponseSerializer } from './scheduling/run-schedule-response-serializer.js';
-import { ItemScheduleResponseSerializer } from './scheduling/item-schedule-response-serializer.js';
+import { ItemScheduleResponseVariant1Serializer } from './scheduling/item-schedule-response-variant1-serializer.js';
+import { ItemScheduleResponseVariant2Serializer } from './scheduling/item-schedule-response-variant2-serializer.js';
 import { OverridesScheduleResponseItemSerializer } from './scheduling/overrides-schedule-response-item-serializer.js';
 import { DependencyScheduleItemResponseSerializer } from './scheduling/dependency-schedule-item-response-serializer.js';
+import { DependencyScheduleItemResponseReceiptSerializer } from './scheduling/dependency-schedule-item-response-receipt-serializer.js';
 import { PlanningProjectPlanningResponseSerializer } from './scheduling/planning-project-planning-response-serializer.js';
+import { PlanningProjectPlanningResponseReceiptSerializer } from './scheduling/planning-project-planning-response-receipt-serializer.js';
 import { CurrentCalendarProjectPlanningResponseSerializer } from './scheduling/current-calendar-project-planning-response-serializer.js';
 import { CurrentCalendarProjectPlanningResponseExceptionsItemSerializer } from './scheduling/current-calendar-project-planning-response-exceptions-item-serializer.js';
 import { TaskFormResponseSerializer } from './creation/task-form-response-serializer.js';
@@ -61,6 +68,8 @@ import { TaskFormResponseTaskDependenciesItemSerializer } from './creation/task-
 import { ListTaskAssignmentConsentResponseSerializer } from './tasks/list-task-assignment-consent-response-serializer.js';
 import { ListTaskAssignmentConsentResponseItemsItemSerializer } from './tasks/list-task-assignment-consent-response-items-item-serializer.js';
 import { DecideTaskAssignmentConsentResponseSerializer } from './tasks/decide-task-assignment-consent-response-serializer.js';
+import { DecideTaskAssignmentConsentResponseReceiptSerializer } from './tasks/decide-task-assignment-consent-response-receipt-serializer.js';
+import { OfferTaskAssignmentConsentResponseSerializer } from './tasks/offer-task-assignment-consent-response-serializer.js';
 
 export const TasksResponseSchemas: Readonly<
   Record<string, PublicResponseConstructor>
@@ -167,6 +176,10 @@ export const TasksResponseSchemas: Readonly<
     HistoryChecklistResponseItemEvidenceItemSerializer,
   'ChecklistController_history.items.properties.notes.items':
     HistoryChecklistResponseItemNotesItemSerializer,
+  'ChecklistController_history.items.properties.evidencePage':
+    HistoryChecklistResponseItemEvidencePageSerializer,
+  'ChecklistController_history.items.properties.notesPage':
+    HistoryChecklistResponseItemEvidencePageSerializer,
   'ChecklistController_note.anyOf.0':
     HistoryChecklistResponseItemNotesItemSerializer,
   'ChecklistController_note.anyOf.1': NoteChecklistResponseVariant2Serializer,
@@ -175,16 +188,18 @@ export const TasksResponseSchemas: Readonly<
     HistoryChecklistResponseItemEvidenceItemSerializer,
   'ChecklistController_historyPage.anyOf.1.items':
     HistoryChecklistResponseItemNotesItemSerializer,
-  'WorkController_workflow.anyOf.0': ChecklistActionReplaySerializer,
+  'WorkController_workflow.anyOf.0': ChecklistActionResultSerializer,
   'WorkController_workflow.anyOf.0.properties.receipt':
-    ChecklistActionReplayReceiptSerializer,
+    ChecklistActionResultReceiptSerializer,
   'WorkController_workflow.anyOf.0.properties.current':
-    ChecklistActionReplayCurrentSerializer,
+    ChecklistActionResultCurrentSerializer,
+  'WorkController_workflow.anyOf.0.properties.taskProgress':
+    TaskResponseChecklistItemProgressSerializer,
   'WorkController_workflow.anyOf.1': ChecklistActionResultSerializer,
   'WorkController_workflow.anyOf.1.properties.receipt':
-    ChecklistActionReplayReceiptSerializer,
+    ChecklistActionResultReceiptSerializer,
   'WorkController_workflow.anyOf.1.properties.current':
-    ChecklistActionReplayCurrentSerializer,
+    ChecklistActionResultCurrentSerializer,
   'WorkController_workflow.anyOf.1.properties.taskProgress':
     TaskResponseChecklistItemProgressSerializer,
   'CollaborationController_view.anyOf.0': BoardViewResponseSerializer,
@@ -222,31 +237,82 @@ export const TasksResponseSchemas: Readonly<
     CommentsTaskResponseItemSerializer,
   CollaborationController_edit: CommentsTaskResponseItemSerializer,
   'SchedulingController_gantt.anyOf.0': UncalculatedGanttResponseSerializer,
+  'SchedulingController_gantt.anyOf.0.properties.calendar.anyOf.1':
+    UncalculatedGanttResponseCalendarSerializer,
   'SchedulingController_gantt.anyOf.1': CalculatedGanttResponseSerializer,
   'SchedulingController_gantt.anyOf.1.properties.items.items':
     CalculatedGanttResponseItemsItemSerializer,
   'SchedulingController_gantt.anyOf.1.properties.dependencies.items':
     CalculatedGanttResponseDependenciesItemSerializer,
+  'SchedulingController_gantt.anyOf.1.properties.calendar.anyOf.1':
+    UncalculatedGanttResponseCalendarSerializer,
   'SchedulingController_runs.items': RunsScheduleResponseItemSerializer,
   SchedulePlanningController_calculate:
     CalculateProjectPlanningResponseSerializer,
+  'SchedulePlanningController_calculate.properties.receipt':
+    CalculateProjectPlanningResponseReceiptSerializer,
+  'SchedulePlanningController_calculate.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'SchedulePlanningController_calculate.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   SchedulingController_run: RunScheduleResponseSerializer,
-  'SchedulingController_item.anyOf.1': ItemScheduleResponseSerializer,
+  'SchedulingController_item.anyOf.0': ItemScheduleResponseVariant1Serializer,
+  'SchedulingController_item.anyOf.0.properties.calendar.anyOf.1':
+    UncalculatedGanttResponseCalendarSerializer,
+  'SchedulingController_item.anyOf.1': ItemScheduleResponseVariant2Serializer,
+  'SchedulingController_item.anyOf.1.properties.calendar.anyOf.1':
+    UncalculatedGanttResponseCalendarSerializer,
   ScheduleItemsController_override: CalculateProjectPlanningResponseSerializer,
+  'ScheduleItemsController_override.properties.receipt':
+    CalculateProjectPlanningResponseReceiptSerializer,
+  'ScheduleItemsController_override.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'ScheduleItemsController_override.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   'SchedulingController_overrides.items':
     OverridesScheduleResponseItemSerializer,
   ScheduleItemsController_dependency: DependencyScheduleItemResponseSerializer,
+  'ScheduleItemsController_dependency.properties.receipt':
+    DependencyScheduleItemResponseReceiptSerializer,
+  'ScheduleItemsController_dependency.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'ScheduleItemsController_dependency.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   ScheduleItemsController_removeDependency:
     CalculateProjectPlanningResponseSerializer,
+  'ScheduleItemsController_removeDependency.properties.receipt':
+    CalculateProjectPlanningResponseReceiptSerializer,
+  'ScheduleItemsController_removeDependency.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'ScheduleItemsController_removeDependency.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   ScheduleItemsController_restore: CalculateProjectPlanningResponseSerializer,
+  'ScheduleItemsController_restore.properties.receipt':
+    CalculateProjectPlanningResponseReceiptSerializer,
+  'ScheduleItemsController_restore.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'ScheduleItemsController_restore.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   SchedulePlanningController_planning:
     PlanningProjectPlanningResponseSerializer,
+  'SchedulePlanningController_planning.properties.receipt':
+    PlanningProjectPlanningResponseReceiptSerializer,
+  'SchedulePlanningController_planning.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'SchedulePlanningController_planning.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   SchedulePlanningController_currentCalendar:
     CurrentCalendarProjectPlanningResponseSerializer,
   'SchedulePlanningController_currentCalendar.properties.exceptions.items':
     CurrentCalendarProjectPlanningResponseExceptionsItemSerializer,
   SchedulePlanningController_calendar:
     CalculateProjectPlanningResponseSerializer,
+  'SchedulePlanningController_calendar.properties.receipt':
+    CalculateProjectPlanningResponseReceiptSerializer,
+  'SchedulePlanningController_calendar.properties.current':
+    CalculateProjectPlanningResponseCurrentSerializer,
+  'SchedulePlanningController_calendar.properties.current.properties.target.anyOf.1':
+    CalculateProjectPlanningResponseCurrentTargetSerializer,
   TaskEditWizardController_getTaskForm: TaskFormResponseSerializer,
   'TaskEditWizardController_getTaskForm.properties.branchFrom':
     TaskFormResponseBranchFromSerializer,
@@ -270,4 +336,8 @@ export const TasksResponseSchemas: Readonly<
     ListTaskAssignmentConsentResponseItemsItemSerializer,
   TaskAssignmentConsentController_decide:
     DecideTaskAssignmentConsentResponseSerializer,
+  'TaskAssignmentConsentController_decide.properties.receipt':
+    DecideTaskAssignmentConsentResponseReceiptSerializer,
+  TaskAssignmentConsentController_offer:
+    OfferTaskAssignmentConsentResponseSerializer,
 };

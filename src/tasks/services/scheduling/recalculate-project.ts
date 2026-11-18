@@ -1,3 +1,4 @@
+import { authorizedScheduleError } from './schedule-calculation-error.js';
 import type { EntityManager } from 'typeorm';
 import { DomainError } from '../../../common/errors/domain-error.js';
 import { lockProject } from '../../../database/query.js';
@@ -25,9 +26,7 @@ export async function recalculateProject(
   try {
     result = calculateSchedule(input);
   } catch (error) {
-    if (error instanceof DomainError)
-      throw new DomainError(error.code, error.status);
-    throw error;
+    return authorizedScheduleError(manager, projectId, userId, input, error);
   }
   if (performance.now() - started > 2000)
     throw new DomainError('SCHEDULE_CALCULATION_TIME_LIMIT', 422);

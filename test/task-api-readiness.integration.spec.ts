@@ -160,7 +160,7 @@ it.each(['task', 'checklist'] as const)(
       .auth(token, { type: 'bearer' })
       .send(edge.input)
       .expect(200);
-    expect(replay.body).toEqual(first.body);
+    expect(replay.body).toEqual({ ...first.body, replayed: true });
     const graph = await request(app.getHttpServer())
       .get(`${path()}/dependencies`)
       .auth(token, { type: 'bearer' })

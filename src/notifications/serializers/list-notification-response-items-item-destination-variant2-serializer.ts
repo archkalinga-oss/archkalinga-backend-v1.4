@@ -4,7 +4,7 @@ import { Exclude, Expose } from 'class-transformer';
 @Exclude()
 export class ListNotificationResponseItemsItemDestinationVariant2Serializer {
   @Expose()
-  kind!: string;
+  kind!: 'TASK' | 'CHANGE_REQUEST';
 
   @Expose()
   projectId!: null | string;

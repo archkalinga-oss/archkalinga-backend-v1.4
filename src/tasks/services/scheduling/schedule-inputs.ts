@@ -1,3 +1,4 @@
+import { scheduleWriteResponse } from './schedule-write-response.js';
 import type { EntityManager } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
@@ -58,7 +59,11 @@ export async function changeScheduleInputs(
     scope,
     scheduleOverrideDto,
   );
-  if (replay !== undefined) return replay;
+  if (replay !== undefined)
+    return scheduleWriteResponse(manager, projectId, replay, true, {
+      kind,
+      id,
+    });
   for (const date of [
     scheduleOverrideDto.earliestStartDate,
     scheduleOverrideDto.manualStartDate,
@@ -87,7 +92,7 @@ export async function changeScheduleInputs(
     metadata: { reason: scheduleOverrideDto.reason, ...result },
   });
   await saveRequestResult(manager, scope, scheduleOverrideDto, result);
-  return result;
+  return scheduleWriteResponse(manager, projectId, result, false, { kind, id });
 }
 
 export async function addDependency(
@@ -121,7 +126,8 @@ export async function addDependency(
   };
   const payload = { kind, ...addDependencyDto };
   const replay = await findSavedRequestResult(manager, scope, payload);
-  if (replay !== undefined) return replay;
+  if (replay !== undefined)
+    return scheduleWriteResponse(manager, projectId, replay, true);
   assertRevision(
     await readProjectScheduleRevision(manager, projectId),
     addDependencyDto.expectedRevision,
@@ -158,7 +164,7 @@ export async function addDependency(
     metadata: result,
   });
   await saveRequestResult(manager, scope, payload, result);
-  return result;
+  return scheduleWriteResponse(manager, projectId, result, false);
 }
 
 export async function deleteDependency(
@@ -179,7 +185,8 @@ export async function deleteDependency(
   };
   const payload = { kind, id, ...scheduleRevisionDto };
   const replay = await findSavedRequestResult(manager, scope, payload);
-  if (replay !== undefined) return replay;
+  if (replay !== undefined)
+    return scheduleWriteResponse(manager, projectId, replay, true);
   assertRevision(
     await readProjectScheduleRevision(manager, projectId),
     scheduleRevisionDto.expectedRevision,
@@ -213,5 +220,5 @@ export async function deleteDependency(
     metadata: result,
   });
   await saveRequestResult(manager, scope, payload, result);
-  return result;
+  return scheduleWriteResponse(manager, projectId, result, false);
 }

@@ -10,7 +10,7 @@ import {
 } from '../src/documents/services/document-definitions.js';
 import {
   appendAttachment,
-  referenceDocument,
+  pinOutputVersion,
   tombstoneAttachment,
 } from '../src/documents/services/document-files.js';
 import {
@@ -160,7 +160,7 @@ it('pins source file identity and retains old definition and accepted evidence a
     }),
   );
   const pinned = await run((manager) =>
-    referenceDocument(manager, project, starter.id, user, {
+    pinOutputVersion(manager, project, starter.id, user, {
       sourceAttachmentId: first.id,
       expectedRevision: 1,
     }),

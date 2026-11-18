@@ -1,9 +1,9 @@
-// Explicit public allowlist for DocumentsController_history.properties.versions.items; regenerate only with reviewed contract changes.
+// Explicit public allowlist for DocumentsController_list.items.properties.latestFile.anyOf.1; regenerate only with reviewed contract changes.
 import { Exclude, Expose } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
-export class HistoryDocumentResponseVersionsItemSerializer extends PublicIdentitySerializer {
+export class ListDocumentResponseItemLatestFileSerializer extends PublicIdentitySerializer {
   @Expose()
   version!: number;
 

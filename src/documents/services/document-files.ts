@@ -2,23 +2,16 @@ import { assertRevision } from '../../common/concurrency/assert-revision.js';
 import { taskDocumentAttachmentRead } from '../queries/relation-reads.js';
 import { resolveUser } from '../../users/queries/resolve-user.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
-import { compensateUpload } from '../../common/storage/compensate-upload.js';
-import { createHash, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import { Database } from '../../database/database.js';
-import { lockProject } from '../../database/query.js';
-import { Storage } from '../../common/storage/storage.js';
 import { TaskDocumentAttachment } from '../entities/task-document-attachment.entity.js';
 import {
   documentAccess,
   requireExecutableDocument,
-  lockDocumentActor,
 } from '../queries/document-access.js';
 import { requireManager } from '../../tasks/queries/shared/access.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
-import type { UploadedDocument } from '../interfaces/uploaded-document.js';
 import type { ReferenceDocumentDto } from '../dtos/document.dto.js';
 
 export async function attachmentAccess(
@@ -109,12 +102,12 @@ export async function appendAttachment(
   });
 }
 
-export async function referenceDocument(
+export async function pinOutputVersion(
   manager: EntityManager,
   projectId: string,
   documentId: string,
   userId: string,
-  input: ReferenceDocumentDto,
+  input: Omit<ReferenceDocumentDto, 'idempotencyKey'>,
 ) {
   const target = await documentAccess(manager, projectId, documentId, userId);
   assertRevision(target.document.revision, input.expectedRevision);
@@ -178,37 +171,18 @@ export async function tombstoneAttachment(
   return { id };
 }
 
-export async function uploadDocument(
-  db: Database,
-  storage: Storage,
+export async function requireDocumentUpload(
+  manager: EntityManager,
   projectId: string,
   id: string,
   userId: string,
-  file: UploadedDocument,
 ) {
-  if (file.bytes.length > 10 * 1024 * 1024)
-    throw new DomainError('FILE_TOO_LARGE', 413);
-  if (file.bytes.length === 0) throw new DomainError('EMPTY_FILE', 400);
-  await db.transaction(async (manager) => {
-    await lockDocumentActor(manager, userId);
-    await documentAccess(manager, projectId, id, userId);
-  });
-  const storageKey = `${projectId}/${randomUUID()}`;
-  try {
-    await storage.put(storageKey, file.bytes, file.contentType);
-    return await db.transaction(async (manager) => {
-      await lockDocumentActor(manager, userId);
-      await lockProject(manager, projectId);
-      return appendAttachment(manager, projectId, id, userId, {
-        storageKey,
-        fileName: file.name,
-        contentType: file.contentType,
-        byteSize: String(file.bytes.length),
-        sha256: createHash('sha256').update(file.bytes).digest('hex'),
-      });
-    });
-  } catch (error) {
-    await compensateUpload(db, storage, storageKey);
-    throw error;
-  }
+  const access = await documentAccess(manager, projectId, id, userId);
+  if (
+    access.document.kind === 'DELIVERABLE'
+      ? !access.isAssignee
+      : !access.canManage
+  )
+    throw new DomainError('DOCUMENT_UPLOAD_FORBIDDEN', 403);
+  return access;
 }

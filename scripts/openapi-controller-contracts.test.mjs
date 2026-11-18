@@ -48,8 +48,12 @@ test('document upload exports the required multipart binary file body', () => {
       'multipart/form-data': {
         schema: {
           type: 'object',
-          required: ['file'],
-          properties: { file: { type: 'string', format: 'binary' } },
+          required: ['file', 'idempotencyKey'],
+          additionalProperties: false,
+          properties: {
+            file: { type: 'string', format: 'binary' },
+            idempotencyKey: { type: 'string', minLength: 8, maxLength: 200 },
+          },
         },
       },
     },

@@ -1,3 +1,4 @@
+import { readAssignmentOffer } from '../../queries/tasks/read-assignment-offer.js';
 import { Injectable } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
@@ -29,6 +30,16 @@ import { withTaskActorTransaction } from '../shared/with-task-actor-transaction.
 @Injectable()
 export class TaskAssignmentConsentService {
   constructor(private readonly database: Database) {}
+
+  getOffer(projectId: string, assignmentId: string, userId: string) {
+    return withTaskActorTransaction(
+      this.database,
+      projectId,
+      userId,
+      (manager) =>
+        readAssignmentOffer(manager, projectId, assignmentId, userId),
+    );
+  }
 
   list(
     projectId: string,
@@ -135,7 +146,17 @@ export class TaskAssignmentConsentService {
             await requireProjectAccess(manager, projectId, userId);
           if (row.revision !== taskAssignmentDecisionDto.expectedRevision + 1)
             throw new DomainError('STALE_REVISION', 409);
-          return saved;
+          return {
+            ...assignmentReceipt(saved),
+            receipt: saved,
+            replayed: true,
+            current: await readAssignmentOffer(
+              manager,
+              projectId,
+              row.id,
+              userId,
+            ),
+          };
         }
         assertRevision(
           row.revision,
@@ -175,8 +196,38 @@ export class TaskAssignmentConsentService {
           taskAssignmentDecisionDto,
           result,
         );
-        return result;
+        return {
+          ...result,
+          receipt: result,
+          replayed: false,
+          current: await readAssignmentOffer(
+            manager,
+            projectId,
+            row.id,
+            userId,
+          ),
+        };
       },
     );
   }
+}
+
+function assignmentReceipt(value: unknown) {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('id' in value) ||
+    !('taskId' in value) ||
+    !('status' in value) ||
+    !('revision' in value) ||
+    !('decidedAt' in value)
+  )
+    throw new DomainError('INVALID_SAVED_ASSIGNMENT_RESULT', 500);
+  return {
+    id: value.id,
+    taskId: value.taskId,
+    status: value.status,
+    revision: value.revision,
+    decidedAt: value.decidedAt,
+  };
 }

@@ -25,6 +25,24 @@ export class TaskAssignmentConsentController {
   ) {}
 
   @ApiOperation({
+    operationId: 'TaskAssignmentConsentController_offer',
+    description:
+      'Recipient-only minimal offer context. Does not grant task or file access.',
+  })
+  @Get('assignment-requests/:assignmentId')
+  getOffer(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
+    @Req() request: { userId: string },
+  ) {
+    return this.taskAssignmentConsentService.getOffer(
+      projectId,
+      assignmentId,
+      request.userId,
+    );
+  }
+
+  @ApiOperation({
     operationId: 'TaskAssignmentConsentController_list',
     description:
       'Recipients can list their pending offers without project membership. Filtering by taskId requires task-manager access.',

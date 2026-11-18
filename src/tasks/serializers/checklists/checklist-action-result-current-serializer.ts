@@ -3,7 +3,7 @@ import { Exclude, Expose } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
 
 @Exclude()
-export class ChecklistActionReplayCurrentSerializer extends PublicIdentitySerializer {
+export class ChecklistActionResultCurrentSerializer extends PublicIdentitySerializer {
   @Expose()
   projectId!: string;
 

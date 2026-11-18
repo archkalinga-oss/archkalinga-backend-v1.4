@@ -83,6 +83,7 @@ export async function listScheduleOverrides(
     workspaceId: event.workspace?.id ?? null,
     projectId: event.project?.id ?? null,
     actorUserId: event.actor?.id ?? null,
+    actorSnapshot: event.actorSnapshot,
     eventType: event.eventType,
     resourceType: event.resourceType,
     resourceId: event.resourceId,

@@ -105,6 +105,55 @@ class SerializerFixtureController {
     });
   }
 
+  @Get('offer-decision')
+  @ApiOperation({ operationId: 'TaskAssignmentConsentController_decide' })
+  offerDecision() {
+    const receipt = {
+      id,
+      taskId: id,
+      status: 'ACCEPTED',
+      revision: 2,
+      decidedAt: new Date(),
+      pkid: 9,
+      passwordHash: 'private',
+    };
+    return {
+      ...receipt,
+      receipt,
+      replayed: false,
+      current: {
+        ...receipt,
+        title: 'Offer',
+        projectId: id,
+        projectName: 'Project',
+        workspaceId: id,
+        workspaceName: 'Workspace',
+        canDecide: false,
+        credential: 'private',
+      },
+    };
+  }
+
+  @Get('schedule-absence')
+  @ApiOperation({ operationId: 'SchedulingController_item' })
+  scheduleAbsence() {
+    return {
+      status: 'NOT_IN_RUN',
+      runId: id,
+      calendar: {
+        timezone: 'UTC',
+        workingWeekdays: [1, 2, 3, 4, 5],
+        hoursPerDay: 8,
+        dateBasis: 'WORKING_DAYS',
+        datesAreInstants: false,
+        privateGraph: 'private',
+        pkid: 7,
+      },
+      pkid: 8,
+      storageKey: 'private',
+    };
+  }
+
   @Get('unregistered') unregistered() {
     return { pkid: 1, passwordHash: 'secret' };
   }
@@ -194,4 +243,25 @@ it('maps actual nested entity relations and relation arrays through endpoint-spe
     ],
   });
   expect(JSON.stringify(response.body)).not.toContain('private');
+});
+
+it('maps new nested offer context and schedule absence through their actual HTTP allowlists', async () => {
+  const offer = await request(app.getHttpServer())
+    .get('/serializer-fixture/offer-decision')
+    .expect(200);
+  expect(offer.body.current).toMatchObject({
+    projectId: id,
+    workspaceId: id,
+    canDecide: false,
+  });
+  const absent = await request(app.getHttpServer())
+    .get('/serializer-fixture/schedule-absence')
+    .expect(200);
+  expect(absent.body).toMatchObject({
+    status: 'NOT_IN_RUN',
+    calendar: { dateBasis: 'WORKING_DAYS' },
+  });
+  expect(JSON.stringify([offer.body, absent.body])).not.toMatch(
+    /pkid|private|credential|passwordHash|storageKey/,
+  );
 });

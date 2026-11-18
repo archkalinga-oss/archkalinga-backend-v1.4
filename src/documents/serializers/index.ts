@@ -6,9 +6,15 @@ export { ListDocumentResponseItemDocumentSerializer } from './list-document-resp
 
 export { ListDocumentResponseItemDefinitionSerializer } from './list-document-response-item-definition-serializer.js';
 
+export { ListDocumentResponseItemLatestFileSerializer } from './list-document-response-item-latest-file-serializer.js';
+
+export { ListDocumentResponseItemCapabilitiesSerializer } from './list-document-response-item-capabilities-serializer.js';
+
+export { ListDocumentResponseItemCapabilitiesEditDefinitionSerializer } from './list-document-response-item-capabilities-edit-definition-serializer.js';
+
 export { HistoryDocumentResponseSerializer } from './history-document-response-serializer.js';
 
-export { HistoryDocumentResponseVersionsItemSerializer } from './history-document-response-versions-item-serializer.js';
+export { HistoryDocumentResponseVersionsPageSerializer } from './history-document-response-versions-page-serializer.js';
 
 export { DeleteDefinitionDocumentResponseSerializer } from './delete-definition-document-response-serializer.js';
 

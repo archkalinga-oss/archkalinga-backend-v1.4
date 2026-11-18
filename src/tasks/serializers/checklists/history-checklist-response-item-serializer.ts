@@ -3,6 +3,7 @@ import { Exclude, Expose, Type } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
 import { HistoryChecklistResponseItemEvidenceItemSerializer } from './history-checklist-response-item-evidence-item-serializer.js';
 import { HistoryChecklistResponseItemNotesItemSerializer } from './history-checklist-response-item-notes-item-serializer.js';
+import { HistoryChecklistResponseItemEvidencePageSerializer } from './history-checklist-response-item-evidence-page-serializer.js';
 
 @Exclude()
 export class HistoryChecklistResponseItemSerializer extends PublicIdentitySerializer {
@@ -43,4 +44,12 @@ export class HistoryChecklistResponseItemSerializer extends PublicIdentitySerial
 
   @Expose()
   createdAt!: string;
+
+  @Expose()
+  @Type(() => HistoryChecklistResponseItemEvidencePageSerializer)
+  evidencePage!: HistoryChecklistResponseItemEvidencePageSerializer;
+
+  @Expose()
+  @Type(() => HistoryChecklistResponseItemEvidencePageSerializer)
+  notesPage!: HistoryChecklistResponseItemEvidencePageSerializer;
 }

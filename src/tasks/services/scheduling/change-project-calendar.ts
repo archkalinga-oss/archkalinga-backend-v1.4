@@ -1,3 +1,4 @@
+import { scheduleWriteResponse } from './schedule-write-response.js';
 import type { EntityManager } from 'typeorm';
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
@@ -33,7 +34,8 @@ export async function changeProjectCalendar(
     scope,
     changeCalendarDto,
   );
-  if (replay !== undefined) return replay;
+  if (replay !== undefined)
+    return scheduleWriteResponse(manager, projectId, replay, true);
   const project = requireFound(
     await manager.findOne(Project, { where: { id: projectId } }),
   );
@@ -85,7 +87,7 @@ export async function changeProjectCalendar(
     metadata: { reason: changeCalendarDto.reason, ...result },
   });
   await saveRequestResult(manager, scope, changeCalendarDto, result);
-  return result;
+  return scheduleWriteResponse(manager, projectId, result, false);
 }
 
 async function saveProjectCalendar(

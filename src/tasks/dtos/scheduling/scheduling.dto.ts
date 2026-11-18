@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsIn,
   IsInt,
@@ -10,17 +11,31 @@ import {
   ValidateIf,
 } from 'class-validator';
 
-export class ScheduleRevisionDto {
-  @IsInt()
-  @Min(0)
-  expectedRevision!: number;
-
+export class ScheduleRequestDto {
   @IsString()
   @Length(8, 200)
   idempotencyKey!: string;
 }
 
-export class ScheduleOverrideDto extends ScheduleRevisionDto {
+export class ScheduleRevisionDto extends ScheduleRequestDto {
+  @IsInt()
+  @Min(0)
+  @ApiProperty({
+    description:
+      'Project schedule input revision for dependencies and explicit recalculation.',
+  })
+  expectedRevision!: number;
+}
+
+export class ScheduleOverrideDto extends ScheduleRequestDto {
+  @IsInt()
+  @Min(1)
+  @ApiProperty({
+    description:
+      'Target task or checklist revision, not the project schedule input revision. Read it from task/checklist detail or the previous write current.target.',
+  })
+  expectedRevision!: number;
+
   @IsInt()
   @Min(1)
   @Max(10000)

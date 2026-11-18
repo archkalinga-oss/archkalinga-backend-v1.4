@@ -1,5 +1,7 @@
 # App-wide assignee search and task acknowledgement
 
+Current workflow additions and deliberate request/response changes are documented in [the workflow API contract](workflow-api-contract.md).
+
 11 November 2026 · backend 1.4
 
 Assignee selection uses **app users**, and becoming responsible for a task requires the selected person's explicit acceptance. Accepting a pending task assignment also joins its workspace and project.

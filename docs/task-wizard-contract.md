@@ -1,5 +1,7 @@
 # Shared task create/edit wizard
 
+Current workflow additions and deliberate request/response changes are documented in [the workflow API contract](workflow-api-contract.md).
+
 Use `POST /projects/{projectId}/task-submissions` to create either a parent task or a task branched from a checklist item. Use `PATCH /projects/{projectId}/task-submissions/{taskId}` to edit an existing task atomically with the same field names and sections. Both accept JSON or multipart with one JSON `payload` field and named binary parts. Both return `{ receipt: { taskId, runId }, current, replayed }`, mapped through the reviewed task serializer. OpenAPI contains the complete validated request schemas.
 
 Creation requires an `idempotencyKey` and `task.title`. All other form fields are optional. Editing requires `idempotencyKey` and the task's `expectedRevision`; omitted sections and nested fields stay unchanged. Explicit empty arrays replace a collection with no active items, subject to existing permission and immutable-history rules. A checklist branch must retain executable checklist work. `branchFrom` is the only branch-specific section. Creation uses it to link the source checklist; editing may include the same link and its current checklist revision as immutable context. Editing cannot attach, detach or replace the source.

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -19,9 +20,16 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { ScheduleRevisionDto } from './scheduling.dto.js';
+import { ScheduleRevisionDto, ScheduleRequestDto } from './scheduling.dto.js';
 
-export class ChangePlanningDto extends ScheduleRevisionDto {
+export class ChangePlanningDto extends ScheduleRequestDto {
+  @IsInt()
+  @Min(1)
+  @ApiProperty({
+    description: 'Project revision, not the project schedule input revision.',
+  })
+  expectedRevision!: number;
+
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   plannedStartDate!: string;
 
@@ -129,6 +137,10 @@ export class RestoreScheduleOverrideDto {
 
   @IsInt()
   @Min(1)
+  @ApiProperty({
+    description:
+      'Current revision of the task/checklist targeted by the override event, not the event or schedule input revision.',
+  })
   expectedRevision!: number;
 
   @Transform(({ value }: { value: unknown }) =>

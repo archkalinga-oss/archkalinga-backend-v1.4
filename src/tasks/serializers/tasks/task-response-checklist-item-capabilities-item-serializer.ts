@@ -12,4 +12,7 @@ export class TaskResponseChecklistItemCapabilitiesItemSerializer {
 
   @Expose()
   reason!: null | string;
+
+  @Expose()
+  requiredFields?: Array<string>;
 }

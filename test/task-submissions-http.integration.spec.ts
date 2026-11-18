@@ -1369,7 +1369,7 @@ it('accepts app-wide assignments and atomically joins workspace and project with
     .auth(recipientToken, { type: 'bearer' })
     .send(decision)
     .expect(201);
-  expect(replay.body).toEqual(accepted.body);
+  expect(replay.body).toEqual({ ...accepted.body, replayed: true });
   const { WorkspaceMember } =
     await import('../src/workspaces/entities/workspace-member.entity.js');
   const workspaceMembers = await isolated.source.manager.find(WorkspaceMember, {

@@ -13,15 +13,7 @@ export async function replayChecklistAction(
   context: IChecklistActionContext,
   saved: unknown,
 ) {
-  const { projectId, entryId, entry } = context;
-  const progress = await loadProjectProgress(manager, projectId);
-  const advisories = await executionAdvisories(manager, projectId, progress);
-  return {
-    replayed: true,
-    receipt: saved,
-    current: entry,
-    advisories: advisories.get(entryId) ?? [],
-  };
+  return checklistActionResponse(manager, context, saved, context.entry, true);
 }
 
 export async function completeChecklistAction(
@@ -55,13 +47,27 @@ export async function completeChecklistAction(
     ...(submissionId ? { submissionId } : {}),
   };
   await saveRequestResult(manager, scope, input, result);
-  const progress = await loadProjectProgress(manager, projectId);
-  const advisories = await executionAdvisories(manager, projectId, progress);
+  return checklistActionResponse(manager, context, result, current, false);
+}
+
+async function checklistActionResponse(
+  manager: EntityManager,
+  context: IChecklistActionContext,
+  receipt: unknown,
+  current: IChecklistSnapshot,
+  replayed: boolean,
+) {
+  const progress = await loadProjectProgress(manager, context.projectId);
+  const advisories = await executionAdvisories(
+    manager,
+    context.projectId,
+    progress,
+  );
   return {
-    replayed: false,
-    receipt: result,
+    replayed,
+    receipt,
     current,
-    taskProgress: progress.tasks.get(entry.taskId),
-    advisories: advisories.get(entryId) ?? [],
+    taskProgress: progress.tasks.get(context.entry.taskId),
+    advisories: advisories.get(context.entryId) ?? [],
   };
 }

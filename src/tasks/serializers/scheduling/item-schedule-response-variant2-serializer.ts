@@ -1,10 +1,11 @@
 // Explicit public allowlist for SchedulingController_item.anyOf.1; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Type } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
+import { UncalculatedGanttResponseCalendarSerializer } from './uncalculated-gantt-response-calendar-serializer.js';
 import type { JsonValue } from '../../../database/interfaces/json-value.js';
 
 @Exclude()
-export class ItemScheduleResponseSerializer extends PublicIdentitySerializer {
+export class ItemScheduleResponseVariant2Serializer extends PublicIdentitySerializer {
   @Expose()
   checklistItemId!: null | string;
 
@@ -55,4 +56,11 @@ export class ItemScheduleResponseSerializer extends PublicIdentitySerializer {
 
   @Expose()
   createdAt!: string;
+
+  @Expose()
+  status!: 'READY';
+
+  @Expose()
+  @Type(() => UncalculatedGanttResponseCalendarSerializer)
+  calendar!: null | UncalculatedGanttResponseCalendarSerializer;
 }

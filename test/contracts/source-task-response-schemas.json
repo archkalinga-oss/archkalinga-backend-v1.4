@@ -627,6 +627,46 @@
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "evidencePage": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "number"
+            },
+            "nextOffset": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "required": ["limit", "nextOffset"],
+          "additionalProperties": false
+        },
+        "notesPage": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "number"
+            },
+            "nextOffset": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "required": ["limit", "nextOffset"],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -642,7 +682,9 @@
         "decidedByUserId",
         "decidedAt",
         "decisionReason",
-        "createdAt"
+        "createdAt",
+        "evidencePage",
+        "notesPage"
       ],
       "additionalProperties": false
     }
@@ -970,6 +1012,52 @@
       },
       "limit": {
         "type": "number"
+      },
+      "versionsPage": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": ["offset", "limit", "nextOffset"],
+        "additionalProperties": false
+      },
+      "revisionsPage": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": ["offset", "limit", "nextOffset"],
+        "additionalProperties": false
       }
     },
     "required": [
@@ -978,7 +1066,9 @@
       "revisions",
       "currentVersion",
       "offset",
-      "limit"
+      "limit",
+      "versionsPage",
+      "revisionsPage"
     ],
     "additionalProperties": false
   },
@@ -1118,9 +1208,153 @@
             "createdAt"
           ],
           "additionalProperties": false
+        },
+        "latestFile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "number"
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string"
+                },
+                "byteSize": {
+                  "type": "number"
+                },
+                "tombstonedAt": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "fileName",
+                "contentType",
+                "byteSize",
+                "tombstonedAt",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "editDefinition": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": ["allowed", "reason"],
+              "additionalProperties": false
+            },
+            "upload": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": ["allowed", "reason"],
+              "additionalProperties": false
+            },
+            "pinOutput": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": ["allowed", "reason"],
+              "additionalProperties": false
+            },
+            "removeDefinition": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": ["allowed", "reason"],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "editDefinition",
+            "upload",
+            "pinOutput",
+            "removeDefinition"
+          ],
+          "additionalProperties": false
         }
       },
-      "required": ["document", "definition"],
+      "required": ["document", "definition", "latestFile", "capabilities"],
       "additionalProperties": false
     }
   },
@@ -1726,6 +1960,12 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "requiredFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 },
                 "required": ["action", "allowed", "reason"],
@@ -2379,6 +2619,20 @@
                 "DEADLINE_RISK"
               ]
             }
+          },
+          "taskProgress": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+              },
+              "percent": {
+                "type": "number"
+              }
+            },
+            "required": ["stage", "percent"],
+            "additionalProperties": false
           }
         },
         "required": ["replayed", "receipt", "current", "advisories"],
@@ -2695,6 +2949,12 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      "requiredFields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": ["action", "allowed", "reason"],
@@ -2840,19 +3100,6 @@
           }
         },
         "required": ["cardKind", "total", "hasMore", "nextOffset", "items"],
-        "additionalProperties": false
-      },
-      {
-        "type": "object",
-        "properties": {
-          "projectPercent": {
-            "type": "number"
-          },
-          "visibleTaskCount": {
-            "type": "number"
-          }
-        },
-        "required": ["visibleTaskCount"],
         "additionalProperties": false
       },
       {

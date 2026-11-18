@@ -1,5 +1,9 @@
 # Implementation plan
 
+## Reusable NestJS architecture template — 17 November 2026
+
+Distill repository patterns into `templates/nestjs-backend/README.md` for new projects: generic feature ownership, NestJS Express/TypeORM/PostgreSQL/class DTO/XState stack, mandatory four-field base entity, no runtime raw SQL, explicit migration exception, UUID boundaries, default-excluded serializers, transaction/concurrency/retry rules and disposable-database verification. Documentation only; do not change existing entities, schema, product scope or historical migration assets.
+
 Architecture decision — 1 November 2026: retain the modular monolith and its existing feature ownership and transaction boundaries. Do not introduce microservice extraction as part of verification repairs.
 
 1. Inventory current 1.3 requirements, migrations, contracts/tests/integrations; inspect 1.2 configuration and REIMS organization. Confirm target absent; create separate 1.4 without changing source repositories.
@@ -153,3 +157,11 @@ Reproduce the unexpected task-form/dependency HTTP 404s using fresh disposable t
 ## Assignment acceptance joins membership — 14 November 2026
 
 Supersedes the earlier separate membership prerequisite: accepting a valid pending assignment joins its workspace and project atomically with standard Member roles, preserving active roles. Declining grants nothing; replay checks current access and never restores revoked membership. Verify rollback, retries, permissions and concurrency on disposable testcontainers. No frontend, schema migration or existing application database changes.
+
+## Authorized workflow simplification implementation — 16 November 2026
+
+Execute the six packages in [the backend workflow plan](backend-workflow-simplification-plan.md): contract clarity, response/error repairs, exact destinations/offer context, document retry protection, document/history read clarity and schedule interpretation. Preserve domain rules, immutable history, current authorization on retries, UUID public boundaries and 41 tables. Validate against [the workflow API contract](workflow-api-contract.md), compiled HTTP privacy tests and fresh disposable integration/API databases; record actual outcomes in progress.md.
+
+## Frontend workflow verification follow-up — 16 November 2026
+
+Completed the populated schedule-override history query correction discovered during frontend verification. Forward the stored actor snapshot through the existing serializer and verify list/restore with immutable history over compiled HTTP. No API shape or business rule changes. See docs/progress.md for the 143-test disposable integration run and frontend verification boundaries.
