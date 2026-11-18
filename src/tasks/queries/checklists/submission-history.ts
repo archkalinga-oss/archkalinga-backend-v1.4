@@ -140,17 +140,24 @@ export async function listChecklistSubmissions(
     submissions.map(async (submission) => {
       const { checklistEntryId, ...details } =
         publicChecklistSubmissionFields(submission);
+      const evidence = await evidencePage(manager, submission.id, {
+        offset: 0,
+        limit: 101,
+      });
+      const notes = await notePage(manager, submission.id, {
+        offset: 0,
+        limit: 101,
+      });
       return {
         ...details,
         checklistItemId: checklistEntryId,
-        evidence: await evidencePage(manager, submission.id, {
-          offset: 0,
+        evidence: evidence.slice(0, 100),
+        notes: notes.slice(0, 100),
+        evidencePage: {
           limit: 100,
-        }),
-        notes: await notePage(manager, submission.id, {
-          offset: 0,
-          limit: 100,
-        }),
+          nextOffset: evidence.length > 100 ? 100 : null,
+        },
+        notesPage: { limit: 100, nextOffset: notes.length > 100 ? 100 : null },
       };
     }),
   );

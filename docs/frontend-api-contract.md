@@ -1,5 +1,7 @@
 # Frontend API integration contract
 
+Current workflow additions and deliberate request/response changes are documented in [the workflow API contract](workflow-api-contract.md).
+
 ArchKalinga backend 1.4 · updated 11 November 2026
 
 Use this guide for integration behavior and [openapi.json](openapi.json) for exact wire types. The [endpoint reference](frontend-api-endpoints.md) indexes all operations, authentication requirements, request schemas, query names and successful responses. This contract covers users, workspace/project foundations, tasks, checklists, scheduling, documents, change requests and notifications. Task creation examples use the canonical wizard submission.
@@ -146,6 +148,7 @@ Default bounds: 2 MiB JSON payload, 25 files, 10 MiB per file, 100 checklist ent
 | Mutation                                                  | Revision to send                                                       |
 | --------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Task edit, assignment, reportee, structure/classification | Task `revision`                                                        |
+| Recipient assignment decision                             | Assignment offer `revision` from recipient offer context               |
 | Checklist edit, command, review note, branch              | Checklist item `revision`                                              |
 | Task reopen batch                                         | Each selected checklist item's `revision` in `items[]`                 |
 | Comment edit                                              | Comment `revision`; this DTO has no idempotency key                    |

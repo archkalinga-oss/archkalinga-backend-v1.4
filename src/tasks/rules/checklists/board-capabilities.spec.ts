@@ -109,6 +109,7 @@ it('matches execution authority and review-state errors for every role/state com
                     action: action.action,
                     allowed: reason === null,
                     reason,
+                    requiredFields: action.action === 'REOPEN' ? ['note'] : [],
                   });
                 }
               }

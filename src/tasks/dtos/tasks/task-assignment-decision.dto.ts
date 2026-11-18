@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsIn,
   IsInt,
@@ -15,6 +16,9 @@ export class TaskAssignmentDecisionDto {
 
   @IsInt()
   @Min(1)
+  @ApiProperty({
+    description: 'Revision of the recipient assignment offer, not the task.',
+  })
   expectedRevision!: number;
 
   @IsString()

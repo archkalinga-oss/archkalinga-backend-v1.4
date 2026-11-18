@@ -117,7 +117,7 @@ it('atomically saves calendar, immutable run, audit and retry result', async () 
   const second = await run((manager) =>
     changeProjectCalendar(manager, project, user, input),
   );
-  expect(second).toEqual(first);
+  expect(second).toEqual({ ...first, replayed: true });
   expect(
     await db.source.query(
       'select id from task_schedule_calculation_runs_uuid_rows where project_id=$1',
@@ -281,7 +281,7 @@ it('changes planning with project revision and replays before stale revision rej
     await run((manager) =>
       changeProjectPlanning(manager, project, user, input),
     ),
-  ).toEqual(first);
+  ).toEqual({ ...first, replayed: true });
   expect(
     await db.source.query(
       'select planned_start_date::text as planned_start_date from projects_uuid_rows where id=$1',

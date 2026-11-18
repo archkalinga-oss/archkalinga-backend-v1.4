@@ -174,6 +174,13 @@ export function createRequestSchemas(
         schema = { anyOf: [schema, { type: 'null' }] };
       const mode = condition?.match(/\.mode\s*===\s*['"]([^'"]+)['"]/);
       if (mode) schema.description = `Required when mode is ${mode[1]}.`;
+      const annotation = call(
+        member,
+        'ApiProperty',
+      )?.arguments[0]?.properties?.find(
+        (property) => property.name?.getText() === 'description',
+      )?.initializer;
+      if (annotation) schema.description = literal(annotation);
       result.set(name, { schema, required });
     }
     // Constructor defaults are part of the actual transformed DTO.

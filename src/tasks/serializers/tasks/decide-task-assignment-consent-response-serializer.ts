@@ -1,6 +1,8 @@
 // Explicit public allowlist for TaskAssignmentConsentController_decide; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Type } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../../common/serializers/public-identity.serializer.js';
+import { DecideTaskAssignmentConsentResponseReceiptSerializer } from './decide-task-assignment-consent-response-receipt-serializer.js';
+import { OfferTaskAssignmentConsentResponseSerializer } from './offer-task-assignment-consent-response-serializer.js';
 
 @Exclude()
 export class DecideTaskAssignmentConsentResponseSerializer extends PublicIdentitySerializer {
@@ -15,4 +17,15 @@ export class DecideTaskAssignmentConsentResponseSerializer extends PublicIdentit
 
   @Expose()
   decidedAt!: string;
+
+  @Expose()
+  @Type(() => DecideTaskAssignmentConsentResponseReceiptSerializer)
+  receipt!: DecideTaskAssignmentConsentResponseReceiptSerializer;
+
+  @Expose()
+  replayed!: boolean;
+
+  @Expose()
+  @Type(() => OfferTaskAssignmentConsentResponseSerializer)
+  current!: OfferTaskAssignmentConsentResponseSerializer;
 }

@@ -2,6 +2,7 @@
 import { Exclude, Expose, Type } from 'class-transformer';
 import { CalculatedGanttResponseItemsItemSerializer } from './calculated-gantt-response-items-item-serializer.js';
 import { CalculatedGanttResponseDependenciesItemSerializer } from './calculated-gantt-response-dependencies-item-serializer.js';
+import { UncalculatedGanttResponseCalendarSerializer } from './uncalculated-gantt-response-calendar-serializer.js';
 
 @Exclude()
 export class CalculatedGanttResponseSerializer {
@@ -24,4 +25,14 @@ export class CalculatedGanttResponseSerializer {
 
   @Expose()
   nextOffset!: null | number;
+
+  @Expose()
+  status!: 'READY';
+
+  @Expose()
+  @Type(() => UncalculatedGanttResponseCalendarSerializer)
+  calendar!: null | UncalculatedGanttResponseCalendarSerializer;
+
+  @Expose()
+  titleSource!: 'CURRENT';
 }

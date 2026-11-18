@@ -139,6 +139,7 @@ it('preserves source response contracts across compiled HTTP create, read, submi
       kind: 'DELIVERABLE',
       checklistItemId: entryId,
       name: 'Required design',
+      idempotencyKey: randomUUID(),
     })
     .expect(201);
   assertSourceResponse('DocumentsController_define', defined.body);

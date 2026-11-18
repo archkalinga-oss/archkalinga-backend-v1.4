@@ -1,3 +1,14 @@
+import { uploadDocument } from './document-uploads.js';
+import {
+  findSavedRequestResult,
+  saveRequestResult,
+} from '../../common/request-deduplication/saved-request-results.js';
+import {
+  requireManager,
+  requireTaskAccess,
+} from '../../tasks/queries/shared/access.js';
+import { documentAccess } from '../queries/document-access.js';
+import { documentRequestScope } from './document-request-scope.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { Database } from '../../database/database.js';
@@ -11,9 +22,8 @@ import {
 } from './document-definitions.js';
 import {
   attachmentAccess,
-  referenceDocument,
+  pinOutputVersion,
   tombstoneAttachment,
-  uploadDocument,
 } from './document-files.js';
 import {
   documentHistory,
@@ -25,6 +35,7 @@ import type {
   ReviseDocumentDto,
   ReferenceDocumentDto,
   DocumentListDto,
+  DocumentHistoryDto,
 } from '../dtos/document.dto.js';
 import type { UploadedDocument } from '../interfaces/uploaded-document.js';
 
@@ -53,9 +64,29 @@ export class DocumentsService {
     userId: string,
     input: DefineDocumentDto,
   ) {
-    return this.transaction(projectId, userId, (manager) =>
-      defineDocument(manager, projectId, taskId, userId, input),
-    );
+    return this.transaction(projectId, userId, async (manager) => {
+      requireManager(
+        await requireTaskAccess(manager, projectId, taskId, userId),
+      );
+      const scope = documentRequestScope(
+        projectId,
+        userId,
+        'DEFINE_DOCUMENT',
+        input.idempotencyKey,
+      );
+      const payload = { taskId, ...input };
+      const saved = await findSavedRequestResult(manager, scope, payload);
+      if (saved !== undefined) return saved;
+      const result = await defineDocument(
+        manager,
+        projectId,
+        taskId,
+        userId,
+        input,
+      );
+      await saveRequestResult(manager, scope, payload, result);
+      return result;
+    });
   }
 
   revise(
@@ -95,22 +126,46 @@ export class DocumentsService {
     projectId: string,
     id: string,
     userId: string,
-    input: DocumentListDto,
+    input: DocumentHistoryDto,
   ) {
     return this.transaction(projectId, userId, (manager) =>
       documentHistory(manager, projectId, id, userId, input),
     );
   }
 
-  reference(
+  pinOutputVersion(
     projectId: string,
     id: string,
     userId: string,
     input: ReferenceDocumentDto,
   ) {
-    return this.transaction(projectId, userId, (manager) =>
-      referenceDocument(manager, projectId, id, userId, input),
-    );
+    return this.transaction(projectId, userId, async (manager) => {
+      requireManager(await documentAccess(manager, projectId, id, userId));
+      await attachmentAccess(
+        manager,
+        projectId,
+        input.sourceAttachmentId,
+        userId,
+      );
+      const scope = documentRequestScope(
+        projectId,
+        userId,
+        'PIN_OUTPUT_VERSION',
+        input.idempotencyKey,
+      );
+      const payload = { documentId: id, ...input };
+      const saved = await findSavedRequestResult(manager, scope, payload);
+      if (saved !== undefined) return saved;
+      const result = await pinOutputVersion(
+        manager,
+        projectId,
+        id,
+        userId,
+        input,
+      );
+      await saveRequestResult(manager, scope, payload, result);
+      return result;
+    });
   }
 
   tombstone(projectId: string, id: string, userId: string) {
@@ -124,20 +179,17 @@ export class DocumentsService {
     id: string,
     userId: string,
     file: UploadedDocument,
+    idempotencyKey: string,
   ) {
-    const attachment = await uploadDocument(
+    return uploadDocument(
       this.db,
       this.storage,
       projectId,
       id,
       userId,
       file,
+      idempotencyKey,
     );
-    return {
-      id: attachment.id,
-      version: attachment.versionNumber,
-      fileName: attachment.fileName,
-    };
   }
 
   async content(projectId: string, id: string, userId: string) {

@@ -1,3 +1,4 @@
+import { documentCapabilities } from './document-capabilities.js';
 import { taskDocumentAttachmentRead } from './relation-reads.js';
 import {
   documentRevisionQuery,
@@ -6,12 +7,15 @@ import {
 import { resolveProject } from '../../projects/queries/resolve-project.js';
 import { Task } from '../../tasks/entities/task.entity.js';
 import { requireFound } from '../../common/errors/domain-error.js';
-import { IsNull, type EntityManager } from 'typeorm';
+import { In, IsNull, type EntityManager } from 'typeorm';
 import { TaskDocument } from '../entities/task-document.entity.js';
 import { TaskDocumentAttachment } from '../entities/task-document-attachment.entity.js';
 import { documentAccess, documentResponse } from './document-access.js';
 import { requireTaskAccess } from '../../tasks/queries/shared/access.js';
-import type { DocumentListDto } from '../dtos/document.dto.js';
+import type {
+  DocumentListDto,
+  DocumentHistoryDto,
+} from '../dtos/document.dto.js';
 
 function publicAttachment(file: TaskDocumentAttachment) {
   return {
@@ -32,7 +36,7 @@ export async function listTaskDocuments(
   userId: string,
   input: DocumentListDto,
 ) {
-  await requireTaskAccess(manager, projectId, taskId, userId);
+  const access = await requireTaskAccess(manager, projectId, taskId, userId);
   const project = await resolveProject(manager, projectId);
   const task = requireFound(
     await manager
@@ -75,17 +79,45 @@ export async function listTaskDocuments(
     .skip(input.offset)
     .take(input.limit);
   const documents = await query.getMany();
-  return documents.map((document) => {
-    const definition = requireFound(document.currentRevision);
-    return {
-      document: documentResponse(document),
-      definition: revisionResponse({
-        ...definition,
-        project: document.project,
-        document,
-      }),
-    };
-  });
+  const latest = documents.length
+    ? await manager
+        .createQueryBuilder(TaskDocumentAttachment, 'file')
+        .innerJoin('file.document', 'owner')
+        .addSelect(['owner.id', 'owner.pkid'])
+        .where({
+          document: { id: In(documents.map((row) => row.id)) },
+          tombstonedAt: IsNull(),
+        })
+        .distinctOn(['file.document_pkid'])
+        .orderBy('file.document_pkid')
+        .addOrderBy('file.versionNumber', 'DESC')
+        .getMany()
+    : [];
+  const latestByDocument = new Map(
+    latest.map((file) => [requireFound(file.document).id, file]),
+  );
+  const executionReasons = new Map<string, Promise<string | null>>();
+  return Promise.all(
+    documents.map(async (document) => {
+      const definition = requireFound(document.currentRevision);
+      return {
+        document: documentResponse(document),
+        latestFile: latestByDocument.has(document.id)
+          ? publicAttachment(requireFound(latestByDocument.get(document.id)))
+          : null,
+        capabilities: await documentCapabilities(
+          manager,
+          { ...access, document },
+          executionReasons,
+        ),
+        definition: revisionResponse({
+          ...definition,
+          project: document.project,
+          document,
+        }),
+      };
+    }),
+  );
 }
 
 export async function documentHistory(
@@ -93,7 +125,7 @@ export async function documentHistory(
   projectId: string,
   id: string,
   userId: string,
-  input: DocumentListDto,
+  input: DocumentHistoryDto,
 ) {
   const { document } = await documentAccess(
     manager,
@@ -102,13 +134,17 @@ export async function documentHistory(
     userId,
     true,
   );
+  const versionsOffset = input.versionsOffset ?? input.offset;
+  const versionsLimit = input.versionsLimit ?? input.limit;
+  const revisionsOffset = input.revisionsOffset ?? input.offset;
+  const revisionsLimit = input.revisionsLimit ?? input.limit;
   const versions = await manager.find(TaskDocumentAttachment, {
     ...taskDocumentAttachmentRead,
 
     where: { document: { id: id } },
     order: { versionNumber: 'DESC' },
-    skip: input.offset,
-    take: input.limit,
+    skip: versionsOffset,
+    take: versionsLimit + 1,
   });
   const currentVersion = await manager.findOne(TaskDocumentAttachment, {
     ...taskDocumentAttachmentRead,
@@ -121,13 +157,27 @@ export async function documentHistory(
       documentPkid: document.pkid,
     })
     .orderBy('revision.revisionNumber', 'DESC')
-    .skip(input.offset)
-    .take(input.limit)
+    .skip(revisionsOffset)
+    .take(revisionsLimit + 1)
     .getMany();
   return {
     document: documentResponse(document),
-    versions: versions.map(publicAttachment),
-    revisions: revisions.map(revisionResponse),
+    versions: versions.slice(0, versionsLimit).map(publicAttachment),
+    revisions: revisions.slice(0, revisionsLimit).map(revisionResponse),
+    versionsPage: {
+      offset: versionsOffset,
+      limit: versionsLimit,
+      nextOffset:
+        versions.length > versionsLimit ? versionsOffset + versionsLimit : null,
+    },
+    revisionsPage: {
+      offset: revisionsOffset,
+      limit: revisionsLimit,
+      nextOffset:
+        revisions.length > revisionsLimit
+          ? revisionsOffset + revisionsLimit
+          : null,
+    },
     currentVersion:
       document.deletedAt || !currentVersion
         ? null

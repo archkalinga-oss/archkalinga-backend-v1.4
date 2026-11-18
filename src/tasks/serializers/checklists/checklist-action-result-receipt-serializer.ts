@@ -2,7 +2,7 @@
 import { Exclude, Expose } from 'class-transformer';
 
 @Exclude()
-export class ChecklistActionReplayReceiptSerializer {
+export class ChecklistActionResultReceiptSerializer {
   @Expose()
   itemId!: string;
 

@@ -113,8 +113,8 @@ function assertPrivateAbsent(value: unknown): void {
   }
 }
 
-it('has a response policy for all 124 operations, with deliberate binary/SSE exceptions', () => {
-  expect(publicResponseOperations()).toHaveLength(124);
+it('has a response policy for all 125 operations, with deliberate binary/SSE exceptions', () => {
+  expect(publicResponseOperations()).toHaveLength(125);
   const openapi: unknown = JSON.parse(
     readFileSync(
       new URL('../docs/api-contract-baseline.json', import.meta.url),

@@ -2,8 +2,11 @@
 import { Exclude, Expose, Type } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
 import { ListNotificationResponseItemsItemInvitationSerializer } from './list-notification-response-items-item-invitation-serializer.js';
+import { ListNotificationResponseItemsItemDestinationVariant1Serializer } from './list-notification-response-items-item-destination-variant1-serializer.js';
 import { ListNotificationResponseItemsItemDestinationVariant2Serializer } from './list-notification-response-items-item-destination-variant2-serializer.js';
 import { ListNotificationResponseItemsItemDestinationVariant3Serializer } from './list-notification-response-items-item-destination-variant3-serializer.js';
+import { ListNotificationResponseItemsItemDestinationVariant4Serializer } from './list-notification-response-items-item-destination-variant4-serializer.js';
+import { ListNotificationResponseItemsItemDestinationVariant5Serializer } from './list-notification-response-items-item-destination-variant5-serializer.js';
 
 @Exclude()
 export class ListNotificationResponseItemsItemSerializer extends PublicIdentitySerializer {
@@ -13,9 +16,11 @@ export class ListNotificationResponseItemsItemSerializer extends PublicIdentityS
 
   @Expose()
   destination!:
-    | ListNotificationResponseItemsItemInvitationSerializer
+    | ListNotificationResponseItemsItemDestinationVariant1Serializer
     | ListNotificationResponseItemsItemDestinationVariant2Serializer
-    | ListNotificationResponseItemsItemDestinationVariant3Serializer;
+    | ListNotificationResponseItemsItemDestinationVariant3Serializer
+    | ListNotificationResponseItemsItemDestinationVariant4Serializer
+    | ListNotificationResponseItemsItemDestinationVariant5Serializer;
 
   @Expose()
   userId!: string;

@@ -33,7 +33,7 @@ export async function defineDocument(
   projectId: string,
   taskId: string,
   userId: string,
-  input: DefineDocumentDto,
+  input: Omit<DefineDocumentDto, 'idempotencyKey'>,
 ) {
   requireManager(await requireTaskAccess(manager, projectId, taskId, userId));
   if ((input.kind === 'DELIVERABLE') !== Boolean(input.checklistItemId))
@@ -117,6 +117,15 @@ export async function reviseDocument(
   requireManager(access);
   assertRevision(access.document.revision, input.expectedRevision);
   await requireExecutableDocument(manager, access.document);
+  if (input.name === undefined && input.description === undefined)
+    throw new DomainError('DOCUMENT_CHANGE_REQUIRED', 400);
+  const previous = requireFound(
+    await documentRevisionQuery(manager)
+      .where('revision.id=:id', {
+        id: requireFound(access.document.currentRevision).id,
+      })
+      .getOne(),
+  );
   const project = await resolveProject(manager, projectId);
   const user = await resolveUser(manager, userId);
   const revision = await manager.save(
@@ -125,8 +134,8 @@ export async function reviseDocument(
       project: { pkid: project.pkid },
       document: { pkid: access.document.pkid },
       revisionNumber: access.document.revision + 1,
-      name: input.name,
-      description: input.description,
+      name: input.name ?? previous.name,
+      description: input.description ?? previous.description,
       author: { pkid: user.pkid },
     }),
   );

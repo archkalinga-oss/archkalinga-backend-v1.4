@@ -5,7 +5,7 @@ import { updateChecklistEntry } from './update-checklist-entry.js';
 
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../database/database.js';
-import { DomainError } from '../../../common/errors/domain-error.js';
+import { validateChecklistActionInput } from '../../rules/checklists/checklist-action-input.js';
 import type {
   ReviewNoteDto,
   UpdateChecklistEntryDto,
@@ -33,11 +33,7 @@ export class ChecklistsService {
   ) {
     return this.database.transaction(async (manager) => {
       await lockActorAndProject(manager, projectId, userId);
-      if (
-        checklistActionDto.action === 'REOPEN' &&
-        !checklistActionDto.note?.trim()
-      )
-        throw new DomainError('REOPEN_REASON_REQUIRED', 400);
+      validateChecklistActionInput(checklistActionDto);
       return applyChecklistAction(
         manager,
         projectId,

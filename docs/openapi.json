@@ -1792,9 +1792,15 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["file"],
+                "required": ["file", "idempotencyKey"],
+                "additionalProperties": false,
                 "properties": {
-                  "file": { "type": "string", "format": "binary" }
+                  "file": { "type": "string", "format": "binary" },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 200
+                  }
                 }
               }
             }
@@ -2481,6 +2487,44 @@
             "in": "query",
             "schema": { "enum": ["asc", "desc"], "default": "asc" },
             "required": false
+          },
+          {
+            "name": "versionsOffset",
+            "in": "query",
+            "schema": {
+              "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
+            },
+            "required": false
+          },
+          {
+            "name": "versionsLimit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "minimum": 1, "maximum": 100 },
+                { "type": "null" }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "revisionsOffset",
+            "in": "query",
+            "schema": {
+              "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
+            },
+            "required": false
+          },
+          {
+            "name": "revisionsLimit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "minimum": 1, "maximum": 100 },
+                { "type": "null" }
+              ]
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -2823,7 +2867,8 @@
         },
         "security": [{ "bearerAuth": [] }],
         "tags": ["Documents"],
-        "summary": "Reference"
+        "summary": "Pin Output Version",
+        "description": "Pin an exact deliverable file version as a STARTER input; this does not create a REFERENCE-kind definition."
       }
     },
     "/notifications": {
@@ -8614,6 +8659,41 @@
         "summary": "Delete Dependency"
       }
     },
+    "/projects/{projectId}/assignment-requests/{assignmentId}": {
+      "get": {
+        "operationId": "TaskAssignmentConsentController_offer",
+        "tags": ["Tasks"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_offer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get Offer",
+        "description": "Recipient-only minimal offer context. Does not grant task or file access.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ]
+      }
+    },
     "/projects/{projectId}/assignment-requests": {
       "get": {
         "operationId": "TaskAssignmentConsentController_list",
@@ -8632,6 +8712,7 @@
           }
         },
         "summary": "List",
+        "description": "Recipients can list their pending offers without project membership. Filtering by taskId requires task-manager access.",
         "parameters": [
           {
             "name": "projectId",
@@ -8688,6 +8769,7 @@
           }
         },
         "summary": "Decide",
+        "description": "Only the recipient can decide. Accepting a pending assignment atomically joins its workspace and project with standard Member roles where membership is missing or inactive. Active roles are preserved. Declining does not grant membership. Acceptance retries require current access.",
         "parameters": [
           {
             "name": "projectId",
@@ -15838,7 +15920,29 @@
             "decisionReason": {
               "anyOf": [{ "type": "null" }, { "type": "string" }]
             },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "createdAt": { "type": "string", "format": "date-time" },
+            "evidencePage": {
+              "type": "object",
+              "properties": {
+                "limit": { "type": "number" },
+                "nextOffset": {
+                  "anyOf": [{ "type": "null" }, { "type": "number" }]
+                }
+              },
+              "required": ["limit", "nextOffset"],
+              "additionalProperties": false
+            },
+            "notesPage": {
+              "type": "object",
+              "properties": {
+                "limit": { "type": "number" },
+                "nextOffset": {
+                  "anyOf": [{ "type": "null" }, { "type": "number" }]
+                }
+              },
+              "required": ["limit", "nextOffset"],
+              "additionalProperties": false
+            }
           },
           "required": [
             "checklistItemId",
@@ -15853,7 +15957,9 @@
             "decidedByUserId",
             "decidedAt",
             "decisionReason",
-            "createdAt"
+            "createdAt",
+            "evidencePage",
+            "notesPage"
           ],
           "additionalProperties": false
         }
@@ -16300,6 +16406,10 @@
                           "allowed": { "type": "boolean" },
                           "reason": {
                             "anyOf": [{ "type": "null" }, { "type": "string" }]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": { "type": "string" }
                           }
                         },
                         "required": ["action", "allowed", "reason"],
@@ -17103,7 +17213,31 @@
             ]
           },
           "offset": { "type": "number" },
-          "limit": { "type": "number" }
+          "limit": { "type": "number" },
+          "versionsPage": {
+            "type": "object",
+            "properties": {
+              "offset": { "type": "number" },
+              "limit": { "type": "number" },
+              "nextOffset": {
+                "anyOf": [{ "type": "null" }, { "type": "number" }]
+              }
+            },
+            "required": ["offset", "limit", "nextOffset"],
+            "additionalProperties": false
+          },
+          "revisionsPage": {
+            "type": "object",
+            "properties": {
+              "offset": { "type": "number" },
+              "limit": { "type": "number" },
+              "nextOffset": {
+                "anyOf": [{ "type": "null" }, { "type": "number" }]
+              }
+            },
+            "required": ["offset", "limit", "nextOffset"],
+            "additionalProperties": false
+          }
         },
         "required": [
           "document",
@@ -17111,7 +17245,9 @@
           "revisions",
           "currentVersion",
           "offset",
-          "limit"
+          "limit",
+          "versionsPage",
+          "revisionsPage"
         ],
         "additionalProperties": false
       },
@@ -17188,9 +17324,97 @@
                 "createdAt"
               ],
               "additionalProperties": false
+            },
+            "latestFile": {
+              "anyOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "version": { "type": "number" },
+                    "fileName": { "type": "string" },
+                    "contentType": { "type": "string" },
+                    "byteSize": { "type": "number" },
+                    "tombstonedAt": {
+                      "anyOf": [
+                        { "type": "null" },
+                        { "type": "string", "format": "date-time" }
+                      ]
+                    },
+                    "createdAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "fileName",
+                    "contentType",
+                    "byteSize",
+                    "tombstonedAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "capabilities": {
+              "type": "object",
+              "properties": {
+                "editDefinition": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": { "type": "boolean" },
+                    "reason": {
+                      "anyOf": [{ "type": "null" }, { "type": "string" }]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "upload": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": { "type": "boolean" },
+                    "reason": {
+                      "anyOf": [{ "type": "null" }, { "type": "string" }]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "pinOutput": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": { "type": "boolean" },
+                    "reason": {
+                      "anyOf": [{ "type": "null" }, { "type": "string" }]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "removeDefinition": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": { "type": "boolean" },
+                    "reason": {
+                      "anyOf": [{ "type": "null" }, { "type": "string" }]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "editDefinition",
+                "upload",
+                "pinOutput",
+                "removeDefinition"
+              ],
+              "additionalProperties": false
             }
           },
-          "required": ["document", "definition"],
+          "required": ["document", "definition", "latestFile", "capabilities"],
           "additionalProperties": false
         }
       },
@@ -17281,7 +17505,10 @@
                     {
                       "type": "object",
                       "properties": {
-                        "kind": { "type": "string" },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["INVITATION", "PROJECT"]
+                        },
                         "id": {
                           "anyOf": [{ "type": "null" }, { "type": "string" }]
                         }
@@ -17292,7 +17519,10 @@
                     {
                       "type": "object",
                       "properties": {
-                        "kind": { "type": "string" },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["TASK", "CHANGE_REQUEST"]
+                        },
                         "projectId": {
                           "anyOf": [{ "type": "null" }, { "type": "string" }]
                         },
@@ -17305,8 +17535,50 @@
                     },
                     {
                       "type": "object",
-                      "properties": { "kind": { "type": "string" } },
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["ACCOUNT_SECURITY"]
+                        }
+                      },
                       "required": ["kind"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["ASSIGNMENT_OFFER"]
+                        },
+                        "projectId": { "type": "string", "format": "uuid" },
+                        "taskId": { "type": "string", "format": "uuid" },
+                        "id": { "type": "string", "format": "uuid" }
+                      },
+                      "required": ["kind", "projectId", "taskId", "id"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "enum": ["CHECKLIST"] },
+                        "projectId": { "type": "string", "format": "uuid" },
+                        "taskId": { "type": "string", "format": "uuid" },
+                        "id": { "type": "string", "format": "uuid" },
+                        "submissionId": {
+                          "anyOf": [
+                            { "type": "null" },
+                            { "type": "string", "format": "uuid" }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "projectId",
+                        "taskId",
+                        "id",
+                        "submissionId"
+                      ],
                       "additionalProperties": false
                     }
                   ]
@@ -17452,6 +17724,10 @@
                           "allowed": { "type": "boolean" },
                           "reason": {
                             "anyOf": [{ "type": "null" }, { "type": "string" }]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": { "type": "string" }
                           }
                         },
                         "required": ["action", "allowed", "reason"],
@@ -18315,54 +18591,458 @@
         "properties": {
           "runId": { "type": "string" },
           "inputRevision": { "type": "number" },
-          "dependencyId": { "type": "string" }
+          "dependencyId": { "type": "string" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" },
+              "dependencyId": { "type": "string" }
+            },
+            "required": ["runId", "inputRevision", "dependencyId"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision", "dependencyId"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "dependencyId",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "ScheduleItemsController_override": {
         "type": "object",
         "properties": {
           "runId": { "type": "string" },
-          "inputRevision": { "type": "number" }
+          "inputRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "ScheduleItemsController_removeDependency": {
         "type": "object",
         "properties": {
           "runId": { "type": "string" },
-          "inputRevision": { "type": "number" }
+          "inputRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "ScheduleItemsController_restore": {
         "type": "object",
         "properties": {
           "runId": { "type": "string" },
-          "inputRevision": { "type": "number" }
+          "inputRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "SchedulePlanningController_calculate": {
         "type": "object",
         "properties": {
           "runId": { "type": "string" },
-          "inputRevision": { "type": "number" }
+          "inputRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "SchedulePlanningController_calendar": {
         "type": "object",
         "properties": {
           "runId": { "type": "string" },
-          "inputRevision": { "type": "number" }
+          "inputRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "SchedulePlanningController_currentCalendar": {
@@ -18406,9 +19086,78 @@
         "properties": {
           "runId": { "type": "string" },
           "inputRevision": { "type": "number" },
-          "projectRevision": { "type": "number" }
+          "projectRevision": { "type": "number" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" }
+            },
+            "required": ["runId", "inputRevision", "projectRevision"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "inputRevision": { "type": "number" },
+              "projectRevision": { "type": "number" },
+              "target": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": { "type": "number" },
+                      "durationDays": { "type": "number" },
+                      "earliestStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
+          }
         },
-        "required": ["runId", "inputRevision", "projectRevision"],
+        "required": [
+          "runId",
+          "inputRevision",
+          "projectRevision",
+          "receipt",
+          "replayed",
+          "current"
+        ],
         "additionalProperties": false
       },
       "SchedulingController_gantt": {
@@ -18427,9 +19176,52 @@
                 "maxItems": 0,
                 "items": { "not": {} }
               },
-              "hasMore": { "type": "boolean" }
+              "hasMore": { "type": "boolean" },
+              "status": { "type": "string", "enum": ["NOT_CALCULATED"] },
+              "calendar": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": { "type": "string" },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": { "type": "integer" }
+                      },
+                      "hoursPerDay": { "type": "number" },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": { "type": "boolean" }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "titleSource": { "type": "string", "enum": ["CURRENT"] },
+              "nextOffset": {
+                "anyOf": [{ "type": "null" }, { "type": "number" }]
+              }
             },
-            "required": ["runId", "items", "dependencies", "hasMore"],
+            "required": [
+              "runId",
+              "items",
+              "dependencies",
+              "hasMore",
+              "status",
+              "calendar",
+              "titleSource",
+              "nextOffset"
+            ],
             "additionalProperties": false
           },
           {
@@ -18503,7 +19295,38 @@
               "hasMore": { "type": "boolean" },
               "nextOffset": {
                 "anyOf": [{ "type": "null" }, { "type": "number" }]
-              }
+              },
+              "status": { "type": "string", "enum": ["READY"] },
+              "calendar": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": { "type": "string" },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": { "type": "integer" }
+                      },
+                      "hoursPerDay": { "type": "number" },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": { "type": "boolean" }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "titleSource": { "type": "string", "enum": ["CURRENT"] }
             },
             "required": [
               "runId",
@@ -18511,7 +19334,10 @@
               "items",
               "dependencies",
               "hasMore",
-              "nextOffset"
+              "nextOffset",
+              "status",
+              "calendar",
+              "titleSource"
             ],
             "additionalProperties": false
           }
@@ -18519,7 +19345,52 @@
       },
       "SchedulingController_item": {
         "anyOf": [
-          { "type": "null" },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["NOT_CALCULATED", "NOT_IN_RUN"]
+              },
+              "runId": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "string", "format": "uuid" }
+                ]
+              },
+              "calendar": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": { "type": "string" },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": { "type": "integer" }
+                      },
+                      "hoursPerDay": { "type": "number" },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": { "type": "boolean" }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["status", "runId", "calendar"],
+            "additionalProperties": false
+          },
           {
             "type": "object",
             "properties": {
@@ -18542,7 +19413,37 @@
               "totalFloat": { "type": "string" },
               "freeFloat": { "type": "string" },
               "critical": { "type": "boolean" },
-              "createdAt": { "type": "string", "format": "date-time" }
+              "createdAt": { "type": "string", "format": "date-time" },
+              "status": { "type": "string", "enum": ["READY"] },
+              "calendar": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": { "type": "string" },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": { "type": "integer" }
+                      },
+                      "hoursPerDay": { "type": "number" },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": { "type": "boolean" }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
             },
             "required": [
               "checklistItemId",
@@ -18562,7 +19463,9 @@
               "totalFloat",
               "freeFloat",
               "critical",
-              "createdAt"
+              "createdAt",
+              "status",
+              "calendar"
             ],
             "additionalProperties": false
           }
@@ -18862,6 +19765,10 @@
                           "allowed": { "type": "boolean" },
                           "reason": {
                             "anyOf": [{ "type": "null" }, { "type": "string" }]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": { "type": "string" }
                           }
                         },
                         "required": ["action", "allowed", "reason"],
@@ -19154,6 +20061,10 @@
                           "allowed": { "type": "boolean" },
                           "reason": {
                             "anyOf": [{ "type": "null" }, { "type": "string" }]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": { "type": "string" }
                           }
                         },
                         "required": ["action", "allowed", "reason"],
@@ -19443,6 +20354,10 @@
                       "allowed": { "type": "boolean" },
                       "reason": {
                         "anyOf": [{ "type": "null" }, { "type": "string" }]
+                      },
+                      "requiredFields": {
+                        "type": "array",
+                        "items": { "type": "string" }
                       }
                     },
                     "required": ["action", "allowed", "reason"],
@@ -19705,6 +20620,10 @@
                           "allowed": { "type": "boolean" },
                           "reason": {
                             "anyOf": [{ "type": "null" }, { "type": "string" }]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": { "type": "string" }
                           }
                         },
                         "required": ["action", "allowed", "reason"],
@@ -20105,6 +21024,18 @@
                     "DEADLINE_RISK"
                   ]
                 }
+              },
+              "taskProgress": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                  },
+                  "percent": { "type": "number" }
+                },
+                "required": ["stage", "percent"],
+                "additionalProperties": false
               }
             },
             "required": ["replayed", "receipt", "current", "advisories"],
@@ -20868,9 +21799,72 @@
           "taskId": { "type": "string", "format": "uuid" },
           "status": { "type": "string", "enum": ["ACCEPTED", "DECLINED"] },
           "revision": { "type": "integer" },
-          "decidedAt": { "type": "string", "format": "date-time" }
+          "decidedAt": { "type": "string", "format": "date-time" },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "taskId": { "type": "string", "format": "uuid" },
+              "status": { "type": "string", "enum": ["ACCEPTED", "DECLINED"] },
+              "revision": { "type": "integer" },
+              "decidedAt": { "type": "string", "format": "date-time" }
+            },
+            "required": ["id", "taskId", "status", "revision", "decidedAt"],
+            "additionalProperties": false
+          },
+          "replayed": { "type": "boolean" },
+          "current": {
+            "$ref": "#/components/schemas/TaskAssignmentConsentController_offer"
+          }
         },
-        "required": ["id", "taskId", "status", "revision", "decidedAt"],
+        "required": [
+          "id",
+          "taskId",
+          "status",
+          "revision",
+          "decidedAt",
+          "receipt",
+          "replayed",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "TaskAssignmentConsentController_offer": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "revision": { "type": "integer" },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "ACCEPTED", "DECLINED", "CANCELLED"]
+          },
+          "decidedAt": {
+            "anyOf": [
+              { "type": "null" },
+              { "type": "string", "format": "date-time" }
+            ]
+          },
+          "taskId": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "projectId": { "type": "string", "format": "uuid" },
+          "projectName": { "type": "string" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "workspaceName": { "type": "string" },
+          "canDecide": { "type": "boolean" }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "decidedAt",
+          "taskId",
+          "title",
+          "projectId",
+          "projectName",
+          "workspaceId",
+          "workspaceName",
+          "canDecide"
+        ],
         "additionalProperties": false
       },
       "RequestUploadRequestFileDto": {
@@ -21047,36 +22041,42 @@
       "RequestDefineDocumentDto": {
         "type": "object",
         "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
           "kind": { "enum": ["STARTER", "REFERENCE", "DELIVERABLE"] },
           "checklistItemId": { "type": "string", "format": "uuid" },
           "name": { "type": "string", "minLength": 1, "maxLength": 300 },
           "description": { "type": "string", "maxLength": 10000, "default": "" }
         },
         "additionalProperties": false,
-        "required": ["kind", "name"]
+        "required": ["idempotencyKey", "kind", "name"]
       },
       "RequestReviseDocumentDto": {
         "type": "object",
         "properties": {
           "name": { "type": "string", "minLength": 1, "maxLength": 300 },
-          "description": {
-            "type": "string",
-            "maxLength": 10000,
-            "default": ""
-          },
+          "description": { "type": "string", "maxLength": 10000 },
           "expectedRevision": { "type": "integer", "minimum": 1 }
         },
         "additionalProperties": false,
-        "required": ["name", "expectedRevision"]
+        "required": ["expectedRevision"]
       },
       "RequestReferenceDocumentDto": {
         "type": "object",
         "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
           "sourceAttachmentId": { "type": "string", "format": "uuid" },
           "expectedRevision": { "type": "integer", "minimum": 1 }
         },
         "additionalProperties": false,
-        "required": ["sourceAttachmentId", "expectedRevision"]
+        "required": ["idempotencyKey", "sourceAttachmentId", "expectedRevision"]
       },
       "RequestDocumentRevisionDto": {
         "type": "object",
@@ -21338,7 +22338,11 @@
               "PLACE"
             ]
           },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revision of the executable checklist item."
+          },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
@@ -21385,11 +22389,15 @@
       "RequestChangePlanningDto": {
         "type": "object",
         "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
             "maxLength": 200
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Project revision, not the project schedule input revision."
           },
           "plannedStartDate": {
             "type": "string",
@@ -21405,8 +22413,8 @@
         },
         "additionalProperties": false,
         "required": [
-          "expectedRevision",
           "idempotencyKey",
+          "expectedRevision",
           "plannedStartDate",
           "requiredFinishDate",
           "reason"
@@ -21425,11 +22433,15 @@
       "RequestChangeCalendarDto": {
         "type": "object",
         "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
             "maxLength": 200
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Project schedule input revision for dependencies and explicit recalculation."
           },
           "timezone": { "type": "string", "minLength": 1, "maxLength": 100 },
           "workingWeekdays": {
@@ -21454,8 +22466,8 @@
         },
         "additionalProperties": false,
         "required": [
-          "expectedRevision",
           "idempotencyKey",
+          "expectedRevision",
           "timezone",
           "workingWeekdays",
           "hoursPerDay",
@@ -21466,15 +22478,19 @@
       "RequestScheduleRevisionDto": {
         "type": "object",
         "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
             "maxLength": 200
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Project schedule input revision for dependencies and explicit recalculation."
           }
         },
         "additionalProperties": false,
-        "required": ["expectedRevision", "idempotencyKey"]
+        "required": ["idempotencyKey", "expectedRevision"]
       },
       "RequestRestoreScheduleOverrideDto": {
         "type": "object",
@@ -21484,7 +22500,11 @@
             "minLength": 8,
             "maxLength": 200
           },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Current revision of the task/checklist targeted by the override event, not the event or schedule input revision."
+          },
           "reason": { "type": "string", "minLength": 1, "maxLength": 1500 }
         },
         "additionalProperties": false,
@@ -21493,11 +22513,15 @@
       "RequestScheduleOverrideDto": {
         "type": "object",
         "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
             "maxLength": 200
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Target task or checklist revision, not the project schedule input revision. Read it from task/checklist detail or the previous write current.target."
           },
           "durationDays": { "type": "integer", "minimum": 1, "maximum": 10000 },
           "earliestStartDate": {
@@ -21522,8 +22546,8 @@
         },
         "additionalProperties": false,
         "required": [
-          "expectedRevision",
           "idempotencyKey",
+          "expectedRevision",
           "durationDays",
           "earliestStartDate",
           "manualStartDate",
@@ -21534,11 +22558,15 @@
       "RequestAddDependencyDto": {
         "type": "object",
         "properties": {
-          "expectedRevision": { "type": "integer", "minimum": 0 },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
             "maxLength": 200
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Project schedule input revision for dependencies and explicit recalculation."
           },
           "predecessorId": { "type": "string", "format": "uuid" },
           "successorId": { "type": "string", "format": "uuid" },
@@ -21547,8 +22575,8 @@
         },
         "additionalProperties": false,
         "required": [
-          "expectedRevision",
           "idempotencyKey",
+          "expectedRevision",
           "predecessorId",
           "successorId",
           "type",
@@ -21559,7 +22587,11 @@
         "type": "object",
         "properties": {
           "decision": { "enum": ["ACCEPT", "DECLINE"] },
-          "expectedRevision": { "type": "integer", "minimum": 1 },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revision of the recipient assignment offer, not the task."
+          },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,

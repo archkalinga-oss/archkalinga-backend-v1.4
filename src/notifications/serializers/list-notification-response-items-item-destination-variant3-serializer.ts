@@ -4,5 +4,5 @@ import { Exclude, Expose } from 'class-transformer';
 @Exclude()
 export class ListNotificationResponseItemsItemDestinationVariant3Serializer {
   @Expose()
-  kind!: string;
+  kind!: 'ACCOUNT_SECURITY';
 }

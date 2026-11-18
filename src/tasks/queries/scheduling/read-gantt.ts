@@ -1,3 +1,4 @@
+import { scheduleCalendarSummary } from './schedule-calendar-summary.js';
 import type { EntityManager } from 'typeorm';
 import {
   DomainError,
@@ -26,7 +27,16 @@ export async function readGantt(
   );
   const runId = query.runId ?? project.currentScheduleRun?.id;
   if (!runId)
-    return { runId: null, items: [], dependencies: [], hasMore: false };
+    return {
+      runId: null,
+      status: 'NOT_CALCULATED',
+      calendar: null,
+      titleSource: 'CURRENT',
+      items: [],
+      dependencies: [],
+      hasMore: false,
+      nextOffset: null,
+    };
   const run = requireFound(
     await manager
       .createQueryBuilder(TaskScheduleCalculationRun, 'run')
@@ -94,6 +104,9 @@ export async function readGantt(
   });
   return {
     runId,
+    status: 'READY',
+    titleSource: 'CURRENT',
+    calendar: scheduleCalendarSummary(run.input_snapshot),
     algorithmVersion: run.algorithm_version,
     items,
     dependencies: run.input_snapshot.dependencies.filter(

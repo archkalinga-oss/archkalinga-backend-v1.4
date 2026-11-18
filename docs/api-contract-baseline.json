@@ -117,9 +117,7 @@
             }
           }
         },
-        "tags": [
-          "Health"
-        ]
+        "tags": ["Health"]
       }
     },
     "/health/ready": {
@@ -238,9 +236,7 @@
             }
           }
         },
-        "tags": [
-          "Health"
-        ]
+        "tags": ["Health"]
       }
     },
     "/identity/sessions/validate-otp": {
@@ -264,10 +260,7 @@
                     "pattern": "^\\d{6}$"
                   }
                 },
-                "required": [
-                  "challengeToken",
-                  "code"
-                ],
+                "required": ["challengeToken", "code"],
                 "additionalProperties": false
               }
             }
@@ -385,9 +378,7 @@
             }
           }
         },
-        "tags": [
-          "Otp"
-        ]
+        "tags": ["Otp"]
       }
     },
     "/identity/sessions/two-factor": {
@@ -405,9 +396,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "enabled"
-                ],
+                "required": ["enabled"],
                 "additionalProperties": false
               }
             }
@@ -530,9 +519,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Otp"
-        ]
+        "tags": ["Otp"]
       }
     },
     "/identity/sessions/login": {
@@ -562,10 +549,7 @@
                     "maxLength": 120
                   }
                 },
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "additionalProperties": false
               }
             }
@@ -683,9 +667,7 @@
             }
           }
         },
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/sessions/bootstrap": {
@@ -814,9 +796,7 @@
             }
           }
         },
-        "tags": [
-          "Session"
-        ],
+        "tags": ["Session"],
         "security": [
           {
             "refreshCookie": [],
@@ -960,9 +940,7 @@
             }
           }
         },
-        "tags": [
-          "Session"
-        ],
+        "tags": ["Session"],
         "security": [
           {
             "refreshCookie": [],
@@ -1092,9 +1070,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/sessions/logout-all": {
@@ -1218,9 +1194,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/sessions": {
@@ -1344,9 +1318,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/sessions/{sessionId}": {
@@ -1481,9 +1453,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/sessions/reauthenticate": {
@@ -1503,9 +1473,7 @@
                     "maxLength": 128
                   }
                 },
-                "required": [
-                  "password"
-                ],
+                "required": ["password"],
                 "additionalProperties": false
               }
             }
@@ -1628,9 +1596,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Session"
-        ]
+        "tags": ["Session"]
       }
     },
     "/identity/accounts/signup": {
@@ -1665,11 +1631,7 @@
                     "maxLength": 120
                   }
                 },
-                "required": [
-                  "email",
-                  "password",
-                  "displayName"
-                ],
+                "required": ["email", "password", "displayName"],
                 "additionalProperties": false
               }
             }
@@ -1787,9 +1749,7 @@
             }
           }
         },
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/accounts/verify-email": {
@@ -1815,10 +1775,7 @@
                     "maxLength": 254
                   }
                 },
-                "required": [
-                  "token",
-                  "email"
-                ],
+                "required": ["token", "email"],
                 "additionalProperties": false
               }
             }
@@ -1936,9 +1893,7 @@
             }
           }
         },
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/accounts/resend-verification": {
@@ -1959,9 +1914,7 @@
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
                 },
-                "required": [
-                  "email"
-                ],
+                "required": ["email"],
                 "additionalProperties": false
               }
             }
@@ -2079,9 +2032,7 @@
             }
           }
         },
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/accounts/forgot-password": {
@@ -2102,9 +2053,7 @@
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
                 },
-                "required": [
-                  "email"
-                ],
+                "required": ["email"],
                 "additionalProperties": false
               }
             }
@@ -2222,9 +2171,7 @@
             }
           }
         },
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/accounts/reset-password": {
@@ -2255,11 +2202,7 @@
                     "maxLength": 254
                   }
                 },
-                "required": [
-                  "token",
-                  "password",
-                  "email"
-                ],
+                "required": ["token", "password", "email"],
                 "additionalProperties": false
               }
             }
@@ -2377,9 +2320,7 @@
             }
           }
         },
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/accounts/change-password": {
@@ -2404,10 +2345,7 @@
                     "maxLength": 128
                   }
                 },
-                "required": [
-                  "currentPassword",
-                  "newPassword"
-                ],
+                "required": ["currentPassword", "newPassword"],
                 "additionalProperties": false
               }
             }
@@ -2530,9 +2468,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Account"
-        ]
+        "tags": ["Account"]
       }
     },
     "/identity/me": {
@@ -2656,9 +2592,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       },
       "patch": {
         "operationId": "ProfileController_update",
@@ -2834,9 +2768,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       }
     },
     "/identity/discovery/{workspaceId}": {
@@ -2981,9 +2913,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       }
     },
     "/identity/admin/users": {
@@ -3119,9 +3049,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       }
     },
     "/identity/admin/users/{userId}/offboarding": {
@@ -3267,9 +3195,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       }
     },
     "/identity/admin/users/{userId}": {
@@ -3298,9 +3224,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "disabled"
-                ],
+                "required": ["disabled"],
                 "additionalProperties": false
               }
             }
@@ -3423,9 +3347,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Profile"
-        ]
+        "tags": ["Profile"]
       }
     },
     "/workspaces": {
@@ -3448,9 +3370,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "additionalProperties": false
               }
             }
@@ -3573,9 +3493,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       },
       "get": {
         "operationId": "WorkspacesController_list",
@@ -3709,9 +3627,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}": {
@@ -3846,9 +3762,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       },
       "patch": {
         "operationId": "WorkspacesController_update",
@@ -3888,9 +3802,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -4013,9 +3925,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/members": {
@@ -4162,9 +4072,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/members/{userId}": {
@@ -4213,9 +4121,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -4339,9 +4245,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/ownership": {
@@ -4515,9 +4419,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/roles": {
@@ -4566,10 +4468,7 @@
                     }
                   }
                 },
-                "required": [
-                  "name",
-                  "permissions"
-                ],
+                "required": ["name", "permissions"],
                 "additionalProperties": false
               }
             }
@@ -4693,9 +4592,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/roles/{roleId}": {
@@ -4759,11 +4656,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "name",
-                  "permissions",
-                  "expectedRevision"
-                ],
+                "required": ["name", "permissions", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -4887,9 +4780,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       },
       "delete": {
         "operationId": "WorkspacesController_removeRole",
@@ -4928,9 +4819,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -5054,9 +4943,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/invitations": {
@@ -5092,10 +4979,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": [
-                  "email",
-                  "roleId"
-                ],
+                "required": ["email", "roleId"],
                 "additionalProperties": false
               }
             }
@@ -5219,9 +5103,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/invitations/decide": {
@@ -5244,10 +5126,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "token",
-                  "accept"
-                ],
+                "required": ["token", "accept"],
                 "additionalProperties": false
               }
             }
@@ -5371,9 +5250,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/invitations/{inviteId}/revoke": {
@@ -5519,9 +5396,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Workspaces"
-        ]
+        "tags": ["Workspaces"]
       }
     },
     "/workspaces/{workspaceId}/projects": {
@@ -5571,9 +5446,7 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                   }
                 },
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "additionalProperties": false
               }
             }
@@ -5696,9 +5569,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       },
       "get": {
         "operationId": "ProjectsController_list",
@@ -5842,9 +5713,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}": {
@@ -5979,9 +5848,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       },
       "patch": {
         "operationId": "ProjectsController_update",
@@ -6022,9 +5889,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -6147,9 +6012,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/members": {
@@ -6296,9 +6159,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/assignment-members": {
@@ -6444,9 +6305,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/members/{userId}": {
@@ -6495,9 +6354,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -6621,9 +6478,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/ownership": {
@@ -6797,9 +6652,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/roles": {
@@ -6848,10 +6701,7 @@
                     }
                   }
                 },
-                "required": [
-                  "name",
-                  "permissions"
-                ],
+                "required": ["name", "permissions"],
                 "additionalProperties": false
               }
             }
@@ -6975,9 +6825,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/roles/{roleId}": {
@@ -7041,11 +6889,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "name",
-                  "permissions",
-                  "expectedRevision"
-                ],
+                "required": ["name", "permissions", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -7169,9 +7013,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       },
       "delete": {
         "operationId": "ProjectsController_removeRole",
@@ -7210,9 +7052,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -7336,9 +7176,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/invitations": {
@@ -7374,10 +7212,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": [
-                  "email",
-                  "roleId"
-                ],
+                "required": ["email", "roleId"],
                 "additionalProperties": false
               }
             }
@@ -7501,9 +7336,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/invitations/decide": {
@@ -7526,10 +7359,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "token",
-                  "accept"
-                ],
+                "required": ["token", "accept"],
                 "additionalProperties": false
               }
             }
@@ -7653,9 +7483,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/invitations/{inviteId}/revoke": {
@@ -7801,9 +7629,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Projects"
-        ]
+        "tags": ["Projects"]
       }
     },
     "/projects/{projectId}/classifications/{kind}": {
@@ -7826,12 +7652,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "labels",
-                "priorities",
-                "severities",
-                "task-types"
-              ]
+              "enum": ["labels", "priorities", "severities", "task-types"]
             }
           }
         ],
@@ -7952,9 +7773,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       },
       "post": {
         "operationId": "ConfigurationController_create",
@@ -7975,12 +7794,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "labels",
-                "priorities",
-                "severities",
-                "task-types"
-              ]
+              "enum": ["labels", "priorities", "severities", "task-types"]
             }
           }
         ],
@@ -8013,9 +7827,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "additionalProperties": false
               }
             }
@@ -8138,9 +7950,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       }
     },
     "/projects/{projectId}/classifications/{kind}/{id}": {
@@ -8163,12 +7973,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "labels",
-                "priorities",
-                "severities",
-                "task-types"
-              ]
+              "enum": ["labels", "priorities", "severities", "task-types"]
             }
           },
           {
@@ -8216,9 +8021,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -8341,9 +8144,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       },
       "delete": {
         "operationId": "ConfigurationController_remove",
@@ -8364,12 +8165,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "labels",
-                "priorities",
-                "severities",
-                "task-types"
-              ]
+              "enum": ["labels", "priorities", "severities", "task-types"]
             }
           },
           {
@@ -8396,9 +8192,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -8521,9 +8315,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       }
     },
     "/projects/{projectId}/statuses": {
@@ -8567,15 +8359,10 @@
                   },
                   "stage": {
                     "type": "string",
-                    "enum": [
-                      "TODO",
-                      "IN_PROGRESS"
-                    ]
+                    "enum": ["TODO", "IN_PROGRESS"]
                   }
                 },
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "additionalProperties": false
               }
             }
@@ -8698,9 +8485,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       }
     },
     "/projects/{projectId}/statuses/{id}": {
@@ -8754,10 +8539,7 @@
                   },
                   "stage": {
                     "type": "string",
-                    "enum": [
-                      "TODO",
-                      "IN_PROGRESS"
-                    ]
+                    "enum": ["TODO", "IN_PROGRESS"]
                   },
                   "expectedRevision": {
                     "type": "integer",
@@ -8765,10 +8547,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "name",
-                  "expectedRevision"
-                ],
+                "required": ["name", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -8891,9 +8670,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       },
       "delete": {
         "operationId": "ConfigurationController_removeStatus",
@@ -8932,9 +8709,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -9057,9 +8832,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Configuration"
-        ]
+        "tags": ["Configuration"]
       }
     },
     "/projects/{projectId}/tasks": {
@@ -9082,12 +8855,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "TODO",
-                "IN_PROGRESS",
-                "IN_REVIEW",
-                "DONE"
-              ]
+              "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
             }
           },
           {
@@ -9309,9 +9077,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}": {
@@ -9456,9 +9222,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       },
       "patch": {
         "operationId": "WorkController_edit",
@@ -9507,9 +9271,7 @@
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "doc"
-                            ]
+                            "enum": ["doc"]
                           },
                           "content": {
                             "default": [],
@@ -9525,9 +9287,7 @@
                             }
                           }
                         },
-                        "required": [
-                          "type"
-                        ],
+                        "required": ["type"],
                         "additionalProperties": false
                       }
                     ]
@@ -9543,10 +9303,7 @@
                     "maxLength": 200
                   }
                 },
-                "required": [
-                  "expectedRevision",
-                  "idempotencyKey"
-                ],
+                "required": ["expectedRevision", "idempotencyKey"],
                 "additionalProperties": false
               }
             }
@@ -9669,9 +9426,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/assignees": {
@@ -9853,9 +9608,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/reportee": {
@@ -10033,9 +9786,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/checklist": {
@@ -10091,11 +9842,7 @@
                     "maxLength": 200
                   }
                 },
-                "required": [
-                  "title",
-                  "expectedRevision",
-                  "idempotencyKey"
-                ],
+                "required": ["title", "expectedRevision", "idempotencyKey"],
                 "additionalProperties": false
               }
             }
@@ -10218,9 +9965,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/checklist/{id}/branch": {
@@ -10375,9 +10120,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/tasks/{id}/move": {
@@ -10435,11 +10178,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "parentTaskId",
-                  "rank",
-                  "expectedRevision"
-                ],
+                "required": ["parentTaskId", "rank", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -10562,9 +10301,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/tasks/{id}/delete": {
@@ -10605,9 +10342,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -10730,9 +10465,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/tasks/{id}/remove-reportee": {
@@ -10773,9 +10506,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -10898,9 +10629,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/tasks/{id}/classifications": {
@@ -11115,9 +10844,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/tasks/{id}/reopen": {
@@ -11175,18 +10902,12 @@
                           "exclusiveMinimum": 0
                         }
                       },
-                      "required": [
-                        "itemId",
-                        "expectedRevision"
-                      ],
+                      "required": ["itemId", "expectedRevision"],
                       "additionalProperties": false
                     }
                   }
                 },
-                "required": [
-                  "idempotencyKey",
-                  "items"
-                ],
+                "required": ["idempotencyKey", "items"],
                 "additionalProperties": false
               }
             }
@@ -11309,9 +11030,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Structure"
-        ]
+        "tags": ["Structure"]
       }
     },
     "/projects/{projectId}/checklist/{itemId}/history": {
@@ -11467,9 +11186,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Checklist"
-        ]
+        "tags": ["Checklist"]
       }
     },
     "/projects/{projectId}/checklist/{itemId}/review-notes": {
@@ -11524,11 +11241,7 @@
                     "maxLength": 200
                   }
                 },
-                "required": [
-                  "body",
-                  "expectedRevision",
-                  "idempotencyKey"
-                ],
+                "required": ["body", "expectedRevision", "idempotencyKey"],
                 "additionalProperties": false
               }
             }
@@ -11651,9 +11364,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Checklist"
-        ]
+        "tags": ["Checklist"]
       }
     },
     "/projects/{projectId}/checklist/{itemId}": {
@@ -11711,9 +11422,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -11836,9 +11545,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Checklist"
-        ]
+        "tags": ["Checklist"]
       }
     },
     "/projects/{projectId}/checklist/{itemId}/history/{submissionId}/{kind}": {
@@ -11881,10 +11588,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "evidence",
-                "notes"
-              ]
+              "enum": ["evidence", "notes"]
             }
           },
           {
@@ -12016,9 +11720,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Checklist"
-        ]
+        "tags": ["Checklist"]
       }
     },
     "/projects/{projectId}/checklist/{itemId}/commands": {
@@ -12081,9 +11783,7 @@
                         ]
                       }
                     },
-                    "required": [
-                      "beforeItemId"
-                    ],
+                    "required": ["beforeItemId"],
                     "additionalProperties": false
                   },
                   "rank": {
@@ -12111,11 +11811,7 @@
                     "maxLength": 10000
                   }
                 },
-                "required": [
-                  "action",
-                  "expectedRevision",
-                  "idempotencyKey"
-                ],
+                "required": ["action", "expectedRevision", "idempotencyKey"],
                 "additionalProperties": false
               }
             }
@@ -12239,9 +11935,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Work"
-        ]
+        "tags": ["Work"]
       }
     },
     "/projects/{projectId}/task-submissions": {
@@ -12270,9 +11964,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "payload"
-                ],
+                "required": ["payload"],
                 "properties": {
                   "payload": {
                     "type": "string",
@@ -12408,9 +12100,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "TaskSubmission"
-        ]
+        "tags": ["TaskSubmission"]
       }
     },
     "/projects/{projectId}/views/{kind}": {
@@ -12433,10 +12123,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "tree",
-                "board"
-              ]
+              "enum": ["tree", "board"]
             }
           },
           {
@@ -12445,12 +12132,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "TODO",
-                "IN_PROGRESS",
-                "IN_REVIEW",
-                "DONE"
-              ]
+              "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
             }
           },
           {
@@ -12672,9 +12354,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/search": {
@@ -12841,9 +12521,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/dependencies": {
@@ -12978,9 +12656,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/activity": {
@@ -13137,9 +12813,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/comments": {
@@ -13306,9 +12980,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       },
       "post": {
         "operationId": "CollaborationController_comment",
@@ -13357,10 +13029,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": [
-                  "idempotencyKey",
-                  "body"
-                ],
+                "required": ["idempotencyKey", "body"],
                 "additionalProperties": false
               }
             }
@@ -13483,9 +13152,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/comments/{id}": {
@@ -13544,9 +13211,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -13669,9 +13334,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Collaboration"
-        ]
+        "tags": ["Collaboration"]
       }
     },
     "/projects/{projectId}/tasks/{taskId}/documents": {
@@ -13708,11 +13371,7 @@
                 "properties": {
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "STARTER",
-                      "REFERENCE",
-                      "DELIVERABLE"
-                    ]
+                    "enum": ["STARTER", "REFERENCE", "DELIVERABLE"]
                   },
                   "checklistItemId": {
                     "type": "string",
@@ -13730,10 +13389,7 @@
                     "maxLength": 10000
                   }
                 },
-                "required": [
-                  "kind",
-                  "name"
-                ],
+                "required": ["kind", "name"],
                 "additionalProperties": false
               }
             }
@@ -13856,9 +13512,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       },
       "get": {
         "operationId": "DocumentsController_list",
@@ -14012,9 +13666,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/documents/{id}": {
@@ -14065,10 +13717,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "name",
-                  "expectedRevision"
-                ],
+                "required": ["name", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -14191,9 +13840,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       },
       "get": {
         "operationId": "DocumentsController_history",
@@ -14347,9 +13994,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       },
       "delete": {
         "operationId": "DocumentsController_deleteDefinition",
@@ -14388,9 +14033,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "expectedRevision"
-                ],
+                "required": ["expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -14513,9 +14156,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/documents/{id}/references": {
@@ -14561,10 +14202,7 @@
                     "exclusiveMinimum": 0
                   }
                 },
-                "required": [
-                  "sourceAttachmentId",
-                  "expectedRevision"
-                ],
+                "required": ["sourceAttachmentId", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -14687,9 +14325,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/documents/{id}/files": {
@@ -14835,9 +14471,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/attachments/{id}/content": {
@@ -14984,9 +14618,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/attachments/{id}": {
@@ -15132,9 +14764,7 @@
           }
         ],
         "summary": "",
-        "tags": [
-          "Documents"
-        ]
+        "tags": ["Documents"]
       }
     },
     "/projects/{projectId}/schedule/gantt": {
@@ -15189,10 +14819,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "task",
-                "checklist"
-              ]
+              "enum": ["task", "checklist"]
             }
           }
         ],
@@ -15313,9 +14940,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Scheduling"
-        ]
+        "tags": ["Scheduling"]
       }
     },
     "/projects/{projectId}/schedule/runs": {
@@ -15461,9 +15086,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Scheduling"
-        ]
+        "tags": ["Scheduling"]
       },
       "post": {
         "operationId": "SchedulePlanningController_calculate",
@@ -15497,10 +15120,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "idempotencyKey",
-                  "expectedRevision"
-                ],
+                "required": ["idempotencyKey", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -15623,9 +15243,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "SchedulePlanning"
-        ]
+        "tags": ["SchedulePlanning"]
       }
     },
     "/projects/{projectId}/schedule/runs/{runId}": {
@@ -15770,9 +15388,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Scheduling"
-        ]
+        "tags": ["Scheduling"]
       }
     },
     "/projects/{projectId}/schedule/items/{kind}/{id}": {
@@ -15795,10 +15411,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "task",
-                "checklist"
-              ]
+              "enum": ["task", "checklist"]
             }
           },
           {
@@ -15939,9 +15552,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Scheduling"
-        ]
+        "tags": ["Scheduling"]
       },
       "put": {
         "operationId": "ScheduleItemsController_override",
@@ -15962,10 +15573,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "task",
-                "checklist"
-              ]
+              "enum": ["task", "checklist"]
             }
           },
           {
@@ -16171,9 +15779,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ScheduleItems"
-        ]
+        "tags": ["ScheduleItems"]
       }
     },
     "/projects/{projectId}/schedule/overrides": {
@@ -16329,9 +15935,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Scheduling"
-        ]
+        "tags": ["Scheduling"]
       }
     },
     "/projects/{projectId}/schedule/dependencies/{kind}": {
@@ -16354,10 +15958,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "task",
-                "checklist"
-              ]
+              "enum": ["task", "checklist"]
             }
           }
         ],
@@ -16390,12 +15991,7 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": [
-                      "FS",
-                      "SS",
-                      "FF",
-                      "SF"
-                    ]
+                    "enum": ["FS", "SS", "FF", "SF"]
                   },
                   "lagDays": {
                     "type": "integer",
@@ -16533,9 +16129,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ScheduleItems"
-        ]
+        "tags": ["ScheduleItems"]
       }
     },
     "/projects/{projectId}/schedule/dependencies/{kind}/{id}": {
@@ -16558,10 +16152,7 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "enum": [
-                "task",
-                "checklist"
-              ]
+              "enum": ["task", "checklist"]
             }
           },
           {
@@ -16593,10 +16184,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "idempotencyKey",
-                  "expectedRevision"
-                ],
+                "required": ["idempotencyKey", "expectedRevision"],
                 "additionalProperties": false
               }
             }
@@ -16719,9 +16307,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ScheduleItems"
-        ]
+        "tags": ["ScheduleItems"]
       }
     },
     "/projects/{projectId}/schedule/overrides/{eventId}/restore": {
@@ -16772,11 +16358,7 @@
                     "maxLength": 1500
                   }
                 },
-                "required": [
-                  "idempotencyKey",
-                  "expectedRevision",
-                  "reason"
-                ],
+                "required": ["idempotencyKey", "expectedRevision", "reason"],
                 "additionalProperties": false
               }
             }
@@ -16899,9 +16481,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ScheduleItems"
-        ]
+        "tags": ["ScheduleItems"]
       }
     },
     "/projects/{projectId}/schedule/planning": {
@@ -17086,9 +16666,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "SchedulePlanning"
-        ]
+        "tags": ["SchedulePlanning"]
       }
     },
     "/projects/{projectId}/schedule/calendar": {
@@ -17223,9 +16801,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "SchedulePlanning"
-        ]
+        "tags": ["SchedulePlanning"]
       },
       "put": {
         "operationId": "SchedulePlanningController_calendar",
@@ -17296,10 +16872,7 @@
                           "maxLength": 1000
                         }
                       },
-                      "required": [
-                        "date",
-                        "working"
-                      ],
+                      "required": ["date", "working"],
                       "additionalProperties": false
                     }
                   },
@@ -17440,9 +17013,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "SchedulePlanning"
-        ]
+        "tags": ["SchedulePlanning"]
       }
     },
     "/projects/{projectId}/change-requests/tasks/{taskId}": {
@@ -17489,23 +17060,12 @@
                   },
                   "impactType": {
                     "type": "string",
-                    "enum": [
-                      "SCOPE",
-                      "TIME",
-                      "COST",
-                      "QUALITY",
-                      "OTHER"
-                    ]
+                    "enum": ["SCOPE", "TIME", "COST", "QUALITY", "OTHER"]
                   },
                   "priority": {
                     "default": "NORMAL",
                     "type": "string",
-                    "enum": [
-                      "LOW",
-                      "NORMAL",
-                      "HIGH",
-                      "URGENT"
-                    ]
+                    "enum": ["LOW", "NORMAL", "HIGH", "URGENT"]
                   },
                   "costImpact": {
                     "anyOf": [
@@ -17696,9 +17256,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests": {
@@ -17854,9 +17412,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}": {
@@ -18001,9 +17557,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/impact-map": {
@@ -18148,9 +17702,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/commands": {
@@ -18204,9 +17756,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "ASSIGN_REVIEWER"
-                        ]
+                        "enum": ["ASSIGN_REVIEWER"]
                       },
                       "reviewerUserId": {
                         "type": "string",
@@ -18243,9 +17793,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "REVIEW"
-                        ]
+                        "enum": ["REVIEW"]
                       },
                       "decision": {
                         "type": "string",
@@ -18285,9 +17833,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "RESOLVE"
-                        ]
+                        "enum": ["RESOLVE"]
                       },
                       "decision": {
                         "type": "string",
@@ -18328,9 +17874,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "REOPEN"
-                        ]
+                        "enum": ["REOPEN"]
                       }
                     },
                     "required": [
@@ -18361,9 +17905,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "ESCALATE"
-                        ]
+                        "enum": ["ESCALATE"]
                       }
                     },
                     "required": [
@@ -18394,9 +17936,7 @@
                       },
                       "action": {
                         "type": "string",
-                        "enum": [
-                          "SUBMIT_REVISION"
-                        ]
+                        "enum": ["SUBMIT_REVISION"]
                       },
                       "proposedChanges": {
                         "type": "string",
@@ -18535,9 +18075,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/messages": {
@@ -18693,9 +18231,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       },
       "post": {
         "operationId": "ChangeRequestsController_message",
@@ -18744,10 +18280,7 @@
                     "maxLength": 200
                   }
                 },
-                "required": [
-                  "expectedRevision",
-                  "idempotencyKey"
-                ],
+                "required": ["expectedRevision", "idempotencyKey"],
                 "additionalProperties": false
               }
             }
@@ -18870,9 +18403,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/messages/{messageId}": {
@@ -18940,11 +18471,7 @@
                     ]
                   }
                 },
-                "required": [
-                  "expectedRevision",
-                  "idempotencyKey",
-                  "body"
-                ],
+                "required": ["expectedRevision", "idempotencyKey", "body"],
                 "additionalProperties": false
               }
             }
@@ -19067,9 +18594,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequests"
-        ]
+        "tags": ["ChangeRequests"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/files": {
@@ -19265,9 +18790,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequestFiles"
-        ]
+        "tags": ["ChangeRequestFiles"]
       }
     },
     "/projects/{projectId}/change-requests/{requestId}/files/multipart": {
@@ -19311,10 +18834,7 @@
                     "format": "binary"
                   }
                 },
-                "required": [
-                  "payload",
-                  "file"
-                ]
+                "required": ["payload", "file"]
               }
             }
           }
@@ -19436,9 +18956,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequestFiles"
-        ]
+        "tags": ["ChangeRequestFiles"]
       }
     },
     "/projects/{projectId}/change-requests/files/{attachmentId}/content": {
@@ -19584,9 +19102,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "ChangeRequestFiles"
-        ]
+        "tags": ["ChangeRequestFiles"]
       }
     },
     "/notifications": {
@@ -19732,9 +19248,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Notifications"
-        ]
+        "tags": ["Notifications"]
       }
     },
     "/notifications/summary": {
@@ -19858,9 +19372,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Notifications"
-        ]
+        "tags": ["Notifications"]
       }
     },
     "/notifications/{id}": {
@@ -19887,15 +19399,10 @@
                 "properties": {
                   "action": {
                     "type": "string",
-                    "enum": [
-                      "READ",
-                      "DISMISS"
-                    ]
+                    "enum": ["READ", "DISMISS"]
                   }
                 },
-                "required": [
-                  "action"
-                ],
+                "required": ["action"],
                 "additionalProperties": false
               }
             }
@@ -20018,9 +19525,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Notifications"
-        ]
+        "tags": ["Notifications"]
       }
     },
     "/notifications/events": {
@@ -20145,9 +19650,7 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "Notifications"
-        ]
+        "tags": ["Notifications"]
       }
     },
     "/projects/{projectId}/task-submissions/{taskId}": {
@@ -20185,9 +19688,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "payload"
-                ],
+                "required": ["payload"],
                 "properties": {
                   "payload": {
                     "type": "string",
@@ -20223,17 +19724,13 @@
             "bearer": []
           }
         ],
-        "tags": [
-          "TaskSubmission"
-        ],
+        "tags": ["TaskSubmission"],
         "summary": "Edit task with the shared wizard"
       },
       "get": {
         "operationId": "TaskEditWizardController_getTaskForm",
         "summary": "Read one task\u2019s editable metadata",
-        "tags": [
-          "Tasks"
-        ],
+        "tags": ["Tasks"],
         "security": [
           {
             "bearerAuth": []
@@ -20277,9 +19774,7 @@
     "/projects/{projectId}/assignment-requests": {
       "get": {
         "operationId": "TaskAssignmentConsentController_list",
-        "tags": [
-          "Tasks"
-        ],
+        "tags": ["Tasks"],
         "security": [
           {
             "bearerAuth": []
@@ -20302,9 +19797,7 @@
     "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
       "post": {
         "operationId": "TaskAssignmentConsentController_decide",
-        "tags": [
-          "Tasks"
-        ],
+        "tags": ["Tasks"],
         "security": [
           {
             "bearerAuth": []
@@ -20317,6 +19810,29 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TaskAssignmentConsentController_decide"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{projectId}/assignment-requests/{assignmentId}": {
+      "get": {
+        "operationId": "TaskAssignmentConsentController_offer",
+        "tags": ["Tasks"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task assignment acknowledgement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentConsentController_offer"
                 }
               }
             }
@@ -20367,9 +19883,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  null
-                ]
+                "enum": [null]
               },
               {
                 "type": "null"
@@ -20405,9 +19919,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  null
-                ]
+                "enum": [null]
               },
               {
                 "type": "null"
@@ -20458,17 +19970,12 @@
       },
       "ApiError": {
         "type": "object",
-        "required": [
-          "error"
-        ],
+        "required": ["error"],
         "additionalProperties": false,
         "properties": {
           "error": {
             "type": "object",
-            "required": [
-              "code",
-              "requestId"
-            ],
+            "required": ["code", "requestId"],
             "additionalProperties": false,
             "properties": {
               "code": {
@@ -20491,9 +19998,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "changed"
-        ],
+        "required": ["changed"],
         "additionalProperties": false
       },
       "AccountController_forgotPassword": {
@@ -20501,14 +20006,10 @@
         "properties": {
           "accepted": {
             "type": "boolean",
-            "enum": [
-              true
-            ]
+            "enum": [true]
           }
         },
-        "required": [
-          "accepted"
-        ],
+        "required": ["accepted"],
         "additionalProperties": false
       },
       "AccountController_resend": {
@@ -20516,14 +20017,10 @@
         "properties": {
           "accepted": {
             "type": "boolean",
-            "enum": [
-              true
-            ]
+            "enum": [true]
           }
         },
-        "required": [
-          "accepted"
-        ],
+        "required": ["accepted"],
         "additionalProperties": false
       },
       "AccountController_resetPassword": {
@@ -20533,9 +20030,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "changed"
-        ],
+        "required": ["changed"],
         "additionalProperties": false
       },
       "AccountController_signup": {
@@ -20543,14 +20038,10 @@
         "properties": {
           "accepted": {
             "type": "boolean",
-            "enum": [
-              true
-            ]
+            "enum": [true]
           }
         },
-        "required": [
-          "accepted"
-        ],
+        "required": ["accepted"],
         "additionalProperties": false
       },
       "AccountController_verifyEmail": {
@@ -20558,14 +20049,10 @@
         "properties": {
           "verified": {
             "type": "boolean",
-            "enum": [
-              true
-            ]
+            "enum": [true]
           }
         },
-        "required": [
-          "verified"
-        ],
+        "required": ["verified"],
         "additionalProperties": false
       },
       "ChangeRequestFilesController_multipart": {
@@ -20585,10 +20072,7 @@
             ]
           }
         },
-        "required": [
-          "messageId",
-          "attachmentId"
-        ],
+        "required": ["messageId", "attachmentId"],
         "additionalProperties": false
       },
       "ChangeRequestFilesController_upload": {
@@ -20608,10 +20092,7 @@
             ]
           }
         },
-        "required": [
-          "messageId",
-          "attachmentId"
-        ],
+        "required": ["messageId", "attachmentId"],
         "additionalProperties": false
       },
       "ChangeRequestsController_command": {
@@ -20639,12 +20120,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "requestId",
-          "revision",
-          "status",
-          "reviewRound"
-        ],
+        "required": ["requestId", "revision", "status", "reviewRound"],
         "additionalProperties": false
       },
       "ChangeRequestsController_create": {
@@ -20657,10 +20133,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "requestId",
-          "revision"
-        ],
+        "required": ["requestId", "revision"],
         "additionalProperties": false
       },
       "ChangeRequestsController_editMessage": {
@@ -20673,10 +20146,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "messageId",
-          "revision"
-        ],
+        "required": ["messageId", "revision"],
         "additionalProperties": false
       },
       "ChangeRequestsController_impactMap": {
@@ -20699,11 +20169,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "kind",
-                    "title"
-                  ],
+                  "required": ["id", "kind", "title"],
                   "additionalProperties": false
                 },
                 {
@@ -20719,11 +20185,7 @@
                       "type": "null"
                     }
                   },
-                  "required": [
-                    "id",
-                    "kind",
-                    "title"
-                  ],
+                  "required": ["id", "kind", "title"],
                   "additionalProperties": false
                 }
               ]
@@ -20744,11 +20206,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "from",
-                "to",
-                "relationship"
-              ],
+              "required": ["from", "to", "relationship"],
               "additionalProperties": false
             }
           },
@@ -20795,11 +20253,7 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "nodes",
-          "edges",
-          "impact"
-        ],
+        "required": ["nodes", "edges", "impact"],
         "additionalProperties": false
       },
       "ChangeRequestsController_list": {
@@ -20956,10 +20410,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "items",
-          "hasMore"
-        ],
+        "required": ["items", "hasMore"],
         "additionalProperties": false
       },
       "ChangeRequestsController_message": {
@@ -20979,10 +20430,7 @@
             ]
           }
         },
-        "required": [
-          "messageId",
-          "attachmentId"
-        ],
+        "required": ["messageId", "attachmentId"],
         "additionalProperties": false
       },
       "ChangeRequestsController_messages": {
@@ -21101,9 +20549,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "documentId"
-              ],
+              "required": ["documentId"],
               "additionalProperties": false
             }
           },
@@ -21193,12 +20639,7 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "resolve",
-              "reopen",
-              "review",
-              "escalate"
-            ],
+            "required": ["resolve", "reopen", "review", "escalate"],
             "additionalProperties": false
           },
           "checklistItemId": {
@@ -21355,10 +20796,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "revision"
-        ],
+        "required": ["id", "revision"],
         "additionalProperties": false
       },
       "ChecklistController_history": {
@@ -21542,6 +20980,46 @@
             "createdAt": {
               "type": "string",
               "format": "date-time"
+            },
+            "evidencePage": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "number"
+                },
+                "nextOffset": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "required": ["limit", "nextOffset"],
+              "additionalProperties": false
+            },
+            "notesPage": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "number"
+                },
+                "nextOffset": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "required": ["limit", "nextOffset"],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -21557,7 +21035,9 @@
             "decidedByUserId",
             "decidedAt",
             "decisionReason",
-            "createdAt"
+            "createdAt",
+            "evidencePage",
+            "notesPage"
           ],
           "additionalProperties": false
         }
@@ -21857,9 +21337,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "additionalProperties": false
           },
           "current": {
@@ -21935,12 +21413,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "replayed",
-          "receipt",
-          "current"
-        ],
+        "required": ["id", "replayed", "receipt", "current"],
         "additionalProperties": false
       },
       "CollaborationController_comments": {
@@ -22113,10 +21586,7 @@
             }
           }
         },
-        "required": [
-          "tasks",
-          "checklist"
-        ],
+        "required": ["tasks", "checklist"],
         "additionalProperties": false
       },
       "CollaborationController_edit": {
@@ -22199,17 +21669,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "title"
-              ],
+              "required": ["id", "title"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "CollaborationController_view": {
@@ -22330,13 +21795,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
-                        "required": [
-                          "action",
-                          "allowed",
-                          "reason"
-                        ],
+                        "required": ["action", "allowed", "reason"],
                         "additionalProperties": false
                       }
                     },
@@ -22478,13 +21945,7 @@
                 }
               }
             },
-            "required": [
-              "cardKind",
-              "total",
-              "hasMore",
-              "nextOffset",
-              "items"
-            ],
+            "required": ["cardKind", "total", "hasMore", "nextOffset", "items"],
             "additionalProperties": false
           },
           {
@@ -22497,12 +21958,7 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
@@ -22523,9 +21979,7 @@
                           "properties": {
                             "type": {
                               "type": "string",
-                              "enum": [
-                                "doc"
-                              ]
+                              "enum": ["doc"]
                             },
                             "content": {
                               "type": "array",
@@ -22541,10 +21995,7 @@
                               }
                             }
                           },
-                          "required": [
-                            "type",
-                            "content"
-                          ],
+                          "required": ["type", "content"],
                           "additionalProperties": false
                         }
                       ]
@@ -22564,10 +22015,7 @@
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "id",
-                            "title"
-                          ],
+                          "required": ["id", "title"],
                           "additionalProperties": false
                         }
                       ]
@@ -22584,10 +22032,7 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "id",
-                          "displayName"
-                        ],
+                        "required": ["id", "displayName"],
                         "additionalProperties": false
                       }
                     },
@@ -22601,10 +22046,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "id",
-                        "displayName"
-                      ],
+                      "required": ["id", "displayName"],
                       "additionalProperties": false
                     },
                     "startDate": {
@@ -22646,9 +22088,7 @@
                 }
               }
             },
-            "required": [
-              "items"
-            ],
+            "required": ["items"],
             "additionalProperties": false
           }
         ]
@@ -23130,10 +22570,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "deleted"
-        ],
+        "required": ["id", "deleted"],
         "additionalProperties": false
       },
       "ConfigurationController_removeStatus": {
@@ -23146,10 +22583,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "deleted"
-        ],
+        "required": ["id", "deleted"],
         "additionalProperties": false
       },
       "ConfigurationController_status": {
@@ -23599,11 +23033,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "revision",
-          "unavailable"
-        ],
+        "required": ["id", "revision", "unavailable"],
         "additionalProperties": false
       },
       "DocumentsController_history": {
@@ -23849,6 +23279,52 @@
           },
           "limit": {
             "type": "number"
+          },
+          "versionsPage": {
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "number"
+              },
+              "limit": {
+                "type": "number"
+              },
+              "nextOffset": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "required": ["offset", "limit", "nextOffset"],
+            "additionalProperties": false
+          },
+          "revisionsPage": {
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "number"
+              },
+              "limit": {
+                "type": "number"
+              },
+              "nextOffset": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "required": ["offset", "limit", "nextOffset"],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -23857,7 +23333,9 @@
           "revisions",
           "currentVersion",
           "offset",
-          "limit"
+          "limit",
+          "versionsPage",
+          "revisionsPage"
         ],
         "additionalProperties": false
       },
@@ -23997,12 +23475,153 @@
                 "createdAt"
               ],
               "additionalProperties": false
+            },
+            "latestFile": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "byteSize": {
+                      "type": "number"
+                    },
+                    "tombstonedAt": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "fileName",
+                    "contentType",
+                    "byteSize",
+                    "tombstonedAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "capabilities": {
+              "type": "object",
+              "properties": {
+                "editDefinition": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "upload": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "pinOutput": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                },
+                "removeDefinition": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["allowed", "reason"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "editDefinition",
+                "upload",
+                "pinOutput",
+                "removeDefinition"
+              ],
+              "additionalProperties": false
             }
           },
-          "required": [
-            "document",
-            "definition"
-          ],
+          "required": ["document", "definition", "latestFile", "capabilities"],
           "additionalProperties": false
         }
       },
@@ -24016,10 +23635,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "id",
-          "version"
-        ],
+        "required": ["id", "version"],
         "additionalProperties": false
       },
       "DocumentsController_revise": {
@@ -24074,9 +23690,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "DocumentsController_upload": {
@@ -24092,11 +23706,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "version",
-          "fileName"
-        ],
+        "required": ["id", "version", "fileName"],
         "additionalProperties": false
       },
       "HealthController_live": {
@@ -24106,9 +23716,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "additionalProperties": false
       },
       "HealthController_ready": {
@@ -24118,9 +23726,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "additionalProperties": false
       },
       "NotificationsController_list": {
@@ -24148,10 +23754,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "kind"
-                  ],
+                  "required": ["id", "kind"],
                   "additionalProperties": false
                 },
                 "destination": {
@@ -24160,7 +23763,8 @@
                       "type": "object",
                       "properties": {
                         "kind": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["INVITATION", "PROJECT"]
                         },
                         "id": {
                           "anyOf": [
@@ -24173,17 +23777,15 @@
                           ]
                         }
                       },
-                      "required": [
-                        "kind",
-                        "id"
-                      ],
+                      "required": ["kind", "id"],
                       "additionalProperties": false
                     },
                     {
                       "type": "object",
                       "properties": {
                         "kind": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["TASK", "CHANGE_REQUEST"]
                         },
                         "projectId": {
                           "anyOf": [
@@ -24206,22 +23808,80 @@
                           ]
                         }
                       },
-                      "required": [
-                        "kind",
-                        "projectId",
-                        "id"
-                      ],
+                      "required": ["kind", "projectId", "id"],
                       "additionalProperties": false
                     },
                     {
                       "type": "object",
                       "properties": {
                         "kind": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": ["ACCOUNT_SECURITY"]
+                        }
+                      },
+                      "required": ["kind"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["ASSIGNMENT_OFFER"]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "taskId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": ["kind", "projectId", "taskId", "id"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["CHECKLIST"]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "taskId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "submissionId": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "kind"
+                        "kind",
+                        "projectId",
+                        "taskId",
+                        "id",
+                        "submissionId"
                       ],
                       "additionalProperties": false
                     }
@@ -24330,11 +23990,7 @@
             ]
           }
         },
-        "required": [
-          "items",
-          "nextOffset",
-          "nextCursor"
-        ],
+        "required": ["items", "nextOffset", "nextCursor"],
         "additionalProperties": false
       },
       "NotificationsController_summary": {
@@ -24344,9 +24000,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "unreadCount"
-        ],
+        "required": ["unreadCount"],
         "additionalProperties": false
       },
       "NotificationsController_update": {
@@ -24356,9 +24010,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "updated"
-        ],
+        "required": ["updated"],
         "additionalProperties": false
       },
       "OtpController_configure": {
@@ -24368,9 +24020,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "updated"
-        ],
+        "required": ["updated"],
         "additionalProperties": false
       },
       "OtpController_validate": {
@@ -24386,11 +24036,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "accessToken",
-          "expiresIn",
-          "csrfToken"
-        ],
+        "required": ["accessToken", "expiresIn", "csrfToken"],
         "additionalProperties": false
       },
       "TaskCreationController_createTask": {
@@ -24406,10 +24052,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "taskId",
-              "runId"
-            ],
+            "required": ["taskId", "runId"],
             "additionalProperties": false
           },
           "current": {
@@ -24425,21 +24068,13 @@
                       "properties": {
                         "stage": {
                           "type": "string",
-                          "enum": [
-                            "TODO",
-                            "IN_PROGRESS",
-                            "IN_REVIEW",
-                            "DONE"
-                          ]
+                          "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                         },
                         "percent": {
                           "type": "number"
                         }
                       },
-                      "required": [
-                        "stage",
-                        "percent"
-                      ],
+                      "required": ["stage", "percent"],
                       "additionalProperties": false
                     },
                     "advisories": {
@@ -24483,13 +24118,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
-                        "required": [
-                          "action",
-                          "allowed",
-                          "reason"
-                        ],
+                        "required": ["action", "allowed", "reason"],
                         "additionalProperties": false
                       }
                     },
@@ -24635,12 +24272,7 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
@@ -24652,10 +24284,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "title"
-                  ],
+                  "required": ["id", "title"],
                   "additionalProperties": false
                 }
               },
@@ -24672,21 +24301,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "canManage",
-                  "canExecute",
-                  "canReview"
-                ],
+                "required": ["canManage", "canExecute", "canReview"],
                 "additionalProperties": false
               },
               "stage": {
                 "type": "string",
-                "enum": [
-                  "TODO",
-                  "IN_PROGRESS",
-                  "IN_REVIEW",
-                  "DONE"
-                ]
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
               },
               "percent": {
                 "type": "number"
@@ -24760,9 +24380,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "type": "array",
@@ -24778,10 +24396,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type",
-                      "content"
-                    ],
+                    "required": ["type", "content"],
                     "additionalProperties": false
                   }
                 ]
@@ -24916,11 +24531,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "receipt",
-          "current",
-          "replayed"
-        ],
+        "required": ["receipt", "current", "replayed"],
         "additionalProperties": false
       },
       "ProfileController_discovery": {
@@ -24965,13 +24576,7 @@
               ]
             }
           },
-          "required": [
-            "id",
-            "displayName",
-            "bio",
-            "profession",
-            "specialty"
-          ],
+          "required": ["id", "displayName", "bio", "profession", "specialty"],
           "additionalProperties": false
         }
       },
@@ -25073,12 +24678,7 @@
                   "type": "number"
                 }
               },
-              "required": [
-                "nextAction",
-                "taskId",
-                "projectId",
-                "revision"
-              ],
+              "required": ["nextAction", "taskId", "projectId", "revision"],
               "additionalProperties": false
             }
           },
@@ -25155,12 +24755,7 @@
             ]
           }
         },
-        "required": [
-          "reporteeDuties",
-          "workspaces",
-          "projects",
-          "nextOffset"
-        ],
+        "required": ["reporteeDuties", "workspaces", "projects", "nextOffset"],
         "additionalProperties": false
       },
       "ProfileController_setDisabled": {
@@ -25170,9 +24765,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "updated"
-        ],
+        "required": ["updated"],
         "additionalProperties": false
       },
       "ProfileController_update": {
@@ -25400,10 +24993,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "status"
-        ],
+        "required": ["id", "status"],
         "additionalProperties": false
       },
       "ProjectsController_detail": {
@@ -25672,12 +25262,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "email",
-          "status",
-          "expiresAt"
-        ],
+        "required": ["id", "email", "status", "expiresAt"],
         "additionalProperties": false
       },
       "ProjectsController_list": {
@@ -25777,9 +25362,7 @@
               "additionalProperties": false
             }
           },
-          "required": [
-            "project"
-          ],
+          "required": ["project"],
           "additionalProperties": false
         }
       },
@@ -25879,11 +25462,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "membership",
-            "displayName",
-            "email"
-          ],
+          "required": ["membership", "displayName", "email"],
           "additionalProperties": false
         }
       },
@@ -25897,10 +25476,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "deleted"
-        ],
+        "required": ["id", "deleted"],
         "additionalProperties": false
       },
       "ProjectsController_revoke": {
@@ -25913,10 +25489,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "status"
-        ],
+        "required": ["id", "status"],
         "additionalProperties": false
       },
       "ProjectsController_role": {
@@ -26109,10 +25682,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "membershipId",
-                "displayName"
-              ],
+              "required": ["membershipId", "displayName"],
               "additionalProperties": false
             }
           },
@@ -26127,10 +25697,7 @@
             ]
           }
         },
-        "required": [
-          "items",
-          "nextOffset"
-        ],
+        "required": ["items", "nextOffset"],
         "additionalProperties": false
       },
       "ProjectsMembersController_transferOwnership": {
@@ -26143,10 +25710,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "transferred",
-          "successorUserId"
-        ],
+        "required": ["transferred", "successorUserId"],
         "additionalProperties": false
       },
       "ScheduleItemsController_dependency": {
@@ -26160,12 +25724,124 @@
           },
           "dependencyId": {
             "type": "string"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "dependencyId": {
+                "type": "string"
+              }
+            },
+            "required": ["runId", "inputRevision", "dependencyId"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
           "inputRevision",
-          "dependencyId"
+          "dependencyId",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26177,11 +25853,120 @@
           },
           "inputRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
-          "inputRevision"
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26193,11 +25978,120 @@
           },
           "inputRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
-          "inputRevision"
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26209,11 +26103,120 @@
           },
           "inputRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
-          "inputRevision"
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26225,11 +26228,120 @@
           },
           "inputRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
-          "inputRevision"
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26241,11 +26353,120 @@
           },
           "inputRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
-          "inputRevision"
+          "inputRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26302,11 +26523,7 @@
                   ]
                 }
               },
-              "required": [
-                "date",
-                "working",
-                "reason"
-              ],
+              "required": ["date", "working", "reason"],
               "additionalProperties": false
             }
           }
@@ -26333,12 +26550,124 @@
           },
           "projectRevision": {
             "type": "number"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "inputRevision": {
+                "type": "number"
+              },
+              "projectRevision": {
+                "type": "number"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["task", "checklist"]
+                      },
+                      "revision": {
+                        "type": "number"
+                      },
+                      "durationDays": {
+                        "type": "number"
+                      },
+                      "earliestStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualStartDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "manualFinishDate": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "revision",
+                      "durationDays",
+                      "earliestStartDate",
+                      "manualStartDate",
+                      "manualFinishDate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["runId", "inputRevision", "projectRevision", "target"],
+            "additionalProperties": false
           }
         },
         "required": [
           "runId",
           "inputRevision",
-          "projectRevision"
+          "projectRevision",
+          "receipt",
+          "replayed",
+          "current"
         ],
         "additionalProperties": false
       },
@@ -26366,13 +26695,74 @@
               },
               "hasMore": {
                 "type": "boolean"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["NOT_CALCULATED"]
+              },
+              "calendar": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": {
+                        "type": "string"
+                      },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "hoursPerDay": {
+                        "type": "number"
+                      },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "titleSource": {
+                "type": "string",
+                "enum": ["CURRENT"]
+              },
+              "nextOffset": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
               }
             },
             "required": [
               "runId",
               "items",
               "dependencies",
-              "hasMore"
+              "hasMore",
+              "status",
+              "calendar",
+              "titleSource",
+              "nextOffset"
             ],
             "additionalProperties": false
           },
@@ -26395,10 +26785,7 @@
                     },
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "task",
-                        "checklist"
-                      ]
+                      "enum": ["task", "checklist"]
                     },
                     "currentTitle": {
                       "type": "string"
@@ -26478,12 +26865,7 @@
                     },
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "FS",
-                        "SS",
-                        "FF",
-                        "SF"
-                      ]
+                      "enum": ["FS", "SS", "FF", "SF"]
                     },
                     "lagDays": {
                       "type": "number"
@@ -26511,6 +26893,53 @@
                     "type": "number"
                   }
                 ]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["READY"]
+              },
+              "calendar": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": {
+                        "type": "string"
+                      },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "hoursPerDay": {
+                        "type": "number"
+                      },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "titleSource": {
+                "type": "string",
+                "enum": ["CURRENT"]
               }
             },
             "required": [
@@ -26519,7 +26948,10 @@
               "items",
               "dependencies",
               "hasMore",
-              "nextOffset"
+              "nextOffset",
+              "status",
+              "calendar",
+              "titleSource"
             ],
             "additionalProperties": false
           }
@@ -26528,7 +26960,65 @@
       "SchedulingController_item": {
         "anyOf": [
           {
-            "type": "null"
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["NOT_CALCULATED", "NOT_IN_RUN"]
+              },
+              "runId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                ]
+              },
+              "calendar": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": {
+                        "type": "string"
+                      },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "hoursPerDay": {
+                        "type": "number"
+                      },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": ["status", "runId", "calendar"],
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -26601,6 +27091,49 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["READY"]
+              },
+              "calendar": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timezone": {
+                        "type": "string"
+                      },
+                      "workingWeekdays": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "hoursPerDay": {
+                        "type": "number"
+                      },
+                      "dateBasis": {
+                        "type": "string",
+                        "enum": ["WORKING_DAYS"]
+                      },
+                      "datesAreInstants": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "timezone",
+                      "workingWeekdays",
+                      "hoursPerDay",
+                      "dateBasis",
+                      "datesAreInstants"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             },
             "required": [
@@ -26621,7 +27154,9 @@
               "totalFloat",
               "freeFloat",
               "critical",
-              "createdAt"
+              "createdAt",
+              "status",
+              "calendar"
             ],
             "additionalProperties": false
           }
@@ -26836,9 +27371,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "csrfToken"
-        ],
+        "required": ["csrfToken"],
         "additionalProperties": false
       },
       "SessionController_list": {
@@ -26908,11 +27441,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "accessToken",
-              "expiresIn",
-              "csrfToken"
-            ],
+            "required": ["accessToken", "expiresIn", "csrfToken"],
             "additionalProperties": false
           },
           {
@@ -26920,18 +27449,13 @@
             "properties": {
               "otpRequired": {
                 "type": "boolean",
-                "enum": [
-                  true
-                ]
+                "enum": [true]
               },
               "challengeToken": {
                 "type": "string"
               }
             },
-            "required": [
-              "otpRequired",
-              "challengeToken"
-            ],
+            "required": ["otpRequired", "challengeToken"],
             "additionalProperties": false
           }
         ]
@@ -26943,9 +27467,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "revoked"
-        ],
+        "required": ["revoked"],
         "additionalProperties": false
       },
       "SessionController_logoutAll": {
@@ -26955,9 +27477,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "revoked"
-        ],
+        "required": ["revoked"],
         "additionalProperties": false
       },
       "SessionController_reauthenticate": {
@@ -26967,9 +27487,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "reauthenticated"
-        ],
+        "required": ["reauthenticated"],
         "additionalProperties": false
       },
       "SessionController_refresh": {
@@ -26985,11 +27503,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "accessToken",
-          "expiresIn",
-          "csrfToken"
-        ],
+        "required": ["accessToken", "expiresIn", "csrfToken"],
         "additionalProperties": false
       },
       "SessionController_revoke": {
@@ -26999,9 +27513,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "revoked"
-        ],
+        "required": ["revoked"],
         "additionalProperties": false
       },
       "StructureController_branch": {
@@ -27014,10 +27526,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "replayed",
-          "childTaskId"
-        ],
+        "required": ["replayed", "childTaskId"],
         "additionalProperties": false
       },
       "StructureController_classify": {
@@ -27027,9 +27536,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "StructureController_delete": {
@@ -27039,9 +27546,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "StructureController_move": {
@@ -27051,9 +27556,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "StructureController_removeReportee": {
@@ -27063,9 +27566,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "additionalProperties": false
       },
       "StructureController_reopen": {
@@ -27081,10 +27582,7 @@
             }
           }
         },
-        "required": [
-          "taskId",
-          "reopenedItemIds"
-        ],
+        "required": ["taskId", "reopenedItemIds"],
         "additionalProperties": false
       },
       "WorkController_assign": {
@@ -27103,21 +27601,13 @@
                       "properties": {
                         "stage": {
                           "type": "string",
-                          "enum": [
-                            "TODO",
-                            "IN_PROGRESS",
-                            "IN_REVIEW",
-                            "DONE"
-                          ]
+                          "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                         },
                         "percent": {
                           "type": "number"
                         }
                       },
-                      "required": [
-                        "stage",
-                        "percent"
-                      ],
+                      "required": ["stage", "percent"],
                       "additionalProperties": false
                     },
                     "advisories": {
@@ -27161,13 +27651,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
-                        "required": [
-                          "action",
-                          "allowed",
-                          "reason"
-                        ],
+                        "required": ["action", "allowed", "reason"],
                         "additionalProperties": false
                       }
                     },
@@ -27313,12 +27805,7 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
@@ -27330,10 +27817,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "title"
-                  ],
+                  "required": ["id", "title"],
                   "additionalProperties": false
                 }
               },
@@ -27350,21 +27834,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "canManage",
-                  "canExecute",
-                  "canReview"
-                ],
+                "required": ["canManage", "canExecute", "canReview"],
                 "additionalProperties": false
               },
               "stage": {
                 "type": "string",
-                "enum": [
-                  "TODO",
-                  "IN_PROGRESS",
-                  "IN_REVIEW",
-                  "DONE"
-                ]
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
               },
               "percent": {
                 "type": "number"
@@ -27438,9 +27913,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "type": "array",
@@ -27456,10 +27929,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type",
-                      "content"
-                    ],
+                    "required": ["type", "content"],
                     "additionalProperties": false
                   }
                 ]
@@ -27602,9 +28072,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "taskId"
-                ],
+                "required": ["taskId"],
                 "additionalProperties": false
               },
               {
@@ -27617,20 +28085,13 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision"
-                ],
+                "required": ["itemId", "revision"],
                 "additionalProperties": false
               }
             ]
           }
         },
-        "required": [
-          "current",
-          "replayed",
-          "receipt"
-        ],
+        "required": ["current", "replayed", "receipt"],
         "additionalProperties": false
       },
       "WorkController_checklist": {
@@ -27649,21 +28110,13 @@
                       "properties": {
                         "stage": {
                           "type": "string",
-                          "enum": [
-                            "TODO",
-                            "IN_PROGRESS",
-                            "IN_REVIEW",
-                            "DONE"
-                          ]
+                          "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                         },
                         "percent": {
                           "type": "number"
                         }
                       },
-                      "required": [
-                        "stage",
-                        "percent"
-                      ],
+                      "required": ["stage", "percent"],
                       "additionalProperties": false
                     },
                     "advisories": {
@@ -27707,13 +28160,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
-                        "required": [
-                          "action",
-                          "allowed",
-                          "reason"
-                        ],
+                        "required": ["action", "allowed", "reason"],
                         "additionalProperties": false
                       }
                     },
@@ -27859,12 +28314,7 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
@@ -27876,10 +28326,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "title"
-                  ],
+                  "required": ["id", "title"],
                   "additionalProperties": false
                 }
               },
@@ -27896,21 +28343,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "canManage",
-                  "canExecute",
-                  "canReview"
-                ],
+                "required": ["canManage", "canExecute", "canReview"],
                 "additionalProperties": false
               },
               "stage": {
                 "type": "string",
-                "enum": [
-                  "TODO",
-                  "IN_PROGRESS",
-                  "IN_REVIEW",
-                  "DONE"
-                ]
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
               },
               "percent": {
                 "type": "number"
@@ -27984,9 +28422,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "type": "array",
@@ -28002,10 +28438,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type",
-                      "content"
-                    ],
+                    "required": ["type", "content"],
                     "additionalProperties": false
                   }
                 ]
@@ -28148,9 +28581,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "taskId"
-                ],
+                "required": ["taskId"],
                 "additionalProperties": false
               },
               {
@@ -28163,20 +28594,13 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision"
-                ],
+                "required": ["itemId", "revision"],
                 "additionalProperties": false
               }
             ]
           }
         },
-        "required": [
-          "current",
-          "replayed",
-          "receipt"
-        ],
+        "required": ["current", "replayed", "receipt"],
         "additionalProperties": false
       },
       "WorkController_detail": {
@@ -28192,21 +28616,13 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
                     }
                   },
-                  "required": [
-                    "stage",
-                    "percent"
-                  ],
+                  "required": ["stage", "percent"],
                   "additionalProperties": false
                 },
                 "advisories": {
@@ -28250,13 +28666,15 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      "requiredFields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
-                    "required": [
-                      "action",
-                      "allowed",
-                      "reason"
-                    ],
+                    "required": ["action", "allowed", "reason"],
                     "additionalProperties": false
                   }
                 },
@@ -28402,12 +28820,7 @@
               "properties": {
                 "stage": {
                   "type": "string",
-                  "enum": [
-                    "TODO",
-                    "IN_PROGRESS",
-                    "IN_REVIEW",
-                    "DONE"
-                  ]
+                  "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                 },
                 "percent": {
                   "type": "number"
@@ -28419,10 +28832,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "title"
-              ],
+              "required": ["id", "title"],
               "additionalProperties": false
             }
           },
@@ -28439,21 +28849,12 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "canManage",
-              "canExecute",
-              "canReview"
-            ],
+            "required": ["canManage", "canExecute", "canReview"],
             "additionalProperties": false
           },
           "stage": {
             "type": "string",
-            "enum": [
-              "TODO",
-              "IN_PROGRESS",
-              "IN_REVIEW",
-              "DONE"
-            ]
+            "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
           },
           "percent": {
             "type": "number"
@@ -28527,9 +28928,7 @@
                 "properties": {
                   "type": {
                     "type": "string",
-                    "enum": [
-                      "doc"
-                    ]
+                    "enum": ["doc"]
                   },
                   "content": {
                     "type": "array",
@@ -28545,10 +28944,7 @@
                     }
                   }
                 },
-                "required": [
-                  "type",
-                  "content"
-                ],
+                "required": ["type", "content"],
                 "additionalProperties": false
               }
             ]
@@ -28695,21 +29091,13 @@
                       "properties": {
                         "stage": {
                           "type": "string",
-                          "enum": [
-                            "TODO",
-                            "IN_PROGRESS",
-                            "IN_REVIEW",
-                            "DONE"
-                          ]
+                          "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                         },
                         "percent": {
                           "type": "number"
                         }
                       },
-                      "required": [
-                        "stage",
-                        "percent"
-                      ],
+                      "required": ["stage", "percent"],
                       "additionalProperties": false
                     },
                     "advisories": {
@@ -28753,13 +29141,15 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "requiredFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
-                        "required": [
-                          "action",
-                          "allowed",
-                          "reason"
-                        ],
+                        "required": ["action", "allowed", "reason"],
                         "additionalProperties": false
                       }
                     },
@@ -28905,12 +29295,7 @@
                   "properties": {
                     "stage": {
                       "type": "string",
-                      "enum": [
-                        "TODO",
-                        "IN_PROGRESS",
-                        "IN_REVIEW",
-                        "DONE"
-                      ]
+                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                     },
                     "percent": {
                       "type": "number"
@@ -28922,10 +29307,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "id",
-                    "title"
-                  ],
+                  "required": ["id", "title"],
                   "additionalProperties": false
                 }
               },
@@ -28942,21 +29324,12 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "canManage",
-                  "canExecute",
-                  "canReview"
-                ],
+                "required": ["canManage", "canExecute", "canReview"],
                 "additionalProperties": false
               },
               "stage": {
                 "type": "string",
-                "enum": [
-                  "TODO",
-                  "IN_PROGRESS",
-                  "IN_REVIEW",
-                  "DONE"
-                ]
+                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
               },
               "percent": {
                 "type": "number"
@@ -29030,9 +29403,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "type": "array",
@@ -29048,10 +29419,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type",
-                      "content"
-                    ],
+                    "required": ["type", "content"],
                     "additionalProperties": false
                   }
                 ]
@@ -29194,9 +29562,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "taskId"
-                ],
+                "required": ["taskId"],
                 "additionalProperties": false
               },
               {
@@ -29209,20 +29575,13 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision"
-                ],
+                "required": ["itemId", "revision"],
                 "additionalProperties": false
               }
             ]
           }
         },
-        "required": [
-          "current",
-          "replayed",
-          "receipt"
-        ],
+        "required": ["current", "replayed", "receipt"],
         "additionalProperties": false
       },
       "WorkController_list": {
@@ -29238,12 +29597,7 @@
               "properties": {
                 "stage": {
                   "type": "string",
-                  "enum": [
-                    "TODO",
-                    "IN_PROGRESS",
-                    "IN_REVIEW",
-                    "DONE"
-                  ]
+                  "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                 },
                 "percent": {
                   "type": "number"
@@ -29303,10 +29657,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "items",
-          "total"
-        ],
+        "required": ["items", "total"],
         "additionalProperties": false
       },
       "WorkController_reportee": {
@@ -29327,9 +29678,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "taskId"
-                ],
+                "required": ["taskId"],
                 "additionalProperties": false
               },
               {
@@ -29342,20 +29691,13 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision"
-                ],
+                "required": ["itemId", "revision"],
                 "additionalProperties": false
               }
             ]
           }
         },
-        "required": [
-          "taskId",
-          "replayed",
-          "receipt"
-        ],
+        "required": ["taskId", "replayed", "receipt"],
         "additionalProperties": false
       },
       "WorkController_workflow": {
@@ -29377,22 +29719,13 @@
                   },
                   "stage": {
                     "type": "string",
-                    "enum": [
-                      "TODO",
-                      "IN_PROGRESS",
-                      "IN_REVIEW",
-                      "DONE"
-                    ]
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                   },
                   "submissionId": {
                     "type": "string"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision",
-                  "stage"
-                ],
+                "required": ["itemId", "revision", "stage"],
                 "additionalProperties": false
               },
               "current": {
@@ -29541,14 +29874,23 @@
                     "DEADLINE_RISK"
                   ]
                 }
+              },
+              "taskProgress": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                  },
+                  "percent": {
+                    "type": "number"
+                  }
+                },
+                "required": ["stage", "percent"],
+                "additionalProperties": false
               }
             },
-            "required": [
-              "replayed",
-              "receipt",
-              "current",
-              "advisories"
-            ],
+            "required": ["replayed", "receipt", "current", "advisories"],
             "additionalProperties": false
           },
           {
@@ -29580,22 +29922,13 @@
                   },
                   "stage": {
                     "type": "string",
-                    "enum": [
-                      "TODO",
-                      "IN_PROGRESS",
-                      "IN_REVIEW",
-                      "DONE"
-                    ]
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                   },
                   "submissionId": {
                     "type": "string"
                   }
                 },
-                "required": [
-                  "itemId",
-                  "revision",
-                  "stage"
-                ],
+                "required": ["itemId", "revision", "stage"],
                 "additionalProperties": false
               },
               "current": {
@@ -29738,30 +30071,17 @@
                 "properties": {
                   "stage": {
                     "type": "string",
-                    "enum": [
-                      "TODO",
-                      "IN_PROGRESS",
-                      "IN_REVIEW",
-                      "DONE"
-                    ]
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                   },
                   "percent": {
                     "type": "number"
                   }
                 },
-                "required": [
-                  "stage",
-                  "percent"
-                ],
+                "required": ["stage", "percent"],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "advisories",
-              "replayed",
-              "receipt",
-              "current"
-            ],
+            "required": ["advisories", "replayed", "receipt", "current"],
             "additionalProperties": false
           }
         ]
@@ -29826,10 +30146,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "status"
-        ],
+        "required": ["id", "status"],
         "additionalProperties": false
       },
       "WorkspacesController_detail": {
@@ -29988,12 +30305,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "email",
-          "status",
-          "expiresAt"
-        ],
+        "required": ["id", "email", "status", "expiresAt"],
         "additionalProperties": false
       },
       "WorkspacesController_list": {
@@ -30052,9 +30364,7 @@
               "additionalProperties": false
             }
           },
-          "required": [
-            "workspace"
-          ],
+          "required": ["workspace"],
           "additionalProperties": false
         }
       },
@@ -30154,11 +30464,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "membership",
-            "displayName",
-            "email"
-          ],
+          "required": ["membership", "displayName", "email"],
           "additionalProperties": false
         }
       },
@@ -30172,10 +30478,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "deleted"
-        ],
+        "required": ["id", "deleted"],
         "additionalProperties": false
       },
       "WorkspacesController_revoke": {
@@ -30188,10 +30491,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "status"
-        ],
+        "required": ["id", "status"],
         "additionalProperties": false
       },
       "WorkspacesController_role": {
@@ -30338,10 +30638,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "transferred",
-          "successorUserId"
-        ],
+        "required": ["transferred", "successorUserId"],
         "additionalProperties": false
       },
       "TaskSubmissionInput": {
@@ -30373,9 +30670,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "default": [],
@@ -30391,9 +30686,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type"
-                    ],
+                    "required": ["type"],
                     "additionalProperties": false
                   }
                 ]
@@ -30489,10 +30782,7 @@
                         "maxLength": 4000
                       }
                     },
-                    "required": [
-                      "name",
-                      "description"
-                    ],
+                    "required": ["name", "description"],
                     "additionalProperties": false
                   }
                 },
@@ -30517,12 +30807,7 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 }
               },
-              "required": [
-                "localId",
-                "title",
-                "description",
-                "deliverables"
-              ],
+              "required": ["localId", "title", "description", "deliverables"],
               "additionalProperties": false
             }
           },
@@ -30554,12 +30839,7 @@
                       "pattern": "^[a-zA-Z0-9_-]{1,80}$"
                     }
                   },
-                  "required": [
-                    "name",
-                    "description",
-                    "mode",
-                    "fileKey"
-                  ],
+                  "required": ["name", "description", "mode", "fileKey"],
                   "additionalProperties": false
                 },
                 {
@@ -30623,12 +30903,7 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": [
-                    "FS",
-                    "SS",
-                    "FF",
-                    "SF"
-                  ]
+                  "enum": ["FS", "SS", "FF", "SF"]
                 },
                 "lagDays": {
                   "default": 0,
@@ -30637,12 +30912,7 @@
                   "maximum": 10000
                 }
               },
-              "required": [
-                "predecessor",
-                "successor",
-                "type",
-                "lagDays"
-              ],
+              "required": ["predecessor", "successor", "type", "lagDays"],
               "additionalProperties": false
             }
           },
@@ -30660,12 +30930,7 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": [
-                    "FS",
-                    "SS",
-                    "FF",
-                    "SF"
-                  ]
+                  "enum": ["FS", "SS", "FF", "SF"]
                 },
                 "lagDays": {
                   "default": 0,
@@ -30674,11 +30939,7 @@
                   "maximum": 10000
                 }
               },
-              "required": [
-                "predecessorTaskId",
-                "type",
-                "lagDays"
-              ],
+              "required": ["predecessorTaskId", "type", "lagDays"],
               "additionalProperties": false
             }
           },
@@ -30696,10 +30957,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "checklistItemId",
-              "expectedRevision"
-            ],
+            "required": ["checklistItemId", "expectedRevision"],
             "additionalProperties": false
           }
         },
@@ -30725,9 +30983,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": [
-                  "doc"
-                ]
+                "enum": ["doc"]
               },
               "content": {
                 "default": [],
@@ -30743,9 +30999,7 @@
                 }
               }
             },
-            "required": [
-              "type"
-            ],
+            "required": ["type"],
             "additionalProperties": false
           }
         ]
@@ -30773,10 +31027,7 @@
                 "minimum": 1
               }
             },
-            "required": [
-              "checklistItemId",
-              "expectedRevision"
-            ],
+            "required": ["checklistItemId", "expectedRevision"],
             "additionalProperties": false
           },
           "task": {
@@ -30795,9 +31046,7 @@
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "doc"
-                        ]
+                        "enum": ["doc"]
                       },
                       "content": {
                         "type": "array",
@@ -30813,10 +31062,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "type",
-                      "content"
-                    ],
+                    "required": ["type", "content"],
                     "additionalProperties": false
                   }
                 ]
@@ -31067,12 +31313,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "expectedRevision",
-                "name",
-                "description"
-              ],
+              "required": ["id", "expectedRevision", "name", "description"],
               "additionalProperties": false
             }
           },
@@ -31091,23 +31332,13 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": [
-                    "FS",
-                    "SS",
-                    "FF",
-                    "SF"
-                  ]
+                  "enum": ["FS", "SS", "FF", "SF"]
                 },
                 "lagDays": {
                   "type": "integer"
                 }
               },
-              "required": [
-                "predecessor",
-                "successor",
-                "type",
-                "lagDays"
-              ],
+              "required": ["predecessor", "successor", "type", "lagDays"],
               "additionalProperties": false
             }
           },
@@ -31122,22 +31353,13 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": [
-                    "FS",
-                    "SS",
-                    "FF",
-                    "SF"
-                  ]
+                  "enum": ["FS", "SS", "FF", "SF"]
                 },
                 "lagDays": {
                   "type": "integer"
                 }
               },
-              "required": [
-                "predecessorTaskId",
-                "type",
-                "lagDays"
-              ],
+              "required": ["predecessorTaskId", "type", "lagDays"],
               "additionalProperties": false
             }
           }
@@ -31181,12 +31403,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "PENDING",
-                    "ACCEPTED",
-                    "DECLINED",
-                    "CANCELLED"
-                  ]
+                  "enum": ["PENDING", "ACCEPTED", "DECLINED", "CANCELLED"]
                 },
                 "decidedAt": {
                   "anyOf": [
@@ -31227,10 +31444,7 @@
             ]
           }
         },
-        "required": [
-          "items",
-          "nextOffset"
-        ],
+        "required": ["items", "nextOffset"],
         "additionalProperties": false
       },
       "TaskAssignmentConsentController_decide": {
@@ -31246,10 +31460,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "ACCEPTED",
-              "DECLINED"
-            ]
+            "enum": ["ACCEPTED", "DECLINED"]
           },
           "revision": {
             "type": "integer"
@@ -31257,6 +31468,38 @@
           "decidedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "taskId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["ACCEPTED", "DECLINED"]
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "decidedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": ["id", "taskId", "status", "revision", "decidedAt"],
+            "additionalProperties": false
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "current": {
+            "$ref": "#/components/schemas/TaskAssignmentConsentController_offer"
           }
         },
         "required": [
@@ -31264,7 +31507,75 @@
           "taskId",
           "status",
           "revision",
-          "decidedAt"
+          "decidedAt",
+          "receipt",
+          "replayed",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "TaskAssignmentConsentController_offer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "ACCEPTED", "DECLINED", "CANCELLED"]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              }
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceName": {
+            "type": "string"
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "decidedAt",
+          "taskId",
+          "title",
+          "projectId",
+          "projectName",
+          "workspaceId",
+          "workspaceName",
+          "canDecide"
         ],
         "additionalProperties": false
       }

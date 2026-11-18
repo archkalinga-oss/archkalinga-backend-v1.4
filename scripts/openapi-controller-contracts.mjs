@@ -36,6 +36,13 @@ export function updateControllerOperation({
   if (!group) throw new Error(`Missing Swagger group: ${entry.file}`);
   operation.tags = [group];
   operation.summary = summaryFor(member.name.getText());
+  const description = call(
+    member,
+    'ApiOperation',
+  )?.arguments[0]?.properties?.find(
+    (property) => property.name?.getText() === 'description',
+  )?.initializer;
+  if (description) operation.description = literal(description);
   const protectedRoute = [node, member].some((target) =>
     call(target, 'UseGuards')?.arguments.some(
       (guard) => guard.getText() === 'SessionGuard',
@@ -129,8 +136,12 @@ export function updateControllerOperation({
         'multipart/form-data': {
           schema: {
             type: 'object',
-            required: ['file'],
-            properties: { file: { type: 'string', format: 'binary' } },
+            required: ['file', 'idempotencyKey'],
+            additionalProperties: false,
+            properties: {
+              file: { type: 'string', format: 'binary' },
+              idempotencyKey: { type: 'string', minLength: 8, maxLength: 200 },
+            },
           },
         },
       },

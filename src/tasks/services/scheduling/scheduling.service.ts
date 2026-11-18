@@ -1,3 +1,5 @@
+import { readScheduleCalendarSummary } from '../../queries/scheduling/schedule-calendar-summary.js';
+import { scheduleWriteResponse } from './schedule-write-response.js';
 import { Injectable } from '@nestjs/common';
 import { assertRevision } from '../../../common/concurrency/assert-revision.js';
 import { Database } from '../../../database/database.js';
@@ -115,7 +117,8 @@ export class SchedulingService {
         scope,
         scheduleRevisionDto,
       );
-      if (replay !== undefined) return replay;
+      if (replay !== undefined)
+        return scheduleWriteResponse(manager, projectId, replay, true);
       assertRevision(
         await readProjectScheduleRevision(manager, projectId),
         scheduleRevisionDto.expectedRevision,
@@ -136,7 +139,7 @@ export class SchedulingService {
         metadata: result,
       });
       await saveRequestResult(manager, scope, scheduleRevisionDto, result);
-      return result;
+      return scheduleWriteResponse(manager, projectId, result, false);
     });
   }
 
@@ -167,7 +170,8 @@ export class SchedulingService {
         select: { currentScheduleRun: { pkid: true, id: true } },
       });
       const currentRunId = runId ?? project?.currentScheduleRun?.id;
-      if (!currentRunId) return null;
+      if (!currentRunId)
+        return { status: 'NOT_CALCULATED', runId: null, calendar: null };
       const result = await manager.findOne(ScheduleResult, {
         ...scheduleResultRelations,
         where: {
@@ -177,11 +181,20 @@ export class SchedulingService {
         },
       });
       const row = result ? scheduleResultFields(result) : null;
-      if (!row) return null;
-      return scheduleResultResponse(
-        row,
-        hasPermission(access.project.permissions, 'tasks.read_all'),
+      const calendar = await readScheduleCalendarSummary(
+        manager,
+        projectId,
+        currentRunId,
       );
+      if (!row) return { status: 'NOT_IN_RUN', runId: currentRunId, calendar };
+      return {
+        ...scheduleResultResponse(
+          row,
+          hasPermission(access.project.permissions, 'tasks.read_all'),
+        ),
+        status: 'READY',
+        calendar,
+      };
     });
   }
 }
