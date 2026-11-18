@@ -94,7 +94,7 @@ Report which integration code and settings were preserved and any secure configu
 ACCEPTANCE SCENARIOS
 
 Implement and test the following backend scenarios without requiring a running frontend:
-1. Account verification, login, refresh and password reset reject reused tokens. Password reset revokes existing sessions.
+1. Account verification, login, refresh and password reset reject reused tokens. Password reset revokes existing sessions. Forgot password returns HTTP 404 with EMAIL_NOT_FOUND for an unregistered email; existing enabled accounts retain queued reset delivery and the existing cooldown.
 2. Workspace/project creation establishes required memberships, roles and defaults. Outsiders cannot read or change protected data.
 3. Only an invitation’s intended recipient can accept it. Repeated acceptance creates one grant. Revocation and role changes affect subsequent access.
 4. Task/checklist creation and assignment are atomic. Invalid members/dependencies leave no partial records. Repeated requests do not duplicate work.

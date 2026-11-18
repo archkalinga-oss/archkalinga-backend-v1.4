@@ -1,5 +1,9 @@
 # Implementation plan
 
+## Forgot-password unknown email — 18 November 2026
+
+Return HTTP 404 `EMAIL_NOT_FOUND` for an unregistered forgot-password email before writing reset credentials or delivery intent. Retain existing enabled-account delivery/cooldown and verification-resend/disabled-account behavior. Update selected requirements and API description; verify compiled HTTP error mapping and absence of writes in disposable PostgreSQL fixtures.
+
 ## Reusable NestJS architecture template — 17 November 2026
 
 Distill repository patterns into `templates/nestjs-backend/README.md` for new projects: generic feature ownership, NestJS Express/TypeORM/PostgreSQL/class DTO/XState stack, mandatory four-field base entity, no runtime raw SQL, explicit migration exception, UUID boundaries, default-excluded serializers, transaction/concurrency/retry rules and disposable-database verification. Documentation only; do not change existing entities, schema, product scope or historical migration assets.

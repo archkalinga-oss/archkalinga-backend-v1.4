@@ -40,7 +40,11 @@ export class AccountController {
     return this.service.requestSecurityEmail(input.email, 'verify-email');
   }
 
-  @ApiOperation({ operationId: 'AccountController_forgotPassword' })
+  @ApiOperation({
+    operationId: 'AccountController_forgotPassword',
+    description:
+      'Queues a password reset email for an existing enabled account. Returns 404 EMAIL_NOT_FOUND when the email is not registered.',
+  })
   @Post('forgot-password')
   forgot(@Body() input: EmailDto) {
     return this.service.requestSecurityEmail(input.email, 'reset-password');

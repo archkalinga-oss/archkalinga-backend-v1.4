@@ -59,6 +59,25 @@ it('rejects malformed and unknown signup fields through real class-validator wir
   ).toHaveLength(0);
 });
 
+it('rejects unknown reset emails without creating an account or delivery', async () => {
+  const email = `${randomUUID()}@example.test`;
+  const response = await request(app.getHttpServer())
+    .post('/identity/accounts/forgot-password')
+    .send({ email })
+    .expect(404);
+  expect(response.body.error.code).toBe('EMAIL_NOT_FOUND');
+  expect(typeof response.body.error.requestId).toBe('string');
+  expect(
+    await database.source.query('select id from users where email=$1', [email]),
+  ).toHaveLength(0);
+  expect(
+    await database.source.query(
+      "select id from event_deliveries where payload->>'to'=$1",
+      [email],
+    ),
+  ).toHaveLength(0);
+});
+
 it('protects module endpoints with actual session authorization', async () => {
   for (const path of [
     '/workspaces',

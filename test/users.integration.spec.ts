@@ -138,7 +138,9 @@ it('concurrent password reset consumes once and revokes every existing device', 
   await verifiedAccount(email);
   await sessions.login(email, 'correct-password-123');
   await sessions.login(email, 'correct-password-123');
-  await accounts.requestSecurityEmail(email, 'reset-password');
+  await expect(
+    accounts.requestSecurityEmail(email, 'reset-password'),
+  ).resolves.toEqual({ accepted: true });
   const token = await securityToken(email, 'reset-password');
   const results = await Promise.allSettled([
     accounts.resetPassword(token, 'replacement-password-123', email),
@@ -161,6 +163,31 @@ it('concurrent password reset consumes once and revokes every existing device', 
   await expect(
     sessions.login(email, 'replacement-password-123'),
   ).resolves.toHaveProperty('accessToken');
+});
+
+it('keeps verification resend and disabled-account reset responses unchanged', async () => {
+  await expect(
+    accounts.requestSecurityEmail(
+      'missing-resend@example.test',
+      'verify-email',
+    ),
+  ).resolves.toEqual({ accepted: true });
+  const email = 'disabled-reset@example.test';
+  await verifiedAccount(email);
+  await isolated.source.manager.update(
+    User,
+    { email },
+    { disabledAt: new Date() },
+  );
+  const before = await isolated.source.manager.count(BackgroundJob);
+  await expect(
+    accounts.requestSecurityEmail(email, 'reset-password'),
+  ).resolves.toEqual({ accepted: true });
+  expect(await isolated.source.manager.count(BackgroundJob)).toBe(before);
+  expect(
+    (await isolated.source.manager.findOneByOrFail(User, { email }))
+      .resetTokenHash,
+  ).toBeNull();
 });
 
 it('retains durable failed-login lockout while each failed request rejects', async () => {

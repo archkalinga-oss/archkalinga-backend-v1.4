@@ -104,6 +104,8 @@ export class AccountService {
         where: { email },
         lock: { mode: 'pessimistic_write' },
       });
+      if (!user && kind === 'reset-password')
+        throw new DomainError('EMAIL_NOT_FOUND', 404);
       if (
         !user ||
         user.disabledAt ||
