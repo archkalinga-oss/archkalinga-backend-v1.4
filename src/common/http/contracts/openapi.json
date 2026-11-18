@@ -22662,12 +22662,6 @@
               }
             ]
           },
-          "parentTaskId": {
-            "anyOf": [
-              { "type": "string", "format": "uuid", "default": null },
-              { "type": "null" }
-            ]
-          },
           "assigneeUserIds": {
             "type": "array",
             "items": { "type": "string", "format": "uuid" },
@@ -22950,12 +22944,6 @@
               }
             ]
           },
-          "parentTaskId": {
-            "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
-            ]
-          },
           "assigneeUserIds": {
             "type": "array",
             "items": { "type": "string", "format": "uuid" },
@@ -23155,16 +23143,10 @@
         "type": "object",
         "properties": {
           "expectedRevision": { "type": "integer", "minimum": 1 },
-          "parentTaskId": {
-            "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
-            ]
-          },
           "rank": { "type": "integer", "minimum": 0 }
         },
         "additionalProperties": false,
-        "required": ["expectedRevision", "parentTaskId", "rank"]
+        "required": ["expectedRevision", "rank"]
       },
       "RequestClassifyTaskDto": {
         "type": "object",

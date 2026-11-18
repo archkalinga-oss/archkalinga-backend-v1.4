@@ -10,6 +10,8 @@ export function buildTaskFormRetryPayload(
     ...taskSubmissionDto,
     task: {
       ...taskSubmissionDto.task,
+      // Retain historical retry fingerprints; ancestry is no longer writable.
+      parentTaskId: null,
       assigneeUserIds: taskSubmissionDto.task.assigneeUserIds ?? [],
     },
     files: metadata,

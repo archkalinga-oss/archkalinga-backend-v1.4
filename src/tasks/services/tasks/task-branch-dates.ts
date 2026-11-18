@@ -1,57 +1,9 @@
 import { type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { Checklist } from '../../entities/checklist.entity.js';
-import { ScheduleResult } from '../../entities/schedule-result.entity.js';
 import { assertBranchDates } from '../../rules/scheduling/validate-branch-dates.js';
 
-export async function readBranchDateWindow(
-  manager: EntityManager,
-  projectId: string,
-  sourceId?: string,
-  taskId?: string,
-) {
-  if (!sourceId && !taskId) return undefined;
-  const choices = [
-    ...(sourceId ? [{ id: sourceId, project: { id: projectId } }] : []),
-    ...(taskId
-      ? [{ linkedChildTask: { id: taskId }, project: { id: projectId } }]
-      : []),
-  ];
-  const source = await manager.findOne(Checklist, {
-    where: choices,
-    relations: { task: { project: { currentScheduleRun: true } } },
-    select: {
-      pkid: true,
-      id: true,
-      task: {
-        pkid: true,
-        id: true,
-        manualStartDate: true,
-        manualFinishDate: true,
-        project: {
-          pkid: true,
-          id: true,
-          currentScheduleRun: { pkid: true, id: true },
-        },
-      },
-    },
-  });
-  if (!source) return undefined;
-  const parent = requireFound(source.task);
-  const runId = parent.project?.currentScheduleRun?.id;
-  const result = runId
-    ? await manager.findOne(ScheduleResult, {
-        where: { run: { id: runId }, task: { id: parent.id } },
-        select: { pkid: true, earlyStartDate: true, earlyFinishDate: true },
-      })
-    : null;
-  return {
-    start: parent.manualStartDate ?? result?.earlyStartDate ?? null,
-    finish: parent.manualFinishDate ?? result?.earlyFinishDate ?? null,
-  };
-}
-
-/** Validate against parent bounds before the new run can enlarge its envelope. */
+/** Validate explicit parent constraints in the same transaction as the new run. */
 export async function assertProjectBranchDates(
   manager: EntityManager,
   projectId: string,
@@ -63,22 +15,29 @@ export async function assertProjectBranchDates(
       projectId,
     })
     .innerJoin('source.linkedChildTask', 'child', 'child.deletedAt IS NULL')
+    .innerJoin('source.task', 'parent')
     .addSelect([
+      'child.pkid',
       'child.id',
       'child.manualStartDate',
       'child.manualFinishDate',
       'child.earliestStartDate',
+      'parent.pkid',
+      'parent.id',
+      'parent.manualStartDate',
+      'parent.manualFinishDate',
     ])
     .where('source.deletedAt IS NULL')
     .getMany();
+  const resultsById = new Map(results.map((result) => [result.id, result]));
   for (const source of branches) {
     const child = requireFound(source.linkedChildTask);
-    const window = requireFound(
-      await readBranchDateWindow(manager, projectId, source.id),
-    );
-    const result = requireFound(
-      results.find((result) => result.id === child.id),
-    );
+    const parent = requireFound(source.task);
+    const window = {
+      start: parent.manualStartDate,
+      finish: parent.manualFinishDate,
+    };
+    const result = requireFound(resultsById.get(child.id));
     assertBranchDates(
       [
         result.earlyStart,

@@ -9,7 +9,6 @@ export function normalizeTaskRecordInput(
   return {
     title: input.title,
     description: input.description,
-    parentTaskId: input.parentTaskId,
     taskTypeId: input.taskTypeId,
     priorityId: input.priorityId,
     severityId: input.severityId,

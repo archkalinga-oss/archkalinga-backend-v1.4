@@ -4,7 +4,6 @@ import {
   ArrayUnique,
   IsArray,
   IsInt,
-  IsOptional,
   IsString,
   IsUUID,
   Length,
@@ -34,10 +33,6 @@ export class EditTaskDetailsDto extends TaskScheduleDto {
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @Validate(TaskDescriptionValidator)
   declare description?: JsonValue;
-
-  @IsOptional()
-  @IsUUID()
-  declare parentTaskId?: string | null;
 
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsArray()

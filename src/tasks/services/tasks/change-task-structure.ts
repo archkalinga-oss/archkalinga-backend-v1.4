@@ -16,13 +16,10 @@ import {
   requireManager,
   requireTaskAccess,
 } from '../../queries/shared/access.js';
-import { findTaskAncestors } from '../../queries/shared/task-ancestors.js';
 import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
 
 import { recordActivityAndQueueDelivery } from '../../../activity/record-activity.js';
 import type { MoveTaskDto } from '../../dtos/tasks/task-structure.dto.js';
-import { assertOpenParent } from '../../queries/shared/assert-open-parent.js';
-import { loadProjectProgress } from '../../queries/tasks/calculate-project-progress.js';
 import { recalculateProject } from '../scheduling/recalculate-project.js';
 
 export async function moveTask(
@@ -35,46 +32,10 @@ export async function moveTask(
   const access = await requireTaskAccess(manager, projectId, taskId, userId);
   requireManager(access);
   assertRevision(access.task.revision, moveTaskDto.expectedRevision);
-  const linked = await manager.find(Checklist, {
-    where: { linkedChildTask: { id: taskId } },
-    select: { pkid: true, id: true },
-  });
-  if (linked.length && moveTaskDto.parentTaskId !== access.task.parentTaskId)
-    throw new DomainError('BRANCH_PARENT_IMMUTABLE');
-  if (moveTaskDto.parentTaskId) {
-    requireManager(
-      await requireTaskAccess(
-        manager,
-        projectId,
-        moveTaskDto.parentTaskId,
-        userId,
-      ),
-    );
-    if (
-      moveTaskDto.parentTaskId !== access.task.parentTaskId &&
-      (await loadProjectProgress(manager, projectId)).tasks.get(taskId)
-        ?.stage !== 'DONE'
-    )
-      await assertOpenParent(manager, projectId, moveTaskDto.parentTaskId);
-    const ancestors = await findTaskAncestors(
-      manager,
-      projectId,
-      moveTaskDto.parentTaskId,
-    );
-    if (ancestors.some((parent) => parent.id === taskId))
-      throw new DomainError('HIERARCHY_CYCLE');
-    if (ancestors.length > 2000) throw new DomainError('WORK_GRAPH_LIMIT', 422);
-  }
-  const parentTask = moveTaskDto.parentTaskId
-    ? requireFound(
-        await findTaskByPublicId(manager, projectId, moveTaskDto.parentTaskId),
-      )
-    : null;
   await manager
     .createQueryBuilder()
     .update(Task)
     .set({
-      parentTask,
       rank: moveTaskDto.rank,
       revision: () => 'revision + 1',
       updatedAt: () => 'CURRENT_TIMESTAMP',

@@ -55,8 +55,6 @@ export class TaskStarterDocumentDto extends TaskDocumentDefinitionDto {
 }
 
 export class TaskSubmissionDetailsDto extends TaskWizardDetailsDto {
-  parentTaskId: string | null = null;
-
   assigneeMembershipIds: string[] = [];
 }
 

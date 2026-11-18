@@ -50,7 +50,6 @@ A valid JSON example with two checklist entries and their dependency:
   "task": {
     "title": "Prepare architectural drawings",
     "description": "Prepare and review the drawing set.",
-    "parentTaskId": null,
     "assigneeUserIds": [],
     "durationDays": 5,
     "earliestStartDate": "2026-11-02"
@@ -95,7 +94,7 @@ Empty assignees are valid input; populate app user UUIDs in `assigneeUserIds` wh
 | `taskDependencies`  | Up to 100 predecessor edges using existing project task UUIDs.                                                                                                                              |
 | Dependency type/lag | `FS`, `SS`, `FF`, `SF`; `lagDays` integer −10,000 to 10,000, default 0. Negative integer lag is supported.                                                                                  |
 | `starterDocuments`  | Up to 100 definitions; upload or reference existing deliverable evidence as described below.                                                                                                |
-| `branchFrom`        | Optional `{ checklistItemId, expectedRevision }`; revision belongs to the source checklist item. Requires nonempty `checklists` and cannot be combined with `task.parentTaskId`.            |
+| `branchFrom`        | Optional `{ checklistItemId, expectedRevision }`; revision belongs to the source checklist item. Requires nonempty `checklists`; `task.parentTaskId` is not accepted.                       |
 
 The 201 response schema is `TaskCreationController_createTask`:
 
@@ -180,7 +179,7 @@ Placement is project-column-wide: `beforeItemId` can refer to a visible executab
 
 Use capabilities and the server's action validation for exact status/permission eligibility. Do not implement acceptance by PATCHing a status. Definition edits use PATCH `/checklist/{itemId}`; that DTO accepts title, description, rank or deleted plus revision and has no idempotency key. Review notes use their separate endpoint and keyed DTO. History endpoints expose submission snapshots and paginated histories; do not overwrite these with the current task model.
 
-Wizard branching is preferred when the child needs the full creation form. The standalone POST `/projects/{projectId}/checklist/{itemId}/branch` is now a JSON alias using the same full `TaskSubmissionDto`, including matching `branchFrom`; it returns the same submission envelope. Both require child checklist work and an explicit title. Neither copies source checklist information; branch dates must remain within the source checklist’s owning task dates. A branched source is a marker for its child task and cannot itself be executed. Progress is derived and branch work is counted once; render returned stages/percentages rather than writing or summing them independently.
+Wizard branching is preferred when the child needs the full creation form. The standalone POST `/projects/{projectId}/checklist/{itemId}/branch` is now a JSON alias using the same full `TaskSubmissionDto`, including matching `branchFrom`; it returns the same submission envelope. Both require child checklist work and an explicit title. Neither copies source checklist information; branch dates must respect explicit manual bounds on the source checklist’s owning task; calculated parent envelopes follow descendant work. A branched source is a marker for its child task and cannot itself be executed. Progress is derived and branch work is counted once; render returned stages/percentages rather than writing or summing them independently.
 
 ## Lists, tree, board and search
 
@@ -254,3 +253,15 @@ The five task-readiness findings were fixed and covered by the previous verifica
 ### Reopening accepted work — 14 November 2026
 
 Send a nonblank `note` with checklist `REOPEN` commands and task-level reopening requests. The task-level DTO now requires this field. Checklist reopening returns work to canonical In progress; acceptance and evidence remain in immutable submission history. The transactional `CHECKLIST_REOPENED` activity records the trimmed note as `reason`. Authorized project activity items include nullable `reason` and public `resourceId`; use those fields to explain which work reopened. Other event types return a null reason. Existing activity visibility restrictions still apply.
+
+Child creation is checklist branching only. The source checklist remains on its owning task and links to the child, whose parent is derived from that source. Creation/edit task inputs and move inputs reject `parentTaskId` (including null). Move requests contain only `expectedRevision` and `rank`, preserving ancestry. Task/form responses retain read-only `parentTaskId` for the tree.
+
+### Recursive branch summaries — 18 November 2026
+
+A branched source checklist remains a link on its owning task. Its public `effectiveStage` and `progress: { stage, percent }` follow the linked child task's recursively derived progress. Persisted source status fields stay null; `statusId` stays null/absent because a summary has no independent or custom workflow status. Read the derived stage, never treat null status identity as executable TODO work. Source capabilities reject MOVE, PLACE (including ordering within the same column), SUBMIT, ACCEPT, REJECT, WITHDRAW and REOPEN with BRANCHED_SOURCE_NOT_EXECUTABLE. Definition/rank edits remain locked; independent source schedule overrides fail BRANCHED_SOURCE_READ_ONLY. Edit the executable descendants or linked child task instead. Existing action retries can return their historical receipt without performing another action; current source stage is freshly derived. Refresh ancestor task details after descendant mutations. The checklist board continues to list executable cards only; task details retain the source marker and child navigation.
+
+Recursive scheduling recalculates the whole project in the mutation transaction. Dependencies referring to a source resolve to the linked child's executable descendants, including nested branches. Source rows add no independent duration. Computed source dates match their linked child task; parent calculated envelopes expand/shrink with descendant dates instead of freezing the previous successful run's bounds. Explicit manual task dates remain hard constraints, and contradictory changes roll back their inputs, result pointer, history and retry receipt.
+
+New calculations use `working-day-cpm/2`. Summary total float is the minimum executable-descendant total float; a summary is critical when that minimum is zero or negative. Summary early dates span descendant work; summary late dates shift that envelope by the minimum float, and free float is the minimum descendant free float. Flags on task/source summaries mean they contain critical work, not extra executable activities on the path. Gantt rows remain distinct UUID projections; do not sum source and child durations or count both as execution. A new successful run updates current results; explicit historical run reads remain unchanged. Re-fetch the current Gantt/affected schedule results after schedule mutations, using returned run/revision context rather than calculating criticality in the client.
+
+Workflow-only checklist actions immediately change derived stage/progress but do not alter CPM inputs; they do not require a redundant new schedule run. Schedule input/dependency/calendar/structure mutations already recalculate atomically. Explicit POST `/projects/{projectId}/schedule/runs` remains available with the project input revision and an idempotency key.

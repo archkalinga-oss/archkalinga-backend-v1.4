@@ -18,7 +18,6 @@ import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
 import { scheduleFieldsChanged } from '../../rules/scheduling/schedule-fields-changed.js';
 import { saveTaskDefinitionFields } from '../shared/save-task-definition-fields.js';
 import { saveTaskLabels } from '../shared/save-task-labels.js';
-import { moveTask } from './change-task-structure.js';
 import { editWizardChecklists } from './edit-wizard-checklists.js';
 import { editWizardDependencies } from './edit-wizard-dependencies.js';
 import { replaceStarterDocuments } from './edit-wizard-documents.js';
@@ -57,15 +56,6 @@ export async function editTaskSubmission(
     }))
   )
     throw new DomainError('BRANCH_CHECKLIST_REQUIRED', 400);
-  if (
-    editTaskDto.task?.parentTaskId !== undefined &&
-    editTaskDto.task.parentTaskId !== taskAccess.task.parentTaskId
-  )
-    await moveTask(manager, projectId, taskId, actorUserId, {
-      expectedRevision: taskAccess.task.revision,
-      parentTaskId: editTaskDto.task.parentTaskId,
-      rank: editTaskDto.task.rank ?? taskAccess.task.rank,
-    });
   if (
     editTaskDto.task &&
     scheduleFieldsChanged(

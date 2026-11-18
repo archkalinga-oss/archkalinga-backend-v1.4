@@ -46,7 +46,7 @@ export async function editWizardChecklists(
   for (const [rank, item] of items.entries()) {
     const id = await saveChecklistDefinition(manager, context, item, rank);
     checklistIdByLocalId.set(requireFound(item.localId ?? item.id), id);
-    await saveChecklistSchedule(manager, id, item);
+    await saveChecklistSchedule(manager, projectId, id, item);
     if (item.deliverables !== undefined)
       await replaceChecklistDeliverables(
         manager,

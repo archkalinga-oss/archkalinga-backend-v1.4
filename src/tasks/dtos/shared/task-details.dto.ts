@@ -2,7 +2,6 @@ import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
-  IsOptional,
   IsString,
   IsUUID,
   Length,
@@ -27,10 +26,6 @@ export class TaskDetailsDto extends TaskScheduleDto {
   @Transform(({ value }: { value: unknown }) => normalizeTaskDescription(value))
   @Validate(TaskDescriptionValidator)
   description: JsonValue = '';
-
-  @IsOptional()
-  @IsUUID()
-  parentTaskId?: string | null;
 
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsArray()

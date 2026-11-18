@@ -16,7 +16,7 @@ export function buildLegacyTaskRetryPayload(
 
   return {
     ...fields,
-    parentTaskId: input.parentTaskId ?? null,
+    parentTaskId: null,
     description: input.description ?? '',
     assigneeUserIds: [...userIds],
     checklist: (input.checklist ?? []).map((entry) => ({

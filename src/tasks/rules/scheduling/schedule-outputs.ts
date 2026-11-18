@@ -17,16 +17,23 @@ export function buildScheduleOutputs(
   const { graph, calendar } = context;
   return input.items.map((item) => {
     const descendants = graph.leaves(item.id).map((id) => get(times, id));
+    // Summary float is limited by its tightest executable descendant, even
+    // when another descendant defines an earlier envelope start.
+    const totalFloatDays = Math.min(
+      ...descendants.map((time) => time.late - time.early),
+    );
+    const early = Math.min(...descendants.map((time) => time.early));
+    const finish = Math.max(...descendants.map((time) => time.finish));
     const timing: IScheduleTiming = {
-      early: Math.min(...descendants.map((time) => time.early)),
-      finish: Math.max(...descendants.map((time) => time.finish)),
-      late: Math.min(...descendants.map((time) => time.late)),
-      lateFinish: Math.max(...descendants.map((time) => time.lateFinish)),
+      early,
+      finish,
+      late: early + totalFloatDays,
+      lateFinish: finish + totalFloatDays,
       free: Math.min(...descendants.map((time) => time.free)),
       driving: [...new Set(descendants.flatMap((time) => time.driving))],
     };
     validateOverrides(item, timing, calendar.indexOf);
-    return toOutput(item, timing, calendar.dateAt);
+    return toOutput(item, timing, calendar.dateAt, totalFloatDays);
   });
 }
 
@@ -48,8 +55,8 @@ function toOutput(
   item: IScheduleTarget,
   time: IScheduleTiming,
   dateAt: (index: number) => string,
+  totalFloatDays: number,
 ): IScheduledWorkItem {
-  const totalFloatDays = time.late - time.early;
   return {
     id: item.id,
     kind: item.kind,

@@ -268,7 +268,11 @@ it('creates independent checklist branches and edits them without changing the s
     .auth(token, { type: 'bearer' })
     .send({
       ...payload(),
-      task: { ...payload().task, description: 'Parent description' },
+      task: {
+        ...payload().task,
+        description: 'Parent description',
+        manualFinishDate: '2026-12-31',
+      },
       checklists: [
         {
           localId: 'source',
@@ -353,7 +357,7 @@ it('creates independent checklist branches and edits them without changing the s
     .patch(`/projects/${projectId}/task-submissions/${taskId}`)
     .auth(token, { type: 'bearer' })
     .send(invalid)
-    .expect(400);
+    .expect(409);
   const unchanged = await request(app.getHttpServer())
     .get(`/projects/${projectId}/tasks/${taskId}`)
     .auth(token, { type: 'bearer' })
@@ -376,13 +380,13 @@ it('creates independent checklist branches and edits them without changing the s
       expectedRevision: edited.body.current.revision,
       task: { parentTaskId: null },
     })
-    .expect(409);
+    .expect(400);
   const secondSource = await request(app.getHttpServer())
     .post(`/projects/${projectId}/task-submissions`)
     .auth(token, { type: 'bearer' })
     .send({
       ...payload(),
-      task: { ...payload().task },
+      task: { ...payload().task, manualFinishDate: '2026-12-31' },
       checklists: [
         { localId: 'source', title: 'Second source' },
         {
@@ -410,7 +414,7 @@ it('creates independent checklist branches and edits them without changing the s
         expectedRevision: 1,
       },
     })
-    .expect(400);
+    .expect(409);
 });
 
 it('edits existing checklist/document UUIDs, classifications, dependencies and multipart starters atomically', async () => {
@@ -776,14 +780,18 @@ it('reads and saves one complete task form without rewriting retained document o
   expect(JSON.stringify(form.body)).not.toMatch(
     /pkid|passwordHash|storageKey|sourceAttachment/,
   );
-  const { taskId: _identity, ...editable } = form.body;
+  const {
+    taskId: _identity,
+    task: { parentTaskId: _parent, ...task },
+    ...editable
+  } = form.body;
   const saved = await request(app.getHttpServer())
     .patch(`/projects/${projectId}/task-submissions/${taskId}`)
     .auth(token, { type: 'bearer' })
     .send({
       ...editable,
       idempotencyKey: randomUUID(),
-      task: { ...editable.task, title: 'Saved complete form' },
+      task: { ...task, title: 'Saved complete form' },
     })
     .expect(200);
   expect(saved.body.current.title).toBe('Saved complete form');
@@ -825,7 +833,11 @@ it('round-trips parent branch markers and branch source context while editing on
       .get(`/projects/${projectId}/task-submissions/${taskId}`)
       .auth(token, { type: 'bearer' })
       .expect(200);
-    const { taskId: _identity, ...editable } = form.body;
+    const {
+      taskId: _identity,
+      task: { parentTaskId: _parent, ...task },
+      ...editable
+    } = form.body;
     if (taskId === childId)
       expect(editable.branchFrom).toEqual({
         checklistItemId: source.id,
@@ -838,7 +850,7 @@ it('round-trips parent branch markers and branch source context while editing on
       .send({
         ...editable,
         idempotencyKey: randomUUID(),
-        task: { ...editable.task, title: `Edited ${taskId}` },
+        task: { ...task, title: `Edited ${taskId}` },
       })
       .expect(200);
     const reread = await request(app.getHttpServer())
@@ -941,14 +953,18 @@ it('retains accepted checklist/document history on a complete form save and reje
     .get(`/projects/${projectId}/task-submissions/${taskId}`)
     .auth(token, { type: 'bearer' })
     .expect(200);
-  const { taskId: _identity, ...editable } = form.body;
+  const {
+    taskId: _identity,
+    task: { parentTaskId: _parent, ...task },
+    ...editable
+  } = form.body;
   const saved = await request(app.getHttpServer())
     .patch(`/projects/${projectId}/task-submissions/${taskId}`)
     .auth(token, { type: 'bearer' })
     .send({
       ...editable,
       idempotencyKey: randomUUID(),
-      task: { ...editable.task, title: 'Task title can change' },
+      task: { ...task, title: 'Task title can change' },
     })
     .expect(200);
   expect(saved.body.current.checklist[0]).toMatchObject({
@@ -1551,4 +1567,496 @@ it('accepts app-wide assignments and atomically joins workspace and project with
     },
   );
   expect(ownerMembership.role?.name).toBe('Owner');
+});
+
+it('creates children only through linked checklist branches and preserves nested ancestry', async () => {
+  const create = (body: object) =>
+    request(app.getHttpServer())
+      .post(`/projects/${projectId}/task-submissions`)
+      .auth(token, { type: 'bearer' })
+      .send(body);
+  const root = await create(payload()).expect(201);
+  const rootId: string = root.body.receipt.taskId;
+  const rootRevision: number = root.body.current.revision;
+  for (const parentTaskId of [rootId, null]) {
+    await create({
+      ...payload(),
+      task: { ...payload().task, parentTaskId },
+    }).expect(400);
+    await request(app.getHttpServer())
+      .patch(`/projects/${projectId}/task-submissions/${rootId}`)
+      .auth(token, { type: 'bearer' })
+      .send({
+        idempotencyKey: randomUUID(),
+        expectedRevision: rootRevision,
+        task: { title: 'Rejected edit', parentTaskId },
+      })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`/projects/${projectId}/tasks/${rootId}/move`)
+      .auth(token, { type: 'bearer' })
+      .send({ expectedRevision: rootRevision, rank: 19, parentTaskId })
+      .expect(400);
+  }
+  await acceptOwnTask(rootId);
+  const branch = {
+    ...payload(),
+    branchFrom: {
+      checklistItemId: root.body.current.checklist[0].id,
+      expectedRevision: root.body.current.checklist[0].revision,
+    },
+  };
+  await create({
+    ...branch,
+    task: { ...branch.task, parentTaskId: rootId },
+  }).expect(400);
+  await request(app.getHttpServer())
+    .post(
+      `/projects/${projectId}/checklist/${branch.branchFrom.checklistItemId}/branch`,
+    )
+    .auth(token, { type: 'bearer' })
+    .send({ ...branch, task: { ...branch.task, parentTaskId: rootId } })
+    .expect(400);
+  const concurrent = await Promise.all([create(branch), create(branch)]);
+  for (const result of concurrent) expect(result.status).toBe(201);
+  expect(concurrent[0].body.receipt.taskId).toBe(
+    concurrent[1].body.receipt.taskId,
+  );
+  const child = concurrent[0].body;
+  const childId: string = child.receipt.taskId;
+  expect(child.current.parentTaskId).toBe(rootId);
+  await acceptOwnTask(childId);
+  const grandchild = await create({
+    ...payload(),
+    branchFrom: {
+      checklistItemId: child.current.checklist[0].id,
+      expectedRevision: child.current.checklist[0].revision,
+    },
+  }).expect(201);
+  expect(grandchild.body.current.parentTaskId).toBe(childId);
+  const read = (id: string) =>
+    request(app.getHttpServer())
+      .get(`/projects/${projectId}/tasks/${id}`)
+      .auth(token, { type: 'bearer' })
+      .expect(200);
+  const before = await read(childId);
+  for (const parentTaskId of [null, grandchild.body.receipt.taskId, rootId]) {
+    await request(app.getHttpServer())
+      .post(`/projects/${projectId}/tasks/${childId}/move`)
+      .auth(token, { type: 'bearer' })
+      .send({ expectedRevision: before.body.revision, rank: 19, parentTaskId })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/projects/${projectId}/task-submissions/${childId}`)
+      .auth(token, { type: 'bearer' })
+      .send({
+        idempotencyKey: randomUUID(),
+        expectedRevision: before.body.revision,
+        task: { title: 'Rejected child edit', parentTaskId },
+      })
+      .expect(400);
+  }
+  const after = await read(childId);
+  expect(after.body).toEqual(before.body);
+  await request(app.getHttpServer())
+    .post(`/projects/${projectId}/tasks/${childId}/move`)
+    .auth(token, { type: 'bearer' })
+    .send({ expectedRevision: after.body.revision, rank: 19 })
+    .expect(201);
+  const reordered = await read(childId);
+  expect(reordered.body).toMatchObject({ parentTaskId: rootId, rank: 19 });
+  expect(reordered.body.checklist[0]).toMatchObject({
+    id: child.current.checklist[0].id,
+    linkedChildTaskId: grandchild.body.receipt.taskId,
+  });
+  const parent = await read(rootId);
+  expect(parent.body.checklist[0]).toMatchObject({
+    id: root.body.current.checklist[0].id,
+    linkedChildTaskId: childId,
+  });
+  expect(parent.body.parentTaskId).toBeNull();
+});
+
+async function recursiveProject() {
+  const database = new Database();
+  Object.defineProperty(database, 'dataSource', { value: isolated.source });
+  const project = await new ProjectsService(database).create(
+    actorUserId,
+    workspaceId,
+    {
+      name: `Recursive ${randomUUID()}`,
+      timezone: 'UTC',
+      plannedStartDate: '2026-11-09',
+    },
+  );
+  const path = `/projects/${project.id}`;
+  const create = (body: object) =>
+    request(app.getHttpServer())
+      .post(`${path}/task-submissions`)
+      .auth(token, { type: 'bearer' })
+      .send(body);
+  const read = (taskId: string) =>
+    request(app.getHttpServer())
+      .get(`${path}/tasks/${taskId}`)
+      .auth(token, { type: 'bearer' })
+      .expect(200);
+  const accept = (taskId: string) =>
+    request(app.getHttpServer())
+      .post(`${path}/tasks/${taskId}/assignment-decision`)
+      .auth(token, { type: 'bearer' })
+      .send({
+        decision: 'ACCEPT',
+        expectedRevision: 1,
+        idempotencyKey: randomUUID(),
+      })
+      .expect(201);
+  const task = { title: 'Recursive work', assigneeUserIds: [actorUserId] };
+  const branch = (
+    source: { id: string; revision: number },
+    checklists: object[],
+  ) =>
+    create({
+      idempotencyKey: randomUUID(),
+      task,
+      checklists,
+      branchFrom: {
+        checklistItemId: source.id,
+        expectedRevision: source.revision,
+      },
+    });
+  return { path, create, read, accept, task, branch };
+}
+
+it('derives nested branch status/progress and rejects every manual action or placement without writes', async () => {
+  const context = await recursiveProject();
+  const root = await context
+    .create({
+      idempotencyKey: randomUUID(),
+      task: context.task,
+      checklists: [{ localId: 'source', title: 'Source' }],
+    })
+    .expect(201);
+  await context.accept(root.body.receipt.taskId);
+  const child = await context
+    .branch(root.body.current.checklist[0], [
+      { localId: 'nested', title: 'Nested' },
+    ])
+    .expect(201);
+  await context.accept(child.body.receipt.taskId);
+  const grandchild = await context
+    .branch(child.body.current.checklist[0], [
+      { localId: 'leaf', title: 'Leaf' },
+      { localId: 'other', title: 'Other leaf' },
+    ])
+    .expect(201);
+  await context.accept(grandchild.body.receipt.taskId);
+  const taskIds: string[] = [
+    root.body.receipt.taskId,
+    child.body.receipt.taskId,
+    grandchild.body.receipt.taskId,
+  ];
+  const leafId: string = grandchild.body.current.checklist[0].id;
+  const otherLeafId: string = grandchild.body.current.checklist[1].id;
+  const sources = [
+    root.body.current.checklist[0].id,
+    child.body.current.checklist[0].id,
+  ];
+  const command = (id: string, body: object) =>
+    request(app.getHttpServer())
+      .post(`${context.path}/checklist/${id}/commands`)
+      .auth(token, { type: 'bearer' })
+      .send(body);
+  const check = async (stage: string, percent: number) => {
+    for (const [index, taskId] of taskIds.entries()) {
+      const result = await context.read(taskId);
+      expect(result.body).toMatchObject({ stage, percent });
+      if (index < 2) {
+        const source = result.body.checklist[0];
+        expect(source).toMatchObject({
+          effectiveStage: stage,
+          progress: { stage, percent },
+          linkedChildTaskId: taskIds[index + 1],
+        });
+        expect(source.statusId).toBeNull();
+        expect(
+          source.capabilities.every(
+            (item: { allowed: boolean }) => !item.allowed,
+          ),
+        ).toBe(true);
+      }
+    }
+  };
+  await check('TODO', 0);
+  for (const sourceId of sources) {
+    for (const action of [
+      'MOVE',
+      'PLACE',
+      'SUBMIT',
+      'ACCEPT',
+      'REJECT',
+      'WITHDRAW',
+      'REOPEN',
+    ]) {
+      const rejected = await command(sourceId, {
+        action,
+        expectedRevision: 2,
+        idempotencyKey: randomUUID(),
+        ...(action === 'PLACE' ? { placement: { beforeItemId: null } } : {}),
+        ...(action === 'REOPEN' ? { note: 'Cannot reopen summary' } : {}),
+      }).expect(409);
+      expect(rejected.body.error.code).toBe('BRANCHED_SOURCE_NOT_EXECUTABLE');
+    }
+  }
+  const beforeEdit = await context.read(taskIds[0]!);
+  await request(app.getHttpServer())
+    .patch(`${context.path}/task-submissions/${taskIds[0]}`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      expectedRevision: beforeEdit.body.revision,
+      checklists: [
+        { localId: 'extra', title: 'Must roll back' },
+        { id: sources[0], expectedRevision: 2 },
+      ],
+    })
+    .expect(409);
+  expect((await context.read(taskIds[0]!)).body).toEqual(beforeEdit.body);
+  const move = {
+    action: 'MOVE',
+    expectedRevision: 1,
+    idempotencyKey: randomUUID(),
+  };
+  await command(leafId, move).expect(201);
+  await check('TODO', 0);
+  await command(otherLeafId, { ...move, idempotencyKey: randomUUID() }).expect(
+    201,
+  );
+  await check('IN_PROGRESS', 0);
+  await command(leafId, {
+    action: 'SUBMIT',
+    expectedRevision: 2,
+    idempotencyKey: randomUUID(),
+  }).expect(201);
+  await check('IN_PROGRESS', 0);
+  await command(otherLeafId, {
+    action: 'SUBMIT',
+    expectedRevision: 2,
+    idempotencyKey: randomUUID(),
+  }).expect(201);
+  await check('IN_REVIEW', 0);
+  await command(leafId, {
+    action: 'ACCEPT',
+    expectedRevision: 3,
+    idempotencyKey: randomUUID(),
+  }).expect(201);
+  await check('IN_REVIEW', 50);
+  await command(otherLeafId, {
+    action: 'ACCEPT',
+    expectedRevision: 3,
+    idempotencyKey: randomUUID(),
+  }).expect(201);
+  await check('DONE', 100);
+  await command(leafId, {
+    action: 'REOPEN',
+    expectedRevision: 4,
+    idempotencyKey: randomUUID(),
+    note: 'Inspect descendants',
+  }).expect(201);
+  await check('IN_PROGRESS', 50);
+  // Only leaf transitions are persisted; summary state is always calculated.
+  const { Checklist } =
+    await import('../src/tasks/entities/checklist.entity.js');
+  for (const id of sources) {
+    const source = await isolated.source.manager.findOneByOrFail(Checklist, {
+      id,
+    });
+    expect(source).toMatchObject({
+      effectiveStage: null,
+      rank: 0,
+      revision: 2,
+    });
+  }
+  const replay = await command(leafId, move).expect(201);
+  expect(replay.body.replayed).toBe(true);
+  expect(replay.body.current.effectiveStage).toBe('IN_PROGRESS');
+});
+
+it('recalculates recursive branch dates and critical path atomically while keeping sources read-only', async () => {
+  const context = await recursiveProject();
+  const root = await context
+    .create({
+      idempotencyKey: randomUUID(),
+      task: context.task,
+      checklists: [
+        { localId: 'source', title: 'Source' },
+        { localId: 'after', title: 'After branch' },
+      ],
+      dependencies: [
+        { predecessor: 'source', successor: 'after', type: 'FS', lagDays: 0 },
+      ],
+    })
+    .expect(201);
+  await context.accept(root.body.receipt.taskId);
+  const child = await context
+    .branch(root.body.current.checklist[0], [
+      { localId: 'nested', title: 'Nested' },
+    ])
+    .expect(201);
+  await context.accept(child.body.receipt.taskId);
+  const grandchild = await context
+    .branch(child.body.current.checklist[0], [
+      { localId: 'short', title: 'Short', durationDays: 1 },
+      {
+        localId: 'long',
+        title: 'Long',
+        durationDays: 3,
+        earliestStartDate: '2026-11-16',
+      },
+    ])
+    .expect(201);
+  const sourceId: string = root.body.current.checklist[0].id;
+  const nestedId: string = child.body.current.checklist[0].id;
+  const leafId: string = grandchild.body.current.checklist[1].id;
+  const gantt = (runId?: string) =>
+    request(app.getHttpServer())
+      .get(`${context.path}/schedule/gantt`)
+      .auth(token, { type: 'bearer' })
+      .query(runId ? { runId } : {})
+      .expect(200);
+  const before = await gantt();
+  const row = (
+    body: {
+      items: Array<{
+        id: string;
+        earlyFinish: string;
+        earlyStart: string;
+        critical: boolean;
+        totalFloatDays: number;
+      }>;
+    },
+    id: string,
+  ) => body.items.find((item) => item.id === id)!;
+  for (const id of [
+    sourceId,
+    nestedId,
+    child.body.receipt.taskId,
+    grandchild.body.receipt.taskId,
+  ])
+    expect(row(before.body, id)).toMatchObject({
+      earlyFinish: '2026-11-19',
+      critical: true,
+      totalFloatDays: 0,
+    });
+  expect(row(before.body, root.body.current.checklist[1].id).earlyStart).toBe(
+    '2026-11-19',
+  );
+  const override = (id: string, durationDays: number, expectedRevision = 1) =>
+    request(app.getHttpServer())
+      .put(`${context.path}/schedule/items/checklist/${id}`)
+      .auth(token, { type: 'bearer' })
+      .send({
+        durationDays,
+        earliestStartDate: '2026-11-16',
+        manualStartDate: null,
+        manualFinishDate: null,
+        expectedRevision,
+        idempotencyKey: randomUUID(),
+        reason: 'Recursive duration change',
+      });
+  for (const id of [sourceId, nestedId]) {
+    const rejected = await override(id, 5, 2).expect(409);
+    expect(rejected.body.error.code).toBe('BRANCHED_SOURCE_READ_ONLY');
+  }
+  const runsBeforeFailure = await request(app.getHttpServer())
+    .get(`${context.path}/schedule/runs`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  const changed = await override(leafId, 5).expect(200);
+  const after = await gantt();
+  expect(after.body.runId).not.toBe(before.body.runId);
+  for (const id of [
+    sourceId,
+    nestedId,
+    child.body.receipt.taskId,
+    grandchild.body.receipt.taskId,
+  ])
+    expect(row(after.body, id)).toMatchObject({
+      earlyFinish: '2026-11-23',
+      critical: true,
+      totalFloatDays: 0,
+    });
+  expect(row(after.body, root.body.current.checklist[1].id).earlyStart).toBe(
+    '2026-11-23',
+  );
+  expect((await gantt(before.body.runId)).body).toEqual(before.body);
+  // A contradictory manual envelope fails calculation and retains every prior result/input.
+  await request(app.getHttpServer())
+    .patch(`${context.path}/task-submissions/${grandchild.body.receipt.taskId}`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      expectedRevision: grandchild.body.current.revision,
+      task: { manualFinishDate: '2026-11-10' },
+    })
+    .expect(409);
+  expect((await gantt()).body).toEqual(after.body);
+  const runsAfterFailure = await request(app.getHttpServer())
+    .get(`${context.path}/schedule/runs`)
+    .auth(token, { type: 'bearer' })
+    .expect(200);
+  expect(runsAfterFailure.body.length).toBe(runsBeforeFailure.body.length + 1);
+  const current = await context.read(grandchild.body.receipt.taskId);
+  expect(current.body.manualFinishDate).toBeNull();
+  expect(Number(current.body.checklist[1].durationDays)).toBe(5);
+  expect(changed.body.replayed).toBe(false);
+  await context
+    .create({
+      idempotencyKey: randomUUID(),
+      task: context.task,
+      checklists: [
+        {
+          localId: 'competitor',
+          title: 'Long independent path',
+          durationDays: 30,
+        },
+      ],
+    })
+    .expect(201);
+  const competing = await gantt();
+  for (const id of [
+    sourceId,
+    nestedId,
+    child.body.receipt.taskId,
+    grandchild.body.receipt.taskId,
+  ]) {
+    expect(row(competing.body, id).critical).toBe(false);
+    expect(row(competing.body, id).totalFloatDays).toBeGreaterThan(0);
+  }
+  const finalOverride = await override(leafId, 35, 2).expect(200);
+  const explicitInput = {
+    expectedRevision: finalOverride.body.current.inputRevision,
+    idempotencyKey: randomUUID(),
+  };
+  const calculate = () =>
+    request(app.getHttpServer())
+      .post(`${context.path}/schedule/runs`)
+      .auth(token, { type: 'bearer' })
+      .send(explicitInput)
+      .expect(201);
+  const explicit = await calculate();
+  expect(explicit.body.current.inputRevision).toBe(
+    explicitInput.expectedRevision + 1,
+  );
+  expect((await calculate()).body.receipt).toEqual(explicit.body.receipt);
+  const driving = await gantt();
+  for (const id of [
+    sourceId,
+    nestedId,
+    child.body.receipt.taskId,
+    grandchild.body.receipt.taskId,
+  ])
+    expect(row(driving.body, id)).toMatchObject({
+      critical: true,
+      totalFloatDays: 0,
+    });
 });

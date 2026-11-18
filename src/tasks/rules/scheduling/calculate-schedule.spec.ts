@@ -318,3 +318,108 @@ describe('working-day CPM', () => {
     expect(calculateSchedule(input([])).items).toEqual([]);
   });
 });
+
+it('projects nested branch dates, float and criticality from executable leaves after recalculation', () => {
+  const value = input(
+    [
+      task('root', 99),
+      task('source', 80, {
+        kind: 'checklist',
+        parentTaskId: 'root',
+        branchedToTaskId: 'child',
+      }),
+      task('child', 70, { parentTaskId: 'root' }),
+      task('nested-source', 60, {
+        kind: 'checklist',
+        parentTaskId: 'child',
+        branchedToTaskId: 'grandchild',
+      }),
+      task('grandchild', 50, { parentTaskId: 'child' }),
+      task('short', 1, { kind: 'checklist', parentTaskId: 'grandchild' }),
+      task('late-critical', 3, {
+        kind: 'checklist',
+        parentTaskId: 'grandchild',
+      }),
+      task('driver', 5),
+    ],
+    [dependency('FS', 0, 'driver', 'late-critical')],
+  );
+  const first = calculateSchedule(value);
+  const leaf = first.items.find((item) => item.id === 'late-critical')!;
+  expect(leaf).toMatchObject({ critical: true, totalFloatDays: 0 });
+  expect(first.items.find((item) => item.id === 'short')).toMatchObject({
+    critical: false,
+    totalFloatDays: 7,
+  });
+  for (const id of ['source', 'nested-source', 'child', 'grandchild', 'root']) {
+    expect(first.items.find((item) => item.id === id)).toMatchObject({
+      earlyStart: '2026-10-19',
+      earlyFinish: leaf.earlyFinish,
+      totalFloatDays: 0,
+      critical: true,
+      drivingDependencyIds: [value.dependencies[0]!.id],
+    });
+  }
+  value.items.find((item) => item.id === 'late-critical')!.durationDays = 6;
+  const changed = calculateSchedule(value);
+  expect(changed.projectFinish).not.toBe(first.projectFinish);
+  for (const id of ['source', 'nested-source', 'child', 'grandchild', 'root'])
+    expect(changed.items.find((item) => item.id === id)).toMatchObject({
+      earlyFinish: changed.projectFinish,
+      totalFloatDays: 0,
+      critical: true,
+    });
+  value.dependencies = [];
+  value.items.find((item) => item.id === 'late-critical')!.durationDays = 1;
+  const detached = calculateSchedule(value);
+  for (const id of ['source', 'nested-source', 'child', 'grandchild', 'root'])
+    expect(detached.items.find((item) => item.id === id)).toMatchObject({
+      critical: false,
+      totalFloatDays: 4,
+      drivingDependencyIds: [],
+    });
+  const negative = calculateSchedule({
+    ...value,
+    requiredFinishDate: '2026-10-19',
+  });
+  expect(negative.items.find((item) => item.id === 'source')).toMatchObject({
+    critical: true,
+    totalFloatDays: -1,
+  });
+});
+
+it('resolves dependencies on nested branch sources to leaf work without extra duration', () => {
+  const value = input(
+    [
+      task('root'),
+      task('source', 100, {
+        kind: 'checklist',
+        parentTaskId: 'root',
+        branchedToTaskId: 'child',
+      }),
+      task('child', 100, { parentTaskId: 'root' }),
+      task('nested', 100, {
+        kind: 'checklist',
+        parentTaskId: 'child',
+        branchedToTaskId: 'grandchild',
+      }),
+      task('grandchild', 100, { parentTaskId: 'child' }),
+      task('leaf', 3, { kind: 'checklist', parentTaskId: 'grandchild' }),
+      task('before', 2),
+      task('after', 1),
+    ],
+    [
+      dependency('FS', 0, 'before', 'source'),
+      dependency('FS', 0, 'nested', 'after'),
+    ],
+  );
+  const result = calculateSchedule(value);
+  expect(result.projectFinish).toBe('2026-10-27');
+  for (const id of ['source', 'nested', 'child', 'grandchild', 'leaf'])
+    expect(result.items.find((item) => item.id === id)).toMatchObject({
+      earlyStart: '2026-10-21',
+      earlyFinish: '2026-10-26',
+      totalFloatDays: 0,
+      critical: true,
+    });
+});

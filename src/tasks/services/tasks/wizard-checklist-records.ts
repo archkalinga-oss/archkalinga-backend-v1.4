@@ -8,6 +8,8 @@ import { ProjectStatus } from '../../../projects/entities/project-status.entity.
 import type { EditTaskChecklistDto } from '../../dtos/tasks/edit-task-submission.dto.js';
 import { Checklist } from '../../entities/checklist.entity.js';
 import type { IChecklistEditContext } from '../../interfaces/checklist-edit-context.interface.js';
+import { assertScheduleEditable } from '../../queries/scheduling/schedule-access.js';
+import { scheduleFieldsChanged } from '../../rules/scheduling/schedule-fields-changed.js';
 import { assertOpenParent } from '../../queries/shared/assert-open-parent.js';
 import { checklistDefinitionChanged } from '../../rules/checklists/checklist-definition-changed.js';
 import { updateChecklistEntry } from '../checklists/update-checklist-entry.js';
@@ -90,28 +92,36 @@ export async function saveChecklistDefinition(
 
 export async function saveChecklistSchedule(
   manager: EntityManager,
+  projectId: string,
   id: string,
   item: EditTaskChecklistDto,
 ) {
   if (
-    [
+    ![
       item.durationDays,
       item.earliestStartDate,
       item.manualStartDate,
       item.manualFinishDate,
     ].some((value) => value !== undefined)
   )
-    await manager.update(
-      Checklist,
-      { id },
-      {
-        durationDays:
-          item.durationDays === undefined
-            ? undefined
-            : String(item.durationDays),
-        earliestStartDate: item.earliestStartDate,
-        manualStartDate: item.manualStartDate,
-        manualFinishDate: item.manualFinishDate,
-      },
-    );
+    return;
+  const row = requireFound(
+    await manager.findOneBy(Checklist, {
+      id,
+      project: { id: projectId },
+    }),
+  );
+  if (!scheduleFieldsChanged(row, item)) return;
+  await assertScheduleEditable(manager, projectId, 'checklist', id);
+  await manager.update(
+    Checklist,
+    { id },
+    {
+      durationDays:
+        item.durationDays === undefined ? undefined : String(item.durationDays),
+      earliestStartDate: item.earliestStartDate,
+      manualStartDate: item.manualStartDate,
+      manualFinishDate: item.manualFinishDate,
+    },
+  );
 }
