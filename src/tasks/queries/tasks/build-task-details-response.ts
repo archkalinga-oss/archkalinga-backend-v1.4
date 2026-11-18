@@ -1,3 +1,4 @@
+import { requireFound } from '../../../common/errors/domain-error.js';
 import type { ITaskDetailsReadData } from '../../interfaces/task-details-read-data.interface.js';
 import { boardCapabilities } from '../../rules/checklists/board-capabilities.js';
 import { checklistStage } from '../../rules/checklists/checklist-stage.js';
@@ -73,10 +74,12 @@ function buildTaskChecklist(
     outcomesByChecklistId.set(attempt.checklist_entry_id, outcomes);
   }
   return checklistEntities.map((entry) => {
-    const stage =
-      checklistStage(entry.effectiveStage) ??
-      projectProgress.tasks.get(entry.linkedChildTask?.id ?? '')?.stage ??
-      'TODO';
+    const branchProgress = entry.linkedChildTask
+      ? projectProgress.tasks.get(entry.linkedChildTask.id)
+      : undefined;
+    const stage = entry.linkedChildTask
+      ? requireFound(branchProgress).stage
+      : (checklistStage(entry.effectiveStage) ?? 'TODO');
     const linkedChildTaskId = visibleTaskIds.has(
       entry.linkedChildTask?.id ?? '',
     )
@@ -92,6 +95,7 @@ function buildTaskChecklist(
     };
     return {
       ...publicChecklistEntryFields(entry),
+      effectiveStage: stage,
       advisories: advisories.get(entry.id) ?? [],
       linkedChildTaskId,
       capabilities: boardCapabilities(workFacts, {
@@ -99,9 +103,7 @@ function buildTaskChecklist(
         isAssignee: taskAccess.isAssignee,
         isReportee: taskAccess.isReportee,
       }),
-      ...(linkedChildTaskId
-        ? { progress: projectProgress.tasks.get(linkedChildTaskId) }
-        : {}),
+      ...(branchProgress ? { progress: branchProgress } : {}),
     };
   });
 }

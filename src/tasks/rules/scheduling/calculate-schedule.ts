@@ -18,7 +18,7 @@ import type {
 
 export * from './types.js';
 
-const ALGORITHM_VERSION = 'working-day-cpm/1';
+const ALGORITHM_VERSION = 'working-day-cpm/2';
 
 /** Pure bounded CPM calculation. Each pass preserves the reviewed date-boundary conventions. */
 export function calculateSchedule(

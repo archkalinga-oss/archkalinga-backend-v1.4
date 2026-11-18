@@ -37,8 +37,6 @@ export function validateTaskSubmission(
     throw new DomainError('DUPLICATE_LOCAL_ID', 400);
   if (input.branchFrom) {
     assertBranchChecklist(input.checklists);
-    if (input.task.parentTaskId)
-      throw new DomainError('INVALID_BRANCH_TASK_SUBMISSION', 400);
   }
   validateChecklistDependencies(ids, input.dependencies);
   return validateSubmissionFiles(input.starterDocuments, files, limits);

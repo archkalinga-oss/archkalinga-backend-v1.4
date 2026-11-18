@@ -10,11 +10,8 @@ import { validateTaskDependencies } from '../../queries/tasks/validate-task-depe
 import { DomainError } from '../../../common/errors/domain-error.js';
 import {
   hasPermission,
-  requireManager,
   requireProjectAccess,
-  requireTaskAccess,
 } from '../../queries/shared/access.js';
-import { assertOpenParent } from '../../queries/shared/assert-open-parent.js';
 import { publicTaskFields } from '../../queries/tasks/public-task-fields.js';
 import { saveNewTaskRecords } from './save-new-task-records.js';
 
@@ -22,24 +19,12 @@ export async function persistOrdinaryTask(
   manager: EntityManager,
   projectId: string,
   actorUserId: string,
-  persistenceInput: ITaskPersistenceInput,
+  persistenceInput: Omit<ITaskPersistenceInput, 'parentTaskId'>,
   context: ITaskCreationContext,
 ) {
   const { access, assigneeUserIds } = context;
-  if (persistenceInput.parentTaskId) {
-    requireManager(
-      await requireTaskAccess(
-        manager,
-        projectId,
-        persistenceInput.parentTaskId,
-        actorUserId,
-      ),
-    );
-
-    await assertOpenParent(manager, projectId, persistenceInput.parentTaskId);
-  } else if (!hasPermission(access.permissions, 'tasks.create')) {
+  if (!hasPermission(access.permissions, 'tasks.create'))
     throw new DomainError('TASK_CREATION_FORBIDDEN', 403);
-  }
 
   await validateTaskClassifications(manager, projectId, persistenceInput);
   await validateTaskDependencies(
@@ -54,7 +39,7 @@ export async function persistOrdinaryTask(
     {
       projectId,
       actorUserId,
-      input: persistenceInput,
+      input: { ...persistenceInput, parentTaskId: null },
       assigneeUserIds,
     },
   );
@@ -88,10 +73,9 @@ export async function createOrdinarySubmissionTask(
     createTaskDto.task,
   );
   // Classification/schedule form fields follow the initial TASK_CREATED snapshot, as before.
-  const persistenceInput: ITaskPersistenceInput = {
+  const persistenceInput: Omit<ITaskPersistenceInput, 'parentTaskId'> = {
     title: createTaskDto.task.title,
     description: createTaskDto.task.description,
-    parentTaskId: createTaskDto.task.parentTaskId,
     checklist: createTaskDto.checklists.map(({ title, description }) => ({
       title,
       description,

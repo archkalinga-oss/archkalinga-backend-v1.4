@@ -19,6 +19,8 @@ export function decideChecklistAction(
   statuses: IChecklistStatusRow[],
   access: { isAssignee: boolean; isReportee: boolean },
 ) {
+  if (entry.linkedChildTaskId)
+    throw new DomainError('BRANCHED_SOURCE_NOT_EXECUTABLE');
   const pending = attempts.find((attempt) => attempt.outcome === 'PENDING');
   const accepted = attempts.find((attempt) => attempt.outcome === 'ACCEPTED');
   const canonical = (stage: ChecklistStage) =>

@@ -980,7 +980,7 @@ it('keeps legacy planned dates, schedule history and retry results at the creati
   );
 });
 
-it('returns the same explicit checklist snapshot on writes and retries, including branched source absence', async () => {
+it('returns the same explicit checklist snapshot on writes and retries, including derived branched source stage', async () => {
   const { Checklist } =
     await import('../src/tasks/entities/checklist.entity.js');
   const { lockChecklistEntry, readChecklistEntry } =
@@ -1031,7 +1031,7 @@ it('returns the same explicit checklist snapshot on writes and retries, includin
   );
   expect(branched.replayed).toBe(true);
   expect(branched.current).toMatchObject({
-    effectiveStage: null,
+    effectiveStage: 'TODO',
     linkedChildTaskId: child.childTaskId,
   });
   expect(branched.current.statusId).toBeUndefined();

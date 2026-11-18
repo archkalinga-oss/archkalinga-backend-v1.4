@@ -19,10 +19,6 @@ export class RevisionDto {
 }
 
 export class MoveTaskDto extends RevisionDto {
-  @ValidateIf((_object: object, value: unknown) => value !== null)
-  @IsUUID()
-  parentTaskId!: string | null;
-
   @IsInt()
   @Min(0)
   rank!: number;

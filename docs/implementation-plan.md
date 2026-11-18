@@ -1,5 +1,13 @@
 # Implementation plan
 
+## Recursive branch summaries, scheduling and critical path — 18 November 2026
+
+Expose branched checklist stages/progress from linked child task rollups without storing independent source status. Enforce no source execution or placement, including wizard writes. Preserve iterative nested progress. Recalculate descendant dates/dependencies through all summaries atomically; calculated parent envelopes follow descendants while explicit manual bounds remain constraints. Correct summary float/critical flags to reflect the tightest executable descendant and version the algorithm. Verify compiled HTTP recursion, movement rejection, historical retries, schedule rollbacks, nested dependency expansion and critical-path changes, then share the verified contract with the frontend agent.
+
+## Checklist-only child creation — 18 November 2026
+
+Remove direct parent selection from task creation/edit/move DTOs and ordinary creation; delete reparenting code while retaining rank changes. Branching alone assigns the parent and links the unchanged source checklist. Preserve UUID response ancestry, history, atomic retries and derived progress. Verify bypass rejection, nested tree/link preservation, reorder, rollback, permissions and concurrent branch retries with disposable PostgreSQL and all required checks.
+
 ## Forgot-password unknown email — 18 November 2026
 
 Return HTTP 404 `EMAIL_NOT_FOUND` for an unregistered forgot-password email before writing reset credentials or delivery intent. Retain existing enabled-account delivery/cooldown and verification-resend/disabled-account behavior. Update selected requirements and API description; verify compiled HTTP error mapping and absence of writes in disposable PostgreSQL fixtures.

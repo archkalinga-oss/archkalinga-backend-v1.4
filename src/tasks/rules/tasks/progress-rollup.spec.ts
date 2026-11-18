@@ -112,3 +112,29 @@ describe('recursive work projections', () => {
     ).toThrow('INVALID_BRANCH_LINK');
   });
 });
+
+it('propagates executable transitions through multiple branch levels without counting sources', () => {
+  const tasks = [
+    { id: 'root', parentId: null },
+    { id: 'child', parentId: 'root' },
+    { id: 'grandchild', parentId: 'child' },
+  ];
+  for (const stage of ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'] as const) {
+    const result = computeProjectProgress(tasks, [
+      { id: 'source', taskId: 'root', stage: null, branchedTaskId: 'child' },
+      {
+        id: 'nested',
+        taskId: 'child',
+        stage: null,
+        branchedTaskId: 'grandchild',
+      },
+      entry('leaf', 'grandchild', stage),
+    ]);
+    for (const id of ['root', 'child', 'grandchild'])
+      expect(result.tasks.get(id)).toEqual({
+        stage,
+        percent: stage === 'DONE' ? 100 : 0,
+      });
+    expect(result.projectPercent).toBe(stage === 'DONE' ? 100 : 0);
+  }
+});

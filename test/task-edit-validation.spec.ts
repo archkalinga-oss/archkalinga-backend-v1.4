@@ -115,7 +115,7 @@ it('preserves the previous edit byte-limit boundary while validation consumes th
       ].map((localId) => ({ localId, title: localId }));
     const previous = plainToInstance(TaskSubmissionDto, {
       idempotencyKey: patch.idempotencyKey,
-      task: { title: 'Edit task', ...patch.task },
+      task: { title: 'Edit task', parentTaskId: null, ...patch.task },
       checklists: checklists.map((item) => ({
         ...item,
         localId: item.localId ?? ('id' in item ? item.id : undefined),

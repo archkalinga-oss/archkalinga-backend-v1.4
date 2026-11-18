@@ -2,6 +2,7 @@ import { IsNull, type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { Checklist } from '../../entities/checklist.entity.js';
 import type { IChecklistSnapshot } from '../../interfaces/checklist-snapshot.interface.js';
+import { loadProjectProgress } from '../tasks/calculate-project-progress.js';
 import { checklistStage } from '../../rules/checklists/checklist-stage.js';
 import { checklistEntryResponseRelations } from './public-checklist-entry-fields.js';
 
@@ -17,6 +18,13 @@ export async function readChecklistEntry(
       where: { id: entryId, project: { id: projectId }, deletedAt: IsNull() },
     }),
   );
+  const branchProgress = row.linkedChildTask
+    ? requireFound(
+        (await loadProjectProgress(manager, projectId)).tasks.get(
+          row.linkedChildTask.id,
+        ),
+      )
+    : undefined;
   return {
     id: row.id,
     projectId: requireFound(row.project).id,
@@ -25,7 +33,7 @@ export async function readChecklistEntry(
     description: row.description,
     rank: row.rank,
     statusId: row.status?.id,
-    effectiveStage: checklistStage(row.effectiveStage),
+    effectiveStage: branchProgress?.stage ?? checklistStage(row.effectiveStage),
     linkedChildTaskId: row.linkedChildTask?.id ?? null,
     deletedAt: row.deletedAt,
     durationDays: row.durationDays,
