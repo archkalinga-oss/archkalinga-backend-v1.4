@@ -4,13 +4,15 @@ export { ListChangeRequestResponseSerializer } from './list-change-request-respo
 
 export { ListChangeRequestResponseItemsItemSerializer } from './list-change-request-response-items-item-serializer.js';
 
+export { ListChangeRequestResponseItemsItemRouteItemSerializer } from './list-change-request-response-items-item-route-item-serializer.js';
+
 export { ReadChangeRequestResponseSerializer } from './read-change-request-response-serializer.js';
 
 export { ReadChangeRequestResponseDocumentsItemSerializer } from './read-change-request-response-documents-item-serializer.js';
 
-export { ReadChangeRequestResponseReviewsItemSerializer } from './read-change-request-response-reviews-item-serializer.js';
-
 export { ReadChangeRequestResponseCapabilitiesSerializer } from './read-change-request-response-capabilities-serializer.js';
+
+export { ReadChangeRequestResponseLinkedTasksItemSerializer } from './read-change-request-response-linked-tasks-item-serializer.js';
 
 export { ImpactMapChangeRequestResponseSerializer } from './impact-map-change-request-response-serializer.js';
 

@@ -2,10 +2,11 @@ import type { PublicResponseConstructor } from '../../common/serializers/interfa
 import { CreateChangeRequestResponseSerializer } from './create-change-request-response-serializer.js';
 import { ListChangeRequestResponseSerializer } from './list-change-request-response-serializer.js';
 import { ListChangeRequestResponseItemsItemSerializer } from './list-change-request-response-items-item-serializer.js';
+import { ListChangeRequestResponseItemsItemRouteItemSerializer } from './list-change-request-response-items-item-route-item-serializer.js';
 import { ReadChangeRequestResponseSerializer } from './read-change-request-response-serializer.js';
 import { ReadChangeRequestResponseDocumentsItemSerializer } from './read-change-request-response-documents-item-serializer.js';
-import { ReadChangeRequestResponseReviewsItemSerializer } from './read-change-request-response-reviews-item-serializer.js';
 import { ReadChangeRequestResponseCapabilitiesSerializer } from './read-change-request-response-capabilities-serializer.js';
+import { ReadChangeRequestResponseLinkedTasksItemSerializer } from './read-change-request-response-linked-tasks-item-serializer.js';
 import { ImpactMapChangeRequestResponseSerializer } from './impact-map-change-request-response-serializer.js';
 import { ImpactMapChangeRequestResponseNodesItemVariant1Serializer } from './impact-map-change-request-response-nodes-item-variant1-serializer.js';
 import { ImpactMapChangeRequestResponseNodesItemVariant2Serializer } from './impact-map-change-request-response-nodes-item-variant2-serializer.js';
@@ -24,13 +25,17 @@ export const ChangeRequestsResponseSchemas: Readonly<
   ChangeRequestsController_list: ListChangeRequestResponseSerializer,
   'ChangeRequestsController_list.properties.items.items':
     ListChangeRequestResponseItemsItemSerializer,
+  'ChangeRequestsController_list.properties.items.items.properties.route.items':
+    ListChangeRequestResponseItemsItemRouteItemSerializer,
   ChangeRequestsController_read: ReadChangeRequestResponseSerializer,
   'ChangeRequestsController_read.properties.documents.items':
     ReadChangeRequestResponseDocumentsItemSerializer,
-  'ChangeRequestsController_read.properties.reviews.items':
-    ReadChangeRequestResponseReviewsItemSerializer,
   'ChangeRequestsController_read.properties.capabilities':
     ReadChangeRequestResponseCapabilitiesSerializer,
+  'ChangeRequestsController_read.properties.route.items':
+    ListChangeRequestResponseItemsItemRouteItemSerializer,
+  'ChangeRequestsController_read.properties.linkedTasks.items':
+    ReadChangeRequestResponseLinkedTasksItemSerializer,
   ChangeRequestsController_impactMap: ImpactMapChangeRequestResponseSerializer,
   'ChangeRequestsController_impactMap.properties.nodes.items.anyOf.0':
     ImpactMapChangeRequestResponseNodesItemVariant1Serializer,

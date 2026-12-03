@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsDefined,
   IsIn,
   IsInt,
@@ -118,6 +119,14 @@ export class TaskBranchInputDto {
 }
 
 export class TaskSubmissionDto {
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @IsUUID()
+  relatedChangeRequestId?: string;
+
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @IsBoolean()
+  requiredForResolution?: boolean;
+
   @IsString()
   @Length(8, 200)
   idempotencyKey!: string;

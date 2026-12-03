@@ -12,6 +12,8 @@ import { PreserveSourceSchema1800000000007 } from './0007-preserve-source-schema
 import { PreserveSourceSchema1800000000008 } from './0008-preserve-source-schema.js';
 import { PreserveSourceSchema1800000000009 } from './0009-preserve-source-schema.js';
 
+import { ChangeRequestRouting1800000000014 } from './0014-change-request-routing.js';
+
 export const applicationMigrations = [
   PreserveSourceSchema1800000000001,
   PreserveSourceSchema1800000000002,
@@ -26,4 +28,5 @@ export const applicationMigrations = [
   RenameChecklists1800000000011,
   TaskAssignmentConsent1800000000012,
   AppWideTaskOffers1800000000013,
+  ChangeRequestRouting1800000000014,
 ];

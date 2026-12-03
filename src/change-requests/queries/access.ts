@@ -1,13 +1,12 @@
-import { changeRequestRead } from './relation-reads.js';
-import { changeRequestReviewRead } from './relation-reads.js';
-import { type EntityManager } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { ChangeRequest } from '../entities/change-request.entity.js';
-import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
-import { Task } from '../../tasks/entities/task.entity.js';
 import { TaskAssignee } from '../../tasks/entities/task-assignee.entity.js';
 import { requireProjectAccess } from '../../tasks/queries/shared/access.js';
 import { DomainError, requireFound } from '../../common/errors/domain-error.js';
 import { canReadRequest } from '../workflows/change-request.workflow.js';
+import { changeRequestRead } from './relation-reads.js';
+import { nextRequestLevel, routeTask } from './request-route.js';
+import { requestWork } from './request-work.js';
 
 export async function getChangeRequestAccess(
   manager: EntityManager,
@@ -22,60 +21,61 @@ export async function getChangeRequestAccess(
       where: { id, project: { id: projectId } },
     }),
   );
-  const task = requireFound(
-    await manager
-      .createQueryBuilder(Task, 'task')
-      .leftJoin('task.reportee', 'reportee')
-      .addSelect(['reportee.id', 'reportee.pkid'])
-      .leftJoin('task.parentTask', 'parentTask')
-      .addSelect(['parentTask.id', 'parentTask.pkid'])
-      .where(
-        'task.id=:id and task.project_pkid=:projectPkid and task.deleted_at is null',
-        {
-          id: requireFound(request.task).id,
-          projectPkid: requireFound(request.project).pkid,
-        },
-      )
-      .getOne(),
+  const task = await routeTask(
+    manager,
+    projectId,
+    requireFound(request.task).id,
   );
-  const assignee = await manager.findOneBy(TaskAssignee, {
+  const assignee = await manager.existsBy(TaskAssignee, {
     status: 'ACCEPTED',
     task: { id: task.id },
     user: { id: userId },
   });
-  const review = await manager.findOne(ChangeRequestReview, {
-    ...changeRequestReviewRead,
-    where: {
-      changeRequest: { id: id },
-      reviewer: { id: userId },
-      reviewRound: request.reviewRound,
-    },
-  });
-  const parent =
-    (task.parentTask?.id ?? null)
-      ? await manager
-          .createQueryBuilder(Task, 'parent')
-          .leftJoin('parent.reportee', 'parentReportee')
-          .addSelect(['parentReportee.id', 'parentReportee.pkid'])
-          .where(
-            'parent.id=:id and parent.project_pkid=:projectPkid and parent.deleted_at is null',
-            {
-              id: task.parentTask?.id ?? null,
-              projectPkid: requireFound(request.project).pkid,
-            },
-          )
-          .getOne()
-      : null;
+  const requester =
+    requireFound(request.createdBy).id === userId &&
+    (assignee || requireFound(task.reportee).id === userId);
+  const level = request.route[request.currentLevel];
+  const currentTask = level
+    ? await routeTask(manager, projectId, level.taskId)
+    : null;
+  const currentReportee = currentTask
+    ? requireFound(currentTask.reportee).id
+    : null;
+  const routeParticipant = request.route.some(
+    (entry) => entry.userId === userId,
+  );
   const relationships = {
-    reportee: requireFound(task.reportee).id === userId,
-    assignee: Boolean(assignee),
-    reviewer: Boolean(review),
-    escalatedReportee: Boolean(
-      (request.escalatedTo?.id ?? null) && parent?.reportee?.id === userId,
+    reportee: routeParticipant,
+    assignee: requester,
+    requester,
+    atRequester: request.currentLevel === -1,
+    current: level
+      ? level.userId === userId && currentReportee === userId
+      : requester,
+    canTransfer: Boolean(
+      level && currentReportee === userId && level.userId !== userId,
     ),
+    canEscalate: Boolean(currentTask?.parentTask),
+    canReturn: request.currentLevel < request.route.length - 1,
+    workComplete: false,
   };
   if (!canReadRequest(relationships)) throw new DomainError('NOT_FOUND', 404);
-  return { project, request, task, parent, relationships, review };
+  const work = await requestWork(manager, projectId, id);
+  const required = work.filter((entry) => entry.requiredForResolution);
+  relationships.workComplete =
+    required.every((entry) => entry.completed) &&
+    (!request.workRequired || required.length > 0);
+  const next =
+    relationships.canEscalate &&
+    request.currentLevel === request.route.length - 1
+      ? await nextRequestLevel(
+          manager,
+          projectId,
+          request.route,
+          request.currentLevel,
+        )
+      : null;
+  return { project, request, task, currentTask, relationships, next, work };
 }
 
 export function requestResponse(request: ChangeRequest) {
@@ -83,7 +83,6 @@ export function requestResponse(request: ChangeRequest) {
     id: request.id,
     projectId: requireFound(request.project).id,
     taskId: requireFound(request.task).id,
-    checklistItemId: request.checklistEntry?.id ?? null,
     createdByUserId: requireFound(request.createdBy).id,
     title: request.title,
     reason: request.reason,
@@ -93,8 +92,13 @@ export function requestResponse(request: ChangeRequest) {
     timeImpactDays: request.timeImpactDays,
     proposedChanges: request.proposedChanges,
     status: request.status,
-    reviewRound: request.reviewRound,
-    escalatedToUserId: request.escalatedTo?.id ?? null,
+    workRequired: request.workRequired,
+    route: request.route.map(({ taskId, userId }) => ({ taskId, userId })),
+    currentLevel: request.currentLevel,
+    currentResponsibleUserId:
+      request.route[request.currentLevel]?.userId ??
+      requireFound(request.createdBy).id,
+    closureReason: request.closureReason,
     resolution: request.resolution,
     resolvedByUserId: request.resolvedBy?.id ?? null,
     resolvedAt: request.resolvedAt,

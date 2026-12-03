@@ -7,8 +7,11 @@ import { resolveUser } from '../../users/queries/resolve-user.js';
 import { ChangeRequest } from '../entities/change-request.entity.js';
 import { ChangeRequestDocument } from '../entities/change-request-document.entity.js';
 import { TaskDocument } from '../../documents/entities/task-document.entity.js';
-import { Checklist } from '../../tasks/entities/checklist.entity.js';
-import { requireTaskAccess } from '../../tasks/queries/shared/access.js';
+import { initialRequestRoute } from '../queries/request-route.js';
+import {
+  requireProjectAccess,
+  requireTaskAccess,
+} from '../../tasks/queries/shared/access.js';
 import { recordActivityAndQueueDelivery } from '../../activity/record-activity.js';
 import {
   findSavedRequestResult,
@@ -64,16 +67,6 @@ export async function createChangeRequest(
       })
       .getOne(),
   );
-  const entry = input.checklistItemId
-    ? requireFound(
-        await manager.findOneBy(Checklist, {
-          id: input.checklistItemId,
-          task: { pkid: task.pkid },
-          project: { pkid: project.pkid },
-          deletedAt: IsNull(),
-        }),
-      )
-    : null;
   if (new Set(input.documentIds).size !== input.documentIds.length)
     throw new DomainError('DUPLICATE_AFFECTED_DOCUMENT', 400);
   const documents: TaskDocument[] = [];
@@ -91,6 +84,15 @@ export async function createChangeRequest(
         }),
       ),
     );
+  const route = await initialRequestRoute(
+    manager,
+    projectId,
+    taskId,
+    userId,
+    access.isAssignee,
+  );
+  for (const level of route)
+    await requireProjectAccess(manager, projectId, level.userId);
   const request = await manager.save(
     ChangeRequest,
     manager.create(ChangeRequest, {
@@ -102,7 +104,9 @@ export async function createChangeRequest(
       impactType: input.impactType,
       priority: input.priority,
       proposedChanges: input.proposedChanges,
-      checklistEntry: entry ? { pkid: entry.pkid } : null,
+      route,
+      status: 'OPEN',
+      currentLevel: 0,
       costImpact: input.costImpact === null ? null : String(input.costImpact),
       timeImpactDays:
         input.timeImpactDays === null ? null : String(input.timeImpactDays),

@@ -177,3 +177,7 @@ Execute the six packages in [the backend workflow plan](backend-workflow-simplif
 ## Frontend workflow verification follow-up — 16 November 2026
 
 Completed the populated schedule-override history query correction discovered during frontend verification. Forward the stored actor snapshot through the existing serializer and verify list/restore with immutable history over compiled HTTP. No API shape or business rule changes. See docs/progress.md for the 143-test disposable integration run and frontend verification boundaries.
+
+## Change-request hierarchy and frontend integration (2026-12-03)
+
+Implement the user-approved task-only request lifecycle in docs/change-request-frontend-handoff.md. Retain one request with a UUID route snapshot, upward reportee handoffs and downward confirmation, current authorization and explicit reportee takeover. Replace specialist commands with capability-driven reportee/requester actions. Add persistent required-work gates and optional immutable task-to-request relations, preserving 41 tables and original SQL 1–9. Prepare migration 0014 and verify populated upgrade, untouched rollback and refusal to discard new decisions only on fresh disposable containers. Verify compiled multi-user HTTP behavior, permissions, atomic retries/history/notifications, required work and concurrency; run all existing checks. Coordinate frontend module integration with the existing frontend chat under the user's explicit expanded authorization and record browser verification separately.

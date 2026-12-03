@@ -1,3 +1,4 @@
+import { createLockTargets } from '../queries/create-lock-targets.js';
 import { lockIdentity } from '../../database/locks.js';
 import { actionLockTargets } from '../queries/action-lock-targets.js';
 import { DomainError } from '../../common/errors/domain-error.js';
@@ -48,9 +49,24 @@ export class ChangeRequestsService {
     taskId: string,
     input: CreateChangeRequestDto,
   ) {
-    return this.transaction(projectId, [userId], (manager) =>
-      createChangeRequest(manager, projectId, taskId, userId, input),
-    );
+    return this.db.transaction(async (manager) => {
+      const targets = new Set([
+        userId,
+        ...(await createLockTargets(manager, projectId, taskId, userId)),
+      ]);
+      for (const target of [...targets].sort())
+        await lockIdentity(manager, target);
+      await lockProject(manager, projectId);
+      const current = await createLockTargets(
+        manager,
+        projectId,
+        taskId,
+        userId,
+      );
+      if (current.some((target) => !targets.has(target)))
+        throw new DomainError('AUTHORIZATION_CHANGED_RETRY');
+      return createChangeRequest(manager, projectId, taskId, userId, input);
+    });
   }
 
   action(

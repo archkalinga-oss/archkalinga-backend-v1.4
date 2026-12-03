@@ -11,14 +11,16 @@ export class CommandChangeRequestResponseSerializer {
 
   @Expose()
   status!:
-    | 'REJECTED'
-    | 'APPROVED'
-    | 'RETURNED_FOR_REVISION'
-    | 'CANCELLED'
-    | 'NEW'
-    | 'UNDER_REVIEW'
-    | 'ESCALATED';
+    | 'OPEN'
+    | 'ESCALATED'
+    | 'AWAITING_WORK'
+    | 'RESOLUTION_PROPOSED'
+    | 'RESOLVED'
+    | 'CLOSED';
 
   @Expose()
-  reviewRound!: number;
+  currentResponsibleUserId!: string;
+
+  @Expose()
+  currentLevel!: number;
 }

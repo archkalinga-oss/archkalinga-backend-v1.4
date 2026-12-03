@@ -78,11 +78,21 @@ it('retains exactly 41 application identities without opening a database connect
     expect(new Entity()).toBeInstanceOf(NumericEntity);
 });
 
-it('retains all 117 physical numeric joins and their relation policies', () => {
+it('retains 117 original numeric joins plus the resolution task relation', () => {
   expect(
     source.entityMetadatas.flatMap((entity) => entity.relations),
-  ).toHaveLength(117);
-  for (const [table, item] of Object.entries(inventory)) {
+  ).toHaveLength(118);
+  const currentInventory = structuredClone(inventory);
+  currentInventory.tasks!.columns.related_change_request_id = {
+    property: 'relatedChangeRequestId',
+    pkidProperty: 'relatedChangeRequestPkid',
+    pkidColumn: 'related_change_request_pkid',
+    targetTable: 'change_requests',
+    targetEntity: 'ChangeRequest',
+    nullable: true,
+    relation: 'relatedChangeRequest',
+  };
+  for (const [table, item] of Object.entries(currentInventory)) {
     const entity = source.entityMetadatas.find(
       (metadata) => metadata.tableName === table,
     )!;

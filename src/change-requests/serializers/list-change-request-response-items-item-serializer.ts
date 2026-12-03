@@ -1,12 +1,10 @@
 // Explicit public allowlist for ChangeRequestsController_list.properties.items.items; regenerate only with reviewed contract changes.
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Type } from 'class-transformer';
 import { PublicIdentitySerializer } from '../../common/serializers/public-identity.serializer.js';
+import { ListChangeRequestResponseItemsItemRouteItemSerializer } from './list-change-request-response-items-item-route-item-serializer.js';
 
 @Exclude()
 export class ListChangeRequestResponseItemsItemSerializer extends PublicIdentitySerializer {
-  @Expose()
-  checklistItemId!: null | string;
-
   @Expose()
   projectId!: string;
 
@@ -38,13 +36,13 @@ export class ListChangeRequestResponseItemsItemSerializer extends PublicIdentity
   proposedChanges!: string;
 
   @Expose()
-  status!: string;
-
-  @Expose()
-  reviewRound!: number;
-
-  @Expose()
-  escalatedToUserId!: null | string;
+  status!:
+    | 'OPEN'
+    | 'ESCALATED'
+    | 'AWAITING_WORK'
+    | 'RESOLUTION_PROPOSED'
+    | 'RESOLVED'
+    | 'CLOSED';
 
   @Expose()
   resolution!: null | string;
@@ -63,4 +61,20 @@ export class ListChangeRequestResponseItemsItemSerializer extends PublicIdentity
 
   @Expose()
   createdAt!: string;
+
+  @Expose()
+  @Type(() => ListChangeRequestResponseItemsItemRouteItemSerializer)
+  route!: Array<ListChangeRequestResponseItemsItemRouteItemSerializer>;
+
+  @Expose()
+  currentLevel!: number;
+
+  @Expose()
+  currentResponsibleUserId!: string;
+
+  @Expose()
+  closureReason!: null | string;
+
+  @Expose()
+  workRequired!: boolean;
 }

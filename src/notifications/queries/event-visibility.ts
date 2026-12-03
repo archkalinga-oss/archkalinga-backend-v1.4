@@ -1,3 +1,4 @@
+import { getChangeRequestAccess } from '../../change-requests/queries/access.js';
 import type { EntityManager } from 'typeorm';
 import { queryRows } from '../../database/query.js';
 import { DomainError } from '../../common/errors/domain-error.js';
@@ -60,17 +61,19 @@ export async function canReadEvent(
     if (event.project_id)
       await requireProjectAccess(manager, event.project_id, userId);
     if (event.event_type.startsWith('CHANGE_REQUEST_')) {
-      const allowed = await queryRows(
+      const rows = await queryRows<{ id: string }>(
         manager,
-        `select cr.id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id and t.deleted_at is null
-   left join tasks_uuid_rows parent on parent.id=t.parent_task_id and parent.deleted_at is null
-   where cr.id=case when $3='CHANGE_REQUEST_MESSAGE' then (select change_request_id from change_request_thread_messages_uuid_rows where id=$1) else $1::uuid end
-   and cr.project_id=$2 and (t.reportee_user_id=$4 or exists(select 1 from task_assignees_uuid_rows a where a.status='ACCEPTED' and a.task_id=t.id and a.user_id=$4)
-   or exists(select 1 from change_request_reviews_uuid_rows rv where rv.change_request_id=cr.id and rv.review_round=cr.review_round and rv.reviewer_user_id=$4)
-   or (cr.escalated_to_user_id is not null and parent.reportee_user_id=$4))`,
-        [event.resource_id, event.project_id, event.resource_type, userId],
+        `select id from change_requests_uuid_rows where id=case when $2='CHANGE_REQUEST_MESSAGE' then (select change_request_id from change_request_thread_messages_uuid_rows where id=$1) else $1::uuid end`,
+        [event.resource_id, event.resource_type],
       );
-      return allowed.length > 0;
+      if (!rows[0] || !event.project_id) return false;
+      await getChangeRequestAccess(
+        manager,
+        event.project_id,
+        rows[0].id,
+        userId,
+      );
+      return true;
     }
     if (event.task_id && event.project_id) {
       if (event.event_type === 'TASK_DELETED') {

@@ -39,6 +39,27 @@ export async function editTaskSubmission(
   );
   requireManager(taskAccess);
   assertRevision(taskAccess.task.revision, editTaskDto.expectedRevision);
+  const linked = requireFound(
+    await manager.findOne(Task, {
+      where: { id: taskId, project: { id: projectId } },
+      relations: { relatedChangeRequest: true },
+      select: {
+        id: true,
+        pkid: true,
+        requiredForResolution: true,
+        relatedChangeRequest: { id: true, pkid: true },
+      },
+    }),
+  );
+  if (
+    (editTaskDto.relatedChangeRequestId !== undefined &&
+      editTaskDto.relatedChangeRequestId !==
+        (linked.relatedChangeRequest?.id ?? null)) ||
+    (editTaskDto.requiredForResolution !== undefined &&
+      editTaskDto.requiredForResolution !== linked.requiredForResolution)
+  )
+    throw new DomainError('REQUEST_TASK_LINK_IMMUTABLE');
+
   if (editTaskDto.branchFrom) {
     const source = await manager.findOneBy(Checklist, {
       id: editTaskDto.branchFrom.checklistItemId,
