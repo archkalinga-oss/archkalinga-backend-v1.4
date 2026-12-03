@@ -11,6 +11,10 @@ export const changeRequestRead = {
   select: {
     pkid: true,
     id: true,
+    workRequired: true,
+    route: true,
+    currentLevel: true,
+    closureReason: true,
     title: true,
     reason: true,
     impactType: true,

@@ -200,6 +200,8 @@ Refetch schedule results after a committed input change. Schedule advisories suc
 
 ## Documents, change requests and notifications
 
+For the task-only change-request statuses, upward reportee routing, downward confirmation, required task links and capability-driven UI, use [the current change-request handoff](change-request-frontend-handoff.md). The previous specialist workflow is superseded.
+
 Use the endpoint index and exact operation schemas for document definitions, attachment uploads/downloads, change-request creation/commands/messages, and notification actions. These have distinct request shapes; the wizard upload DTO is not a generic upload DTO. Create definitions before adding their later files where the operation requires a definition UUID. Preserve accepted evidence and use the API's reference/history operations instead of mutating historical snapshots.
 
 For binary content endpoints, inspect status before reading the body as a Blob. Failed downloads return normalized JSON errors, not file bytes. Attachment access is authenticated; never construct storage bucket URLs from API IDs.

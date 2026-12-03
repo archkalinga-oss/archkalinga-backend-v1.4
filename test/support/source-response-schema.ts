@@ -21,7 +21,7 @@ const definitions = JSON.parse(
   ),
 ) as Record<string, ResponseSchema>;
 
-/** Validate the source response schema subset used by the task slice, including closed object keys. */
+/** Validate frozen task/source schemas and the deliberately revised request contract, including closed keys. */
 function errors(
   schema: ResponseSchema,
   value: unknown,

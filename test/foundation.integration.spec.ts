@@ -40,7 +40,7 @@ it('migrates exactly 41 explicit application tables plus separate migration book
   const migrations: unknown = await database.source.query(
     'select * from typeorm_migrations',
   );
-  expect(migrations).toHaveLength(13);
+  expect(migrations).toHaveLength(14);
 });
 
 it('keeps schema sync and automatic migrations disabled', () => {

@@ -38,4 +38,10 @@ export class TaskFormResponseSerializer {
   @Expose()
   @Type(() => TaskFormResponseTaskDependenciesItemSerializer)
   taskDependencies!: Array<TaskFormResponseTaskDependenciesItemSerializer>;
+
+  @Expose()
+  relatedChangeRequestId!: null | string;
+
+  @Expose()
+  requiredForResolution!: boolean;
 }

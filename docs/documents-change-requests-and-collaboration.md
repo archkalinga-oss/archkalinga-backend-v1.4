@@ -1,5 +1,7 @@
 # Model, documents, change requests and task collaboration handoff
 
+The change-request specialist/approval behavior described below is historical. The user-approved task-only hierarchy workflow and current integration contract are in [change-request-frontend-handoff.md](change-request-frontend-handoff.md).
+
 ## Implemented behavior and customization
 
 - All 41 source application tables have one TypeORM entity per file, explicit scalar IDs and mapped inherited foreign-key relationships. No implicit many-to-many joins, eager relations or cascades. Entities are registered through `database/entities.ts`; SQL migrations own defaults/constraints/indexes/triggers. Roles use explicit string[] permission contracts; precise decimal/bigint values remain strings at ORM boundaries. `task.description` is recursive JsonValue; use direct SQL or a query builder where TypeORM recursive DeepPartial inference cannot handle it, without suppressing diagnostics.

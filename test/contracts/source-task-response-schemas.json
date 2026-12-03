@@ -3,7 +3,8 @@
     "type": "object",
     "properties": {
       "requestId": {
-        "type": "string"
+        "type": "string",
+        "format": "uuid"
       },
       "revision": {
         "type": "number"
@@ -11,20 +12,29 @@
       "status": {
         "type": "string",
         "enum": [
-          "REJECTED",
-          "APPROVED",
-          "RETURNED_FOR_REVISION",
-          "CANCELLED",
-          "NEW",
-          "UNDER_REVIEW",
-          "ESCALATED"
+          "OPEN",
+          "ESCALATED",
+          "AWAITING_WORK",
+          "RESOLUTION_PROPOSED",
+          "RESOLVED",
+          "CLOSED"
         ]
       },
-      "reviewRound": {
+      "currentResponsibleUserId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "currentLevel": {
         "type": "number"
       }
     },
-    "required": ["requestId", "revision", "status", "reviewRound"],
+    "required": [
+      "requestId",
+      "revision",
+      "status",
+      "currentResponsibleUserId",
+      "currentLevel"
+    ],
     "additionalProperties": false
   },
   "ChangeRequestsController_create": {
@@ -48,16 +58,6 @@
         "items": {
           "type": "object",
           "properties": {
-            "checklistItemId": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
             "id": {
               "type": "string"
             },
@@ -106,19 +106,14 @@
               "type": "string"
             },
             "status": {
-              "type": "string"
-            },
-            "reviewRound": {
-              "type": "number"
-            },
-            "escalatedToUserId": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string"
-                }
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "ESCALATED",
+                "AWAITING_WORK",
+                "RESOLUTION_PROPOSED",
+                "RESOLVED",
+                "CLOSED"
               ]
             },
             "resolution": {
@@ -162,10 +157,47 @@
             "createdAt": {
               "type": "string",
               "format": "date-time"
+            },
+            "route": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": ["taskId", "userId"],
+                "additionalProperties": false
+              }
+            },
+            "currentLevel": {
+              "type": "number"
+            },
+            "currentResponsibleUserId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "closureReason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "workRequired": {
+              "type": "boolean"
             }
           },
           "required": [
-            "checklistItemId",
             "id",
             "projectId",
             "taskId",
@@ -178,14 +210,17 @@
             "timeImpactDays",
             "proposedChanges",
             "status",
-            "reviewRound",
-            "escalatedToUserId",
             "resolution",
             "resolvedByUserId",
             "resolvedAt",
             "revision",
             "updatedAt",
-            "createdAt"
+            "createdAt",
+            "route",
+            "currentLevel",
+            "currentResponsibleUserId",
+            "closureReason",
+            "workRequired"
           ],
           "additionalProperties": false
         }
@@ -213,104 +248,49 @@
           "additionalProperties": false
         }
       },
-      "reviews": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "projectId": {
-              "type": "string"
-            },
-            "changeRequestId": {
-              "type": "string"
-            },
-            "reviewerUserId": {
-              "type": "string"
-            },
-            "reviewRound": {
-              "type": "number"
-            },
-            "decision": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
-            "reason": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
-            "decidedAt": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              ]
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "id",
-            "projectId",
-            "changeRequestId",
-            "reviewerUserId",
-            "reviewRound",
-            "decision",
-            "reason",
-            "decidedAt",
-            "createdAt"
-          ],
-          "additionalProperties": false
-        }
-      },
       "capabilities": {
         "type": "object",
         "properties": {
-          "resolve": {
+          "ESCALATE": {
             "type": "boolean"
           },
-          "reopen": {
+          "PROPOSE_RESOLUTION": {
             "type": "boolean"
           },
-          "review": {
+          "REQUIRE_WORK": {
             "type": "boolean"
           },
-          "escalate": {
+          "PASS_DOWN": {
+            "type": "boolean"
+          },
+          "ACCEPT": {
+            "type": "boolean"
+          },
+          "RETURN": {
+            "type": "boolean"
+          },
+          "CLOSE": {
+            "type": "boolean"
+          },
+          "REOPEN": {
+            "type": "boolean"
+          },
+          "TRANSFER": {
             "type": "boolean"
           }
         },
-        "required": ["resolve", "reopen", "review", "escalate"],
+        "required": [
+          "ESCALATE",
+          "PROPOSE_RESOLUTION",
+          "REQUIRE_WORK",
+          "PASS_DOWN",
+          "ACCEPT",
+          "RETURN",
+          "CLOSE",
+          "REOPEN",
+          "TRANSFER"
+        ],
         "additionalProperties": false
-      },
-      "checklistItemId": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "string"
-          }
-        ]
       },
       "id": {
         "type": "string"
@@ -360,19 +340,14 @@
         "type": "string"
       },
       "status": {
-        "type": "string"
-      },
-      "reviewRound": {
-        "type": "number"
-      },
-      "escalatedToUserId": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "string"
-          }
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "ESCALATED",
+          "AWAITING_WORK",
+          "RESOLUTION_PROPOSED",
+          "RESOLVED",
+          "CLOSED"
         ]
       },
       "resolution": {
@@ -416,13 +391,69 @@
       "createdAt": {
         "type": "string",
         "format": "date-time"
+      },
+      "route": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": ["taskId", "userId"],
+          "additionalProperties": false
+        }
+      },
+      "currentLevel": {
+        "type": "number"
+      },
+      "currentResponsibleUserId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "closureReason": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "linkedTasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "requiredForResolution": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            }
+          },
+          "required": ["taskId", "requiredForResolution", "completed"],
+          "additionalProperties": false
+        }
+      },
+      "workRequired": {
+        "type": "boolean"
       }
     },
     "required": [
       "documents",
-      "reviews",
       "capabilities",
-      "checklistItemId",
       "id",
       "projectId",
       "taskId",
@@ -435,14 +466,18 @@
       "timeImpactDays",
       "proposedChanges",
       "status",
-      "reviewRound",
-      "escalatedToUserId",
       "resolution",
       "resolvedByUserId",
       "resolvedAt",
       "revision",
       "updatedAt",
-      "createdAt"
+      "createdAt",
+      "route",
+      "currentLevel",
+      "currentResponsibleUserId",
+      "closureReason",
+      "linkedTasks",
+      "workRequired"
     ],
     "additionalProperties": false
   },
@@ -3473,6 +3508,284 @@
       "updatedAt",
       "createdAt"
     ],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_messages": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "byteSize": {
+                "type": "number"
+              },
+              "tombstonedAt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "fileName",
+              "contentType",
+              "byteSize",
+              "tombstonedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "changeRequestId": {
+          "type": "string"
+        },
+        "authorUserId": {
+          "type": "string"
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "revision": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "body",
+        "attachments",
+        "id",
+        "projectId",
+        "changeRequestId",
+        "authorUserId",
+        "deletedAt",
+        "revision",
+        "updatedAt",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "ChangeRequestsController_message": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      },
+      "attachmentId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "required": ["messageId", "attachmentId"],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_editMessage": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      },
+      "revision": {
+        "type": "number"
+      }
+    },
+    "required": ["messageId", "revision"],
+    "additionalProperties": false
+  },
+  "ChangeRequestsController_impactMap": {
+    "type": "object",
+    "properties": {
+      "nodes": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "kind", "title"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "null"
+                }
+              },
+              "required": ["id", "kind", "title"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            }
+          },
+          "required": ["from", "to", "relationship"],
+          "additionalProperties": false
+        }
+      },
+      "impact": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "timeDays": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "proposedChanges": {
+            "type": "string"
+          }
+        },
+        "required": ["type", "priority", "cost", "timeDays", "proposedChanges"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["nodes", "edges", "impact"],
+    "additionalProperties": false
+  },
+  "ChangeRequestFilesController_upload": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      },
+      "attachmentId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "required": ["messageId", "attachmentId"],
+    "additionalProperties": false
+  },
+  "ChangeRequestFilesController_multipart": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string"
+      },
+      "attachmentId": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "required": ["messageId", "attachmentId"],
     "additionalProperties": false
   }
 }

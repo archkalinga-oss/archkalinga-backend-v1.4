@@ -1,6 +1,11 @@
 export interface RequestRelationships {
   reportee: boolean;
   assignee: boolean;
-  reviewer: boolean;
-  escalatedReportee: boolean;
+  current?: boolean;
+  atRequester?: boolean;
+  requester?: boolean;
+  canEscalate?: boolean;
+  canReturn?: boolean;
+  canTransfer?: boolean;
+  workComplete?: boolean;
 }

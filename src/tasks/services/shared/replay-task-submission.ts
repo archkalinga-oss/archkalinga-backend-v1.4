@@ -1,3 +1,4 @@
+import { getChangeRequestAccess } from '../../../change-requests/queries/access.js';
 import type { EntityManager } from 'typeorm';
 import type { RequestResultScope } from '../../../common/request-deduplication/interfaces/request-result-scope.js';
 import { findSavedRequestResult } from '../../../common/request-deduplication/saved-request-results.js';
@@ -31,6 +32,18 @@ export async function replayTaskSubmission(
       ),
     );
   }
+  if (
+    retryPayload &&
+    typeof retryPayload === 'object' &&
+    'relatedChangeRequestId' in retryPayload &&
+    typeof retryPayload.relatedChangeRequestId === 'string'
+  )
+    await getChangeRequestAccess(
+      manager,
+      retryScope.projectId,
+      retryPayload.relatedChangeRequestId,
+      retryScope.actorUserId,
+    );
   const savedReceipt = await findSavedRequestResult(
     manager,
     retryScope,

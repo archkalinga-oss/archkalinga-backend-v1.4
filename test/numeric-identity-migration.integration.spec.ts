@@ -77,12 +77,32 @@ it('preserves every original UUID row, relationship and stored JSON through expl
   expect(snapshots.size).toBe(41);
   expect([...snapshots.values()].every((rows) => rows.length > 0)).toBe(true);
   expect(source.entityMetadatas).toHaveLength(41);
-  for (const [table, before] of snapshots)
+  for (const [table, before] of snapshots) {
+    const original =
+      table === 'change_requests'
+        ? before.map((row) => {
+            if (
+              !row ||
+              typeof row !== 'object' ||
+              !('value' in row) ||
+              !row.value ||
+              typeof row.value !== 'object'
+            )
+              throw new Error('INVALID_SNAPSHOT');
+            const value = { ...row.value };
+            Reflect.deleteProperty(value, 'status');
+            return { value };
+          })
+        : before;
     expect(
       await source.query(
-        `select ${table === 'task_assignees' ? "to_jsonb(row) - 'status' - 'revision' - 'decided_at'" : 'to_jsonb(row)'} as value from public.${table === 'checklist_entries' ? 'checklists' : table}_uuid_rows row order by id`,
+        `select ${table === 'task_assignees' ? "to_jsonb(row) - 'status' - 'revision' - 'decided_at'" : table === 'change_requests' ? "to_jsonb(row) - 'status'" : 'to_jsonb(row)'} as value from public.${table === 'checklist_entries' ? 'checklists' : table}_uuid_rows row order by id`,
       ),
-    ).toEqual(before);
+    ).toEqual(original);
+  }
+  expect(
+    await source.query('select status,legacy_status from change_requests'),
+  ).toEqual([{ status: 'OPEN', legacy_status: 'NEW' }]);
   expect(
     await source.query(
       'select status,revision,decided_at from task_assignees_uuid_rows',

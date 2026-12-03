@@ -1,3 +1,4 @@
+import type { ChangeRequest } from '../../change-requests/entities/change-request.entity.js';
 import type { Relation } from 'typeorm';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { NumericEntity } from '../../common/entities/base.entity.js';
@@ -11,6 +12,13 @@ import type { User } from '../../users/entities/user.entity.js';
 /** One mapped row in tasks; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'tasks' })
 export class Task extends NumericEntity {
+  @ManyToOne('ChangeRequest', { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'related_change_request_pkid' })
+  relatedChangeRequest?: Relation<ChangeRequest> | null;
+
+  @Column({ name: 'required_for_resolution', type: 'boolean', default: false })
+  requiredForResolution!: boolean;
+
   @Column({ name: 'title', type: 'text' })
   title!: string;
 

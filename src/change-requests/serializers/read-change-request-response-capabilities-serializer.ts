@@ -4,14 +4,29 @@ import { Exclude, Expose } from 'class-transformer';
 @Exclude()
 export class ReadChangeRequestResponseCapabilitiesSerializer {
   @Expose()
-  resolve!: boolean;
+  ESCALATE!: boolean;
 
   @Expose()
-  reopen!: boolean;
+  PROPOSE_RESOLUTION!: boolean;
 
   @Expose()
-  review!: boolean;
+  REQUIRE_WORK!: boolean;
 
   @Expose()
-  escalate!: boolean;
+  PASS_DOWN!: boolean;
+
+  @Expose()
+  ACCEPT!: boolean;
+
+  @Expose()
+  RETURN!: boolean;
+
+  @Expose()
+  CLOSE!: boolean;
+
+  @Expose()
+  REOPEN!: boolean;
+
+  @Expose()
+  TRANSFER!: boolean;
 }

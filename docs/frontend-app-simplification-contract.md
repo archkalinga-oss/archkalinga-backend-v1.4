@@ -154,7 +154,7 @@ Reuse document rows, definition editing, version history and content access comp
 
 ### Change requests
 
-Offer change requests as a separate, task-linked workflow during execution. Preserve their specialist review, reportee resolution, discussion, attachments and decision history. Do not add an initial change-request section to task creation, and do not interpret task Save as a change-request decision. Any stricter UI eligibility rule about when execution has “started” needs an explicit backend capability or agreed rule; do not infer it from elapsed calendar time.
+Offer change requests as a separate, task-linked workflow during execution. Use the task-only, upward reportee routing and downward requester-confirmation workflow in [the change-request handoff](change-request-frontend-handoff.md), retaining discussion, attachments and decision history. Task creation may optionally link required or contextual work to an existing request. Do not add an initial change-request section to task creation, and do not interpret task Save as a change-request decision. Any stricter UI eligibility rule about when execution has “started” needs an explicit backend capability or agreed rule; do not infer it from elapsed calendar time.
 
 ### Board, trees, dependencies and schedule
 

@@ -1,3 +1,4 @@
+import type { RequestRouteLevel } from '../interfaces/request-route-level.js';
 import { NumericEntity } from '../../common/entities/base.entity.js';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import type { Relation } from 'typeorm';
@@ -9,6 +10,18 @@ import type { User } from '../../users/entities/user.entity.js';
 /** One mapped row in change_requests; reviewed SQL migrations own constraints and defaults. */
 @Entity({ name: 'change_requests' })
 export class ChangeRequest extends NumericEntity {
+  @Column({ name: 'work_required', type: 'boolean', default: false })
+  workRequired!: boolean;
+
+  @Column({ name: 'route', type: 'jsonb', default: () => "'[]'::jsonb" })
+  route!: RequestRouteLevel[];
+
+  @Column({ name: 'current_level', type: 'integer', default: 0 })
+  currentLevel!: number;
+
+  @Column({ name: 'closure_reason', type: 'text', nullable: true })
+  closureReason!: string | null;
+
   @Column({ name: 'title', type: 'text' })
   title!: string;
 
@@ -42,7 +55,7 @@ export class ChangeRequest extends NumericEntity {
   @Column({ name: 'proposed_changes', type: 'text' })
   proposedChanges!: string;
 
-  @Column({ name: 'status', type: 'text', default: () => "'NEW'" })
+  @Column({ name: 'status', type: 'text', default: () => "'OPEN'" })
   status!: string;
 
   @Column({ name: 'review_round', type: 'integer', default: () => '1' })

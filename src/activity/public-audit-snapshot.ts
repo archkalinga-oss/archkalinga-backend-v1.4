@@ -68,6 +68,7 @@ export function publicAuditSnapshot(
 }
 
 const metadataFields = [
+  'recipientUserId',
   'revisionId',
   'dependencyId',
   'reason',

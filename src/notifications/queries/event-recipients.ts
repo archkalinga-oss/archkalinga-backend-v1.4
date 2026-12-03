@@ -1,3 +1,4 @@
+import { requestRecipients } from './request-recipients.js';
 import type { EntityManager } from 'typeorm';
 import { queryRows } from '../../database/query.js';
 import type { DeliveryEvent } from '../interfaces/delivery-event.js';
@@ -87,65 +88,7 @@ export async function eventRecipients(
       )
     ).map((row) => row.id);
   } else if (event.event_type.startsWith('CHANGE_REQUEST_')) {
-    const rows = await queryRows<{ id: string }>(
-      manager,
-      `select cr.id from change_requests_uuid_rows cr where cr.id=case when $2='CHANGE_REQUEST_MESSAGE' then (select change_request_id from change_request_thread_messages_uuid_rows where id=$1) else $1::uuid end`,
-      [event.resource_id, event.resource_type],
-    );
-    const requestId = rows[0]?.id;
-    if (!requestId) return [];
-    const request = (
-      await queryRows<{
-        created_by_user_id: string;
-        escalated_to_user_id: string | null;
-        reportee_user_id: string;
-        review_round: number;
-      }>(
-        manager,
-        'select cr.*,t.reportee_user_id from change_requests_uuid_rows cr join tasks_uuid_rows t on t.id=cr.task_id where cr.id=$1',
-        [requestId],
-      )
-    )[0];
-    if (!request) return [];
-    const reviewers = (
-      await queryRows<{ id: string }>(
-        manager,
-        'select reviewer_user_id as id from change_request_reviews_uuid_rows where change_request_id=$1 and review_round=$2 and decision is null',
-        [requestId, request.review_round],
-      )
-    ).map((row) => row.id);
-    switch (event.event_type) {
-      case 'CHANGE_REQUEST_ESCALATE':
-        ids = request.escalated_to_user_id
-          ? [request.escalated_to_user_id]
-          : [];
-        break;
-      case 'CHANGE_REQUEST_ASSIGN_REVIEWER':
-      case 'CHANGE_REQUEST_SUBMIT_REVISION':
-      case 'CHANGE_REQUEST_REOPEN':
-        ids = reviewers.length ? reviewers : [request.reportee_user_id];
-        break;
-      case 'CHANGE_REQUEST_RETURN':
-      case 'CHANGE_REQUEST_RESOLVE':
-        ids = [request.created_by_user_id];
-        break;
-      case 'CHANGE_REQUEST_MESSAGE_ADDED':
-        ids = [
-          request.created_by_user_id,
-          request.reportee_user_id,
-          ...reviewers,
-          ...(
-            await queryRows<{ id: string }>(
-              manager,
-              'select distinct author_user_id as id from change_request_thread_messages_uuid_rows where change_request_id=$1 and deleted_at is null',
-              [requestId],
-            )
-          ).map((row) => row.id),
-        ];
-        break;
-      default:
-        ids = [request.reportee_user_id];
-    }
+    ids = await requestRecipients(manager, event);
   }
   return [...new Set(ids)].filter((id) => id !== event.actor_user_id);
 }

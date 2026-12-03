@@ -1,3 +1,4 @@
+import { linkResolutionTask } from '../../../change-requests/services/link-resolution-task.js';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import type { TaskSubmissionDto } from '../../dtos/tasks/task-submission.dto.js';
 import { mapCreatedChecklistIds } from '../../helpers/tasks/map-created-checklist-ids.js';
@@ -35,6 +36,13 @@ export async function persistTaskFormCreation(
         actorUserId,
         createTaskDto,
       );
+  await linkResolutionTask(
+    manager,
+    projectId,
+    taskId,
+    actorUserId,
+    createTaskDto,
+  );
   await saveTaskDefinitionFields(
     manager,
     projectId,

@@ -121,7 +121,8 @@ it('retains read-only projections and deferred workflow enforcement', async () =
   ).rejects.toMatchObject({ code: '23514' });
 });
 
-it('reverses and reapplies app-wide offers, consent and the rename without changing populated rows or trigger behavior', async () => {
+it('reverses and reapplies untouched routing, app-wide offers, consent and the rename without changing populated rows or trigger behavior', async () => {
+  await source.undoLastMigration({ transaction: 'all' });
   await source.undoLastMigration({ transaction: 'all' });
   await source.undoLastMigration({ transaction: 'all' });
   await source.undoLastMigration({ transaction: 'all' });

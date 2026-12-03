@@ -266,7 +266,6 @@ it('preserves source response contracts across compiled HTTP create, read, submi
       reason: 'Required adjustment',
       impactType: 'SCOPE',
       proposedChanges: 'Revise design',
-      checklistItemId: entryId,
       documentIds: [documentId],
       idempotencyKey: randomUUID(),
     })
@@ -285,9 +284,8 @@ it('preserves source response contracts across compiled HTTP create, read, submi
     .expect(200);
   assertSourceResponse('ChangeRequestsController_list', requestList.body);
   for (const [index, step] of [
-    { action: 'ASSIGN_REVIEWER', reviewerUserId: user },
-    { action: 'REVIEW', decision: 'APPROVED' },
-    { action: 'RESOLVE', decision: 'APPROVED' },
+    { action: 'PROPOSE_RESOLUTION' },
+    { action: 'ACCEPT' },
   ].entries()) {
     const changed = await request(app.getHttpServer())
       .post(`${requestPath}/commands`)

@@ -1,3 +1,4 @@
+import { Task } from '../../entities/task.entity.js';
 import { In, IsNull, type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { TaskDocument } from '../../../documents/entities/task-document.entity.js';
@@ -69,7 +70,21 @@ export async function readTaskForm(
       requireFound(source.task).id,
       userId,
     );
+  const link = requireFound(
+    await manager.findOne(Task, {
+      where: { id: taskId, project: { id: projectId } },
+      relations: { relatedChangeRequest: true },
+      select: {
+        pkid: true,
+        id: true,
+        requiredForResolution: true,
+        relatedChangeRequest: { pkid: true, id: true },
+      },
+    }),
+  );
   return {
+    relatedChangeRequestId: link.relatedChangeRequest?.id ?? null,
+    requiredForResolution: link.requiredForResolution,
     taskId,
     expectedRevision: taskDetails.revision,
     ...(source

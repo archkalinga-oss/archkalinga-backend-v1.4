@@ -6,15 +6,10 @@ import type { EntityManager } from 'typeorm';
 import { isolatedDatabase } from './support/isolated-database.js';
 import { createChangeRequest } from '../src/change-requests/services/create-change-request.js';
 import { applyChangeRequestAction } from '../src/change-requests/services/apply-change-request-action.js';
-import {
-  getChangeRequest,
-  listChangeRequests,
-  listChangeRequestMessages,
-} from '../src/change-requests/queries/change-request-queries.js';
+import { getChangeRequest } from '../src/change-requests/queries/change-request-queries.js';
 import {
   CreateChangeRequestDto,
   ChangeRequestActionDto,
-  ChangeRequestListDto,
 } from '../src/change-requests/dtos/change-request.dto.js';
 import { lockProject } from '../src/database/query.js';
 
@@ -107,7 +102,6 @@ const createInput = (key = randomUUID()) =>
     reason: 'Reason',
     impactType: 'SCOPE',
     proposedChanges: 'Adjust scope',
-    checklistItemId: entry,
     idempotencyKey: key,
   });
 
@@ -166,275 +160,121 @@ it('rejects outsiders/invalid links atomically and deduplicates concurrent creat
   ).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
 });
 
-it('keeps specialists within assigned authority and preserves prior round decisions without executing work', async () => {
+it('allows only the responsible reportee to propose, then requires requester acceptance', async () => {
   const { requestId } = await create();
   await expect(
-    run((manager) => getChangeRequest(manager, project, requestId, specialist)),
+    run((m) => getChangeRequest(m, project, requestId, specialist)),
   ).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  await run((manager) =>
+  await run((m) =>
     applyChangeRequestAction(
-      manager,
+      m,
       project,
       requestId,
       user,
-      action('ASSIGN_REVIEWER', 1, { reviewerUserId: specialist }),
+      action('PROPOSE_RESOLUTION', 1),
     ),
   );
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      specialist,
-      action('REVIEW', 2, { decision: 'APPROVED' }),
-    ),
+  const proposed = await run((m) =>
+    getChangeRequest(m, project, requestId, user),
   );
-  await expect(
-    run((manager) =>
-      applyChangeRequestAction(
-        manager,
-        project,
-        requestId,
-        specialist,
-        action('RESOLVE', 3, { decision: 'APPROVED' }),
-      ),
-    ),
-  ).rejects.toMatchObject({ code: 'REQUEST_REPORTEE_REQUIRED' });
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      user,
-      action('RESOLVE', 3, { decision: 'RETURNED_FOR_REVISION' }),
-    ),
+  expect(proposed.status).toBe('RESOLUTION_PROPOSED');
+  expect(proposed.currentLevel).toBe(-1);
+  await run((m) =>
+    applyChangeRequestAction(m, project, requestId, user, action('ACCEPT', 2)),
   );
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      user,
-      action('SUBMIT_REVISION', 4, { proposedChanges: 'Revised scope' }),
-    ),
-  );
-  const history = await run((manager) =>
-    getChangeRequest(manager, project, requestId, user),
-  );
-  expect(history.reviewRound).toBe(2);
-  expect(history.reviews.map((review) => review.decision)).toEqual([
-    'APPROVED',
-    null,
-  ]);
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      user,
-      action('RESOLVE', 5, { decision: 'APPROVED' }),
-    ),
-  );
-  const entries: unknown = await database.source.query(
-    'select effective_stage from checklists_uuid_rows where id=$1',
+  expect(
+    (await run((m) => getChangeRequest(m, project, requestId, user))).status,
+  ).toBe('RESOLVED');
+  const rows = await database.source.query(
+    'select effective_stage from checklists where id=$1',
     [entry],
   );
-  expect(entries).toEqual([{ effective_stage: 'TODO' }]);
-  expect(
-    await database.source.query(
-      'select id from checklist_submissions_uuid_rows',
-    ),
-  ).toHaveLength(0);
+  expect(rows[0].effective_stage).toBe('TODO');
 });
 
-it('serializes concurrent final decisions and authorizes before replay, with root escalation rolling back', async () => {
+it('serializes conflicting decisions and commits history/results/delivery exactly once', async () => {
   const { requestId } = await create();
-  const root = action('ESCALATE', 1);
-  await expect(
-    run((manager) =>
-      applyChangeRequestAction(manager, project, requestId, user, root),
-    ),
-  ).rejects.toMatchObject({ code: 'ROOT_REQUEST_CANNOT_ESCALATE' });
-  expect(
-    (
-      await run((manager) =>
-        getChangeRequest(manager, project, requestId, user),
-      )
-    ).revision,
-  ).toBe(1);
-  const decisions = [
-    action('RESOLVE', 1, { decision: 'APPROVED' }),
-    action('RESOLVE', 1, { decision: 'REJECTED' }),
-  ];
-  const results = await Promise.allSettled(
-    decisions.map((input) =>
-      run((manager) =>
-        applyChangeRequestAction(manager, project, requestId, user, input),
+  const results = await Promise.allSettled([
+    run((m) =>
+      applyChangeRequestAction(
+        m,
+        project,
+        requestId,
+        user,
+        action('PROPOSE_RESOLUTION', 1),
       ),
     ),
+    run((m) =>
+      applyChangeRequestAction(m, project, requestId, user, action('CLOSE', 1)),
+    ),
+  ]);
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
+  const events = await database.source.query(
+    "select id from audit_events where resource_id=$1 and event_type in ('CHANGE_REQUEST_PROPOSE_RESOLUTION','CHANGE_REQUEST_CLOSE')",
+    [requestId],
   );
+  expect(events).toHaveLength(1);
   expect(
-    results.filter((result) => result.status === 'fulfilled'),
+    await database.source.query('select id from event_deliveries where id=$1', [
+      events[0].id,
+    ]),
   ).toHaveLength(1);
-  expect(results.filter((result) => result.status === 'rejected')).toHaveLength(
-    1,
-  );
-  const winner =
-    decisions[results.findIndex((result) => result.status === 'fulfilled')]!;
-  await expect(
-    run((manager) =>
-      applyChangeRequestAction(manager, project, requestId, user, winner),
-    ),
-  ).resolves.toBeDefined();
-  await database.source.query(
-    'update project_memberships set active=false where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)',
-    [project, user],
-  );
-  await expect(
-    run((manager) =>
-      applyChangeRequestAction(manager, project, requestId, user, winner),
-    ),
-  ).rejects.toMatchObject({ code: 'NOT_FOUND' });
 });
 
-it('locks copied reviewer identities before the project to avoid offboarding deadlocks', async () => {
-  await database.source.query(
-    'update project_memberships set active=true where project_pkid=(select pkid from projects where id=$1) and user_pkid=(select pkid from users where id=$2)',
-    [project, user],
-  );
+it('comments preserve status, root escalation rolls back, and retries recheck membership', async () => {
   const { requestId } = await create();
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      user,
-      action('ASSIGN_REVIEWER', 1, { reviewerUserId: specialist }),
+  const input = action('CLOSE', 1);
+  await expect(
+    run((m) =>
+      applyChangeRequestAction(
+        m,
+        project,
+        requestId,
+        user,
+        action('ESCALATE', 1),
+      ),
     ),
-  );
-  await run((manager) =>
-    applyChangeRequestAction(
-      manager,
-      project,
-      requestId,
-      user,
-      action('RESOLVE', 2, { decision: 'APPROVED' }),
-    ),
-  );
-  const { Database } = await import('../src/database/database.js');
-  const { ChangeRequestsService } =
-    await import('../src/change-requests/services/change-requests.service.js');
-  const { lockIdentity } = await import('../src/database/locks.js');
-  class TestDatabase extends Database {
-    override readonly dataSource = database.source;
-  }
-  const service = new ChangeRequestsService(new TestDatabase());
-  const offboarding = database.source.createQueryRunner();
-  await offboarding.connect();
-  await offboarding.startTransaction();
-  await lockIdentity(offboarding.manager, specialist);
-  const request = service.action(user, project, requestId, action('REOPEN', 3));
-  const settled = request.then(
-    (value) => ({ ok: true as const, value }),
-    (error) => ({ ok: false as const, error }),
-  );
-  try {
-    let waiting = false;
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const rows = (await database.source.query(
-        'select exists(select 1 from pg_locks where not granted) as waiting',
-      )) as { waiting: boolean }[];
-      if (rows[0]?.waiting) {
-        waiting = true;
-        break;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    expect(waiting).toBe(true);
-    await offboarding.manager.query("set local lock_timeout='500ms'");
-    await lockProject(offboarding.manager, project);
-    await offboarding.commitTransaction();
-  } finally {
-    if (offboarding.isTransactionActive)
-      await offboarding.rollbackTransaction();
-    await offboarding.release();
-  }
-  const outcome = await settled;
-  if (!outcome.ok) throw outcome.error;
-  expect(
-    (
-      await run((manager) =>
-        getChangeRequest(manager, project, requestId, user),
-      )
-    ).reviewRound,
-  ).toBe(2);
-});
-
-it('selects UUID relations for paginated requests and batched message attachments without private fields', async () => {
-  const request = await create();
-  const first = await run((manager) =>
-    addChangeRequestMessage(manager, project, request.requestId, user, {
-      body: 'First relation message',
+  ).rejects.toMatchObject({ code: 'REQUEST_ACTION_FORBIDDEN' });
+  await run((m) =>
+    addChangeRequestMessage(m, project, requestId, user, {
+      body: 'Clarification',
       expectedRevision: 1,
       idempotencyKey: randomUUID(),
     }),
   );
-  await run((manager) =>
-    addChangeRequestMessage(
-      manager,
-      project,
-      request.requestId,
-      user,
-      {
-        body: 'Second relation message',
-        expectedRevision: 1,
-        idempotencyKey: randomUUID(),
-      },
-      {
-        storageKey: 'isolated/relation-message',
-        fileName: 'note.txt',
-        contentType: 'text/plain',
-        byteSize: 4,
-        sha256: 'fixture',
-      },
-    ),
-  );
-  const messages = await run((manager) =>
-    listChangeRequestMessages(
-      manager,
-      project,
-      request.requestId,
-      user,
-      new ChangeRequestListDto(),
-    ),
-  );
-  expect(messages).toHaveLength(2);
-  expect(messages[0]).toMatchObject({
-    projectId: project,
-    changeRequestId: request.requestId,
-    authorUserId: user,
-  });
-  expect(messages.flatMap((message) => message.attachments)).toEqual([
-    expect.objectContaining({
-      fileName: 'note.txt',
-      byteSize: 4,
-      tombstonedAt: null,
-    }),
-  ]);
-  const page = await run((manager) =>
-    listChangeRequests(manager, project, user, new ChangeRequestListDto()),
-  );
   expect(
-    page.items.find((item) => item.id === request.requestId),
-  ).toMatchObject({
-    projectId: project,
-    taskId: task,
-    createdByUserId: user,
-    escalatedToUserId: null,
-    resolvedByUserId: null,
-  });
-  expect(first.replayed).toBe(false);
-  expect(JSON.stringify({ page, messages })).not.toMatch(
-    /pkid|passwordHash|tokenHash|storageKey/,
+    (await run((m) => getChangeRequest(m, project, requestId, user))).status,
+  ).toBe('OPEN');
+  await run((m) =>
+    applyChangeRequestAction(m, project, requestId, user, input),
   );
+  await run((m) =>
+    applyChangeRequestAction(m, project, requestId, user, input),
+  );
+  await database.source.query(
+    'update project_memberships set active=false where user_pkid=(select pkid from users where id=$1)',
+    [user],
+  );
+  try {
+    await expect(
+      run((m) => applyChangeRequestAction(m, project, requestId, user, input)),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  } finally {
+    await database.source.query(
+      'update project_memberships set active=true where user_pkid=(select pkid from users where id=$1)',
+      [user],
+    );
+  }
+});
+
+it('refuses rollback that would discard new workflow decisions and task links', async () => {
+  await expect(
+    database.source.undoLastMigration({ transaction: 'all' }),
+  ).rejects.toThrow('CHANGE_REQUEST_ROUTING_ROLLBACK_REQUIRES_REVIEW');
+  expect(
+    await database.source.query(
+      'select count(*)::int count from change_requests',
+    ),
+  ).toEqual([{ count: 4 }]);
 });

@@ -1,6 +1,6 @@
+import { requestVisibilitySql } from './request-visibility-sql.js';
 import { changeRequestRead } from './relation-reads.js';
 import { changeRequestDocumentRead } from './relation-reads.js';
-import { changeRequestReviewRead } from './relation-reads.js';
 import { changeRequestThreadMessageRead } from './relation-reads.js';
 import { requireFound } from '../../common/errors/domain-error.js';
 import { resolveProject } from '../../projects/queries/resolve-project.js';
@@ -8,7 +8,6 @@ import { resolveUser } from '../../users/queries/resolve-user.js';
 import { In, type EntityManager } from 'typeorm';
 import { ChangeRequest } from '../entities/change-request.entity.js';
 import { ChangeRequestDocument } from '../entities/change-request-document.entity.js';
-import { ChangeRequestReview } from '../entities/change-request-review.entity.js';
 import { ChangeRequestThreadMessage } from '../entities/change-request-thread-message.entity.js';
 import { ChangeRequestMessageAttachment } from '../entities/change-request-message-attachment.entity.js';
 import { getChangeRequestAccess, requestResponse } from './access.js';
@@ -31,12 +30,6 @@ export async function getChangeRequest(
     where: { changeRequest: { id: id } },
     select: { document: { id: true } },
   });
-  const reviews = await manager.find(ChangeRequestReview, {
-    ...changeRequestReviewRead,
-
-    where: { changeRequest: { id: id } },
-    order: { reviewRound: 'ASC', createdAt: 'ASC' },
-  });
   const status = access.request.status as RequestStatus;
   const actor = access.relationships;
   return {
@@ -44,25 +37,22 @@ export async function getChangeRequest(
     documents: documents.map((row) => ({
       documentId: requireFound(row.document).id,
     })),
-    reviews: reviews.map((review) => ({
-      id: review.id,
-      projectId: requireFound(review.project).id,
-      changeRequestId: requireFound(review.changeRequest).id,
-      reviewerUserId: requireFound(review.reviewer).id,
-      reviewRound: review.reviewRound,
-      decision: review.decision,
-      reason: review.reason,
-      decidedAt: review.decidedAt,
-      createdAt: review.createdAt,
-    })),
-    capabilities: {
-      resolve: canApplyRequestAction(status, 'RESOLVE', actor, 'APPROVED'),
-      reopen: canApplyRequestAction(status, 'REOPEN', actor),
-      review: canApplyRequestAction(status, 'REVIEW', actor),
-      escalate:
-        Boolean(access.parent) &&
-        canApplyRequestAction(status, 'ESCALATE', actor),
-    },
+    linkedTasks: access.work,
+    capabilities: Object.fromEntries(
+      (
+        [
+          'ESCALATE',
+          'PROPOSE_RESOLUTION',
+          'REQUIRE_WORK',
+          'PASS_DOWN',
+          'ACCEPT',
+          'RETURN',
+          'CLOSE',
+          'REOPEN',
+          'TRANSFER',
+        ] as const
+      ).map((action) => [action, canApplyRequestAction(status, action, actor)]),
+    ),
   };
 }
 
@@ -79,13 +69,7 @@ export async function listChangeRequests(
     .createQueryBuilder(ChangeRequest, 'request')
     .setFindOptions(changeRequestRead)
     .where('request.project_pkid=:projectPkid', { projectPkid: project.pkid })
-    .andWhere(
-      `exists(select 1 from tasks task where task.pkid=request.task_pkid and task.deleted_at is null and(
- task.reportee_user_pkid=:userPkid or exists(select 1 from task_assignees a where a.status='ACCEPTED' and a.task_pkid=task.pkid and a.user_pkid=:userPkid)
- or exists(select 1 from change_request_reviews review where review.change_request_pkid=request.pkid and review.review_round=request.review_round and review.reviewer_user_pkid=:userPkid)
- or(request.escalated_to_user_pkid is not null and exists(select 1 from tasks parent where parent.pkid=task.parent_task_pkid and parent.deleted_at is null and parent.reportee_user_pkid=:userPkid))))`,
-      { userPkid: user.pkid },
-    );
+    .andWhere(requestVisibilitySql, { userPkid: user.pkid, userId });
   if (input.taskId)
     query.andWhere(
       'request.task_pkid=(select pkid from tasks where id=:taskId and project_pkid=:projectPkid)',
@@ -189,9 +173,6 @@ export async function getChangeRequestImpactMap(
       kind: 'document',
       title: null,
     })),
-    ...(request.checklistItemId
-      ? [{ id: request.checklistItemId, kind: 'checklist', title: null }]
-      : []),
   ];
   return {
     nodes,

@@ -1,36 +1,34 @@
 import type { EntityManager } from 'typeorm';
-import { queryRows } from '../../database/query.js';
+import { ChangeRequest } from '../entities/change-request.entity.js';
+import { changeRequestRead } from './relation-reads.js';
+import { routeTask } from './request-route.js';
 import type { ChangeRequestActionDto } from '../dtos/change-request.dto.js';
 
-/** Resolve affected people without taking locks; recheck after acquiring the project lock. */
+/** Discover every route identity before project locking; service rechecks after locking. */
 export async function actionLockTargets(
   manager: EntityManager,
   projectId: string,
   requestId: string,
-  input: ChangeRequestActionDto,
+  _input: ChangeRequestActionDto,
 ): Promise<string[]> {
-  if (input.action === 'ASSIGN_REVIEWER')
-    return input.reviewerUserId ? [input.reviewerUserId] : [];
-  if (input.action === 'REOPEN' || input.action === 'SUBMIT_REVISION') {
-    const reviewers = await queryRows<{ userId: string }>(
-      manager,
-      `select review.reviewer_user_id as "userId" from change_request_reviews_uuid_rows review
-  join change_requests_uuid_rows request on request.id=review.change_request_id and request.review_round=review.review_round
-  where request.id=$1 and request.project_id=$2`,
-      [requestId, projectId],
-    );
-    return reviewers.map((reviewer) => reviewer.userId);
+  const request = await manager.findOne(ChangeRequest, {
+    ...changeRequestRead,
+    where: { id: requestId, project: { id: projectId } },
+  });
+  if (!request) return [];
+  const targets = request.route.map((entry) => entry.userId);
+  if (request.createdBy) targets.push(request.createdBy.id);
+  for (const level of request.route) {
+    const task = await routeTask(manager, projectId, level.taskId);
+    if (task.reportee) targets.push(task.reportee.id);
   }
-  if (input.action === 'ESCALATE') {
-    const parent = await queryRows<{ userId: string }>(
-      manager,
-      `select parent.reportee_user_id as "userId" from change_requests_uuid_rows request
-  join tasks_uuid_rows task on task.id=request.task_id and task.project_id=request.project_id
-  join tasks_uuid_rows parent on parent.id=task.parent_task_id and parent.project_id=task.project_id and parent.deleted_at is null
-  where request.id=$1 and request.project_id=$2`,
-      [requestId, projectId],
-    );
-    return parent.map((row) => row.userId);
+  const level = request.route[request.currentLevel];
+  if (level) {
+    const task = await routeTask(manager, projectId, level.taskId);
+    if (task.parentTask) {
+      const parent = await routeTask(manager, projectId, task.parentTask.id);
+      if (parent.reportee) targets.push(parent.reportee.id);
+    }
   }
-  return [];
+  return [...new Set(targets)];
 }

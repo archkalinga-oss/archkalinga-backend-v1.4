@@ -3,98 +3,126 @@ import { DomainError } from '../../common/errors/domain-error.js';
 import type { RequestRelationships } from '../interfaces/request-relationships.js';
 
 export type RequestStatus =
-  | 'NEW'
-  | 'UNDER_REVIEW'
+  | 'OPEN'
   | 'ESCALATED'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'RETURNED_FOR_REVISION'
-  | 'CANCELLED';
+  | 'AWAITING_WORK'
+  | 'RESOLUTION_PROPOSED'
+  | 'RESOLVED'
+  | 'CLOSED';
 
 export type RequestAction =
-  | 'ASSIGN_REVIEWER'
-  | 'REVIEW'
-  | 'RESOLVE'
-  | 'REOPEN'
   | 'ESCALATE'
-  | 'SUBMIT_REVISION';
+  | 'PROPOSE_RESOLUTION'
+  | 'REQUIRE_WORK'
+  | 'PASS_DOWN'
+  | 'ACCEPT'
+  | 'RETURN'
+  | 'CLOSE'
+  | 'REOPEN'
+  | 'TRANSFER';
 
-type Context = { actor: RequestRelationships; decision?: RequestStatus };
+type Context = { actor: RequestRelationships };
 
 type Event = { type: RequestAction };
 
-const resolveTransitions = (
-  ['APPROVED', 'REJECTED', 'RETURNED_FOR_REVISION', 'CANCELLED'] as const
-).map((status) => ({
-  target: status,
-  guard: ({ context }: { context: Context }) =>
-    context.actor.reportee && context.decision === status,
-}));
+const current = ({ context }: { context: Context }) =>
+  Boolean(context.actor.current && !context.actor.atRequester);
 
-const participant = ({ context }: { context: Context }) =>
-  context.actor.reportee || context.actor.assignee;
+const workComplete = ({ context }: { context: Context }) =>
+  Boolean(
+    context.actor.current &&
+    !context.actor.atRequester &&
+    context.actor.workComplete,
+  );
 
-const reportee = ({ context }: { context: Context }) => context.actor.reportee;
-
-const reviewer = ({ context }: { context: Context }) => context.actor.reviewer;
+const shared = {
+  ESCALATE: {
+    target: 'ESCALATED',
+    guard: ({ context }: { context: Context }) =>
+      Boolean(context.actor.current && context.actor.canEscalate),
+  },
+  PROPOSE_RESOLUTION: { target: 'RESOLUTION_PROPOSED', guard: workComplete },
+  REQUIRE_WORK: { target: 'AWAITING_WORK', guard: current },
+  CLOSE: { target: 'CLOSED', guard: current },
+  TRANSFER: {
+    guard: ({ context }: { context: Context }) =>
+      Boolean(context.actor.canTransfer),
+  },
+};
 
 const workflow = createMachine({
   types: {} as { context: Context; events: Event },
   id: 'changeRequest',
-  initial: 'NEW',
+  initial: 'OPEN',
   context: {
     actor: {
       reportee: false,
       assignee: false,
-      reviewer: false,
-      escalatedReportee: false,
     },
   },
   states: {
-    NEW: {
-      on: {
-        ASSIGN_REVIEWER: { target: 'UNDER_REVIEW', guard: reportee },
-        RESOLVE: resolveTransitions,
-        ESCALATE: { target: 'ESCALATED', guard: participant },
-      },
-    },
-    UNDER_REVIEW: {
-      on: {
-        ASSIGN_REVIEWER: { target: 'UNDER_REVIEW', guard: reportee },
-        REVIEW: { target: 'UNDER_REVIEW', guard: reviewer },
-        RESOLVE: resolveTransitions,
-        ESCALATE: { target: 'ESCALATED', guard: participant },
-      },
+    OPEN: {
+      on: { ...shared, TRANSFER: { ...shared.TRANSFER, target: 'OPEN' } },
     },
     ESCALATED: {
+      on: { ...shared, TRANSFER: { ...shared.TRANSFER, target: 'ESCALATED' } },
+    },
+    AWAITING_WORK: {
       on: {
-        ASSIGN_REVIEWER: { target: 'ESCALATED', guard: reportee },
-        REVIEW: { target: 'ESCALATED', guard: reviewer },
-        RESOLVE: resolveTransitions,
-        ESCALATE: { target: 'ESCALATED', guard: participant },
+        ...shared,
+        TRANSFER: { ...shared.TRANSFER, target: 'AWAITING_WORK' },
       },
     },
-    RETURNED_FOR_REVISION: {
+    RESOLUTION_PROPOSED: {
       on: {
-        SUBMIT_REVISION: { target: 'UNDER_REVIEW', guard: participant },
-        RESOLVE: resolveTransitions,
+        REQUIRE_WORK: shared.REQUIRE_WORK,
+        CLOSE: shared.CLOSE,
+        PASS_DOWN: { target: 'RESOLUTION_PROPOSED', guard: workComplete },
+        ACCEPT: {
+          target: 'RESOLVED',
+          guard: ({ context }) =>
+            Boolean(
+              context.actor.current &&
+              context.actor.atRequester &&
+              context.actor.requester &&
+              context.actor.workComplete,
+            ),
+        },
+        RETURN: {
+          target: 'ESCALATED',
+          guard: ({ context }) =>
+            Boolean(context.actor.current && context.actor.canReturn),
+        },
+        TRANSFER: { ...shared.TRANSFER, target: 'RESOLUTION_PROPOSED' },
       },
     },
-    APPROVED: { on: { REOPEN: { target: 'UNDER_REVIEW', guard: reportee } } },
-    REJECTED: { on: { REOPEN: { target: 'UNDER_REVIEW', guard: reportee } } },
-    CANCELLED: { on: { REOPEN: { target: 'UNDER_REVIEW', guard: reportee } } },
+    RESOLVED: {
+      on: {
+        REOPEN: {
+          target: 'OPEN',
+          guard: ({ context }) => Boolean(context.actor.requester),
+        },
+      },
+    },
+    CLOSED: {
+      on: {
+        REOPEN: {
+          target: 'OPEN',
+          guard: ({ context }) => Boolean(context.actor.requester),
+        },
+      },
+    },
   },
 });
 
 export const isFinalRequestStatus = (status: string): boolean =>
-  ['APPROVED', 'REJECTED', 'CANCELLED'].includes(status);
+  ['RESOLVED', 'CLOSED'].includes(status);
 
 export function canReadRequest(actor: RequestRelationships): boolean {
   return (
     actor.reportee ||
     actor.assignee ||
-    actor.reviewer ||
-    actor.escalatedReportee
+    Boolean(actor.requester || actor.canTransfer)
   );
 }
 
@@ -102,10 +130,9 @@ export function canApplyRequestAction(
   status: RequestStatus,
   action: RequestAction,
   actor: RequestRelationships,
-  decision?: RequestStatus,
 ): boolean {
   return workflow
-    .resolveState({ value: status, context: { actor, decision } })
+    .resolveState({ value: status, context: { actor } })
     .can({ type: action });
 }
 
@@ -113,37 +140,13 @@ export function transitionChangeRequest(
   status: RequestStatus,
   action: RequestAction,
   actor: RequestRelationships,
-  decision?: RequestStatus,
 ): RequestStatus {
   if (!canReadRequest(actor)) throw new DomainError('NOT_FOUND', 404);
-  if (!canApplyRequestAction(status, action, actor, decision)) {
-    if (
-      ['ASSIGN_REVIEWER', 'RESOLVE', 'REOPEN'].includes(action) &&
-      !actor.reportee
-    )
-      throw new DomainError('REQUEST_REPORTEE_REQUIRED', 403);
-    if (action === 'REVIEW' && !actor.reviewer)
-      throw new DomainError('ASSIGNED_REVIEWER_REQUIRED', 403);
-    if (
-      ['ESCALATE', 'SUBMIT_REVISION'].includes(action) &&
-      !actor.reportee &&
-      !actor.assignee
-    )
-      throw new DomainError('TASK_PARTICIPANT_REQUIRED', 403);
-    if (isFinalRequestStatus(status))
-      throw new DomainError('REOPEN_REQUEST_FIRST');
-    if (action === 'REOPEN') throw new DomainError('REQUEST_NOT_FINAL');
-    if (action === 'REVIEW') throw new DomainError('REQUEST_NOT_UNDER_REVIEW');
-    if (action === 'SUBMIT_REVISION')
-      throw new DomainError('REQUEST_NOT_RETURNED');
-    if (status === 'RETURNED_FOR_REVISION')
-      throw new DomainError('SUBMIT_REVISION_FIRST');
-    throw new DomainError('INVALID_REQUEST_DECISION', 400);
-  }
-  const snapshot = workflow.resolveState({
-    value: status,
-    context: { actor, decision },
-  });
-  return getNextSnapshot(workflow, snapshot, { type: action })
-    .value as RequestStatus;
+  if (!canApplyRequestAction(status, action, actor))
+    throw new DomainError('REQUEST_ACTION_FORBIDDEN', 403);
+  return getNextSnapshot(
+    workflow,
+    workflow.resolveState({ value: status, context: { actor } }),
+    { type: action },
+  ).value as RequestStatus;
 }

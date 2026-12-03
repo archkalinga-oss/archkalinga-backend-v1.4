@@ -19729,7 +19729,7 @@
       },
       "get": {
         "operationId": "TaskEditWizardController_getTaskForm",
-        "summary": "Read one task\u2019s editable metadata",
+        "summary": "Read one task’s editable metadata",
         "tags": ["Tasks"],
         "security": [
           {
@@ -20099,7 +20099,8 @@
         "type": "object",
         "properties": {
           "requestId": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "revision": {
             "type": "number"
@@ -20107,20 +20108,29 @@
           "status": {
             "type": "string",
             "enum": [
-              "REJECTED",
-              "APPROVED",
-              "RETURNED_FOR_REVISION",
-              "CANCELLED",
-              "NEW",
-              "UNDER_REVIEW",
-              "ESCALATED"
+              "OPEN",
+              "ESCALATED",
+              "AWAITING_WORK",
+              "RESOLUTION_PROPOSED",
+              "RESOLVED",
+              "CLOSED"
             ]
           },
-          "reviewRound": {
+          "currentResponsibleUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currentLevel": {
             "type": "number"
           }
         },
-        "required": ["requestId", "revision", "status", "reviewRound"],
+        "required": [
+          "requestId",
+          "revision",
+          "status",
+          "currentResponsibleUserId",
+          "currentLevel"
+        ],
         "additionalProperties": false
       },
       "ChangeRequestsController_create": {
@@ -20264,16 +20274,6 @@
             "items": {
               "type": "object",
               "properties": {
-                "checklistItemId": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
                 "id": {
                   "type": "string"
                 },
@@ -20322,19 +20322,14 @@
                   "type": "string"
                 },
                 "status": {
-                  "type": "string"
-                },
-                "reviewRound": {
-                  "type": "number"
-                },
-                "escalatedToUserId": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string"
-                    }
+                  "type": "string",
+                  "enum": [
+                    "OPEN",
+                    "ESCALATED",
+                    "AWAITING_WORK",
+                    "RESOLUTION_PROPOSED",
+                    "RESOLVED",
+                    "CLOSED"
                   ]
                 },
                 "resolution": {
@@ -20378,10 +20373,47 @@
                 "createdAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "route": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "taskId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": ["taskId", "userId"],
+                    "additionalProperties": false
+                  }
+                },
+                "currentLevel": {
+                  "type": "number"
+                },
+                "currentResponsibleUserId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "closureReason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "workRequired": {
+                  "type": "boolean"
                 }
               },
               "required": [
-                "checklistItemId",
                 "id",
                 "projectId",
                 "taskId",
@@ -20394,14 +20426,17 @@
                 "timeImpactDays",
                 "proposedChanges",
                 "status",
-                "reviewRound",
-                "escalatedToUserId",
                 "resolution",
                 "resolvedByUserId",
                 "resolvedAt",
                 "revision",
                 "updatedAt",
-                "createdAt"
+                "createdAt",
+                "route",
+                "currentLevel",
+                "currentResponsibleUserId",
+                "closureReason",
+                "workRequired"
               ],
               "additionalProperties": false
             }
@@ -20553,104 +20588,49 @@
               "additionalProperties": false
             }
           },
-          "reviews": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "projectId": {
-                  "type": "string"
-                },
-                "changeRequestId": {
-                  "type": "string"
-                },
-                "reviewerUserId": {
-                  "type": "string"
-                },
-                "reviewRound": {
-                  "type": "number"
-                },
-                "decision": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "reason": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "decidedAt": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  ]
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              },
-              "required": [
-                "id",
-                "projectId",
-                "changeRequestId",
-                "reviewerUserId",
-                "reviewRound",
-                "decision",
-                "reason",
-                "decidedAt",
-                "createdAt"
-              ],
-              "additionalProperties": false
-            }
-          },
           "capabilities": {
             "type": "object",
             "properties": {
-              "resolve": {
+              "ESCALATE": {
                 "type": "boolean"
               },
-              "reopen": {
+              "PROPOSE_RESOLUTION": {
                 "type": "boolean"
               },
-              "review": {
+              "REQUIRE_WORK": {
                 "type": "boolean"
               },
-              "escalate": {
+              "PASS_DOWN": {
+                "type": "boolean"
+              },
+              "ACCEPT": {
+                "type": "boolean"
+              },
+              "RETURN": {
+                "type": "boolean"
+              },
+              "CLOSE": {
+                "type": "boolean"
+              },
+              "REOPEN": {
+                "type": "boolean"
+              },
+              "TRANSFER": {
                 "type": "boolean"
               }
             },
-            "required": ["resolve", "reopen", "review", "escalate"],
+            "required": [
+              "ESCALATE",
+              "PROPOSE_RESOLUTION",
+              "REQUIRE_WORK",
+              "PASS_DOWN",
+              "ACCEPT",
+              "RETURN",
+              "CLOSE",
+              "REOPEN",
+              "TRANSFER"
+            ],
             "additionalProperties": false
-          },
-          "checklistItemId": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "string"
-              }
-            ]
           },
           "id": {
             "type": "string"
@@ -20700,19 +20680,14 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
-          },
-          "reviewRound": {
-            "type": "number"
-          },
-          "escalatedToUserId": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "string"
-              }
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ESCALATED",
+              "AWAITING_WORK",
+              "RESOLUTION_PROPOSED",
+              "RESOLVED",
+              "CLOSED"
             ]
           },
           "resolution": {
@@ -20756,13 +20731,69 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "route": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": ["taskId", "userId"],
+              "additionalProperties": false
+            }
+          },
+          "currentLevel": {
+            "type": "number"
+          },
+          "currentResponsibleUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closureReason": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "linkedTasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "requiredForResolution": {
+                  "type": "boolean"
+                },
+                "completed": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["taskId", "requiredForResolution", "completed"],
+              "additionalProperties": false
+            }
+          },
+          "workRequired": {
+            "type": "boolean"
           }
         },
         "required": [
           "documents",
-          "reviews",
           "capabilities",
-          "checklistItemId",
           "id",
           "projectId",
           "taskId",
@@ -20775,14 +20806,18 @@
           "timeImpactDays",
           "proposedChanges",
           "status",
-          "reviewRound",
-          "escalatedToUserId",
           "resolution",
           "resolvedByUserId",
           "resolvedAt",
           "revision",
           "updatedAt",
-          "createdAt"
+          "createdAt",
+          "route",
+          "currentLevel",
+          "currentResponsibleUserId",
+          "closureReason",
+          "linkedTasks",
+          "workRequired"
         ],
         "additionalProperties": false
       },
@@ -31362,6 +31397,20 @@
               "required": ["predecessorTaskId", "type", "lagDays"],
               "additionalProperties": false
             }
+          },
+          "relatedChangeRequestId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "uuid"
+              }
+            ]
+          },
+          "requiredForResolution": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -31371,7 +31420,9 @@
           "checklists",
           "starterDocuments",
           "dependencies",
-          "taskDependencies"
+          "taskDependencies",
+          "relatedChangeRequestId",
+          "requiredForResolution"
         ],
         "additionalProperties": false
       },

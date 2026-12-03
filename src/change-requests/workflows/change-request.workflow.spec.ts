@@ -9,85 +9,97 @@ const reportee = {
   assignee: false,
   reviewer: false,
   escalatedReportee: false,
+  current: true,
+  canEscalate: true,
+  workComplete: true,
+  canReturn: true,
 };
 
-const reviewer = {
-  reportee: false,
-  assignee: false,
-  reviewer: true,
-  escalatedReportee: false,
-};
-
-const assignee = {
+const requester = {
+  ...reportee,
   reportee: false,
   assignee: true,
-  reviewer: false,
-  escalatedReportee: false,
+  requester: true,
+  atRequester: true,
 };
 
-it('uses XState to permit assigned reviews and current reportee decisions while preserving final/revision gates', () => {
-  expect(transitionChangeRequest('NEW', 'ASSIGN_REVIEWER', reportee)).toBe(
-    'UNDER_REVIEW',
+it('requires bottom-up handoff, completed work and requester confirmation', () => {
+  expect(
+    canApplyRequestAction('OPEN', 'TRANSFER', {
+      ...reportee,
+      current: false,
+      canTransfer: true,
+    }),
+  ).toBe(true);
+  expect(
+    transitionChangeRequest('OPEN', 'TRANSFER', {
+      ...reportee,
+      current: false,
+      canTransfer: true,
+    }),
+  ).toBe('OPEN');
+  expect(transitionChangeRequest('OPEN', 'ESCALATE', reportee)).toBe(
+    'ESCALATED',
+  );
+  expect(transitionChangeRequest('ESCALATED', 'REQUIRE_WORK', reportee)).toBe(
+    'AWAITING_WORK',
   );
   expect(
-    transitionChangeRequest('UNDER_REVIEW', 'REVIEW', reviewer, 'APPROVED'),
-  ).toBe('UNDER_REVIEW');
+    canApplyRequestAction('AWAITING_WORK', 'PROPOSE_RESOLUTION', {
+      ...reportee,
+      workComplete: false,
+    }),
+  ).toBe(false);
   expect(
-    transitionChangeRequest('UNDER_REVIEW', 'RESOLVE', reportee, 'APPROVED'),
-  ).toBe('APPROVED');
-  expect(() =>
-    transitionChangeRequest('APPROVED', 'REVIEW', reviewer, 'REJECTED'),
-  ).toThrow('REOPEN_REQUEST_FIRST');
-  expect(transitionChangeRequest('APPROVED', 'REOPEN', reportee)).toBe(
-    'UNDER_REVIEW',
+    transitionChangeRequest('AWAITING_WORK', 'PROPOSE_RESOLUTION', reportee),
+  ).toBe('RESOLUTION_PROPOSED');
+  expect(canApplyRequestAction('RESOLUTION_PROPOSED', 'ACCEPT', reportee)).toBe(
+    false,
   );
   expect(
-    transitionChangeRequest(
-      'RETURNED_FOR_REVISION',
-      'SUBMIT_REVISION',
-      assignee,
-    ),
-  ).toBe('UNDER_REVIEW');
-  expect(() =>
-    transitionChangeRequest(
-      'RETURNED_FOR_REVISION',
-      'ASSIGN_REVIEWER',
-      reportee,
-    ),
-  ).toThrow('SUBMIT_REVISION_FIRST');
+    transitionChangeRequest('RESOLUTION_PROPOSED', 'PASS_DOWN', reportee),
+  ).toBe('RESOLUTION_PROPOSED');
+  expect(
+    canApplyRequestAction('RESOLUTION_PROPOSED', 'PASS_DOWN', requester),
+  ).toBe(false);
+  expect(
+    transitionChangeRequest('RESOLUTION_PROPOSED', 'ACCEPT', requester),
+  ).toBe('RESOLVED');
 });
 
-it('shares permission policy with available action explanations and never grants reviewer reportee authority', () => {
+it('shares actual transitions with capabilities and denies inactive participants', () => {
   for (const status of [
-    'NEW',
-    'UNDER_REVIEW',
+    'OPEN',
     'ESCALATED',
-    'RETURNED_FOR_REVISION',
-    'APPROVED',
-    'REJECTED',
-    'CANCELLED',
-  ] as const) {
-    for (const actor of [reportee, reviewer, assignee]) {
-      for (const action of [
-        'ASSIGN_REVIEWER',
-        'REVIEW',
-        'RESOLVE',
-        'REOPEN',
-        'ESCALATE',
-        'SUBMIT_REVISION',
-      ] as const) {
-        if (canApplyRequestAction(status, action, actor, 'APPROVED'))
+    'AWAITING_WORK',
+    'RESOLUTION_PROPOSED',
+    'RESOLVED',
+    'CLOSED',
+  ] as const)
+    for (const action of [
+      'ESCALATE',
+      'PROPOSE_RESOLUTION',
+      'REQUIRE_WORK',
+      'PASS_DOWN',
+      'ACCEPT',
+      'RETURN',
+      'CLOSE',
+      'REOPEN',
+      'TRANSFER',
+    ] as const)
+      for (const actor of [
+        reportee,
+        requester,
+        { ...reportee, current: false },
+        { ...reportee, reportee: false, current: false, reviewer: true },
+      ]) {
+        if (canApplyRequestAction(status, action, actor))
           expect(() =>
-            transitionChangeRequest(status, action, actor, 'APPROVED'),
+            transitionChangeRequest(status, action, actor),
           ).not.toThrow();
         else
           expect(() =>
-            transitionChangeRequest(status, action, actor, 'APPROVED'),
+            transitionChangeRequest(status, action, actor),
           ).toThrow();
       }
-    }
-  }
-  expect(() =>
-    transitionChangeRequest('UNDER_REVIEW', 'RESOLVE', reviewer, 'APPROVED'),
-  ).toThrow('REQUEST_REPORTEE_REQUIRED');
 });

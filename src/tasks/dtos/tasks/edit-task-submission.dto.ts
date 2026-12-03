@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsString,
@@ -137,6 +138,16 @@ export class EditTaskPredecessorDto {
 
 /** Omitted collections are preserved; supplied collections replace active rows. */
 export class EditTaskSubmissionDto {
+  @ValidateIf(
+    (_object: unknown, value: unknown) => value !== undefined && value !== null,
+  )
+  @IsUUID()
+  relatedChangeRequestId?: string | null;
+
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @IsBoolean()
+  requiredForResolution?: boolean;
+
   @IsString()
   @Length(8, 200)
   declare idempotencyKey: string;
