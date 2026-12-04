@@ -65,7 +65,9 @@ export async function executeBackgroundJob(
       await email.send(
         {
           to: user.email,
-          subject: 'Work review update',
+          subject: source.event_type.startsWith('CHANGE_REQUEST_')
+            ? 'Change request update'
+            : 'Work review update',
           text: workflowEmailText(readEnvironment().webOrigin),
         },
         job.id,

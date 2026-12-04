@@ -20,10 +20,13 @@ export async function requestRecipients(
     where: { id: rows[0].id, project: { id: event.project_id } },
   });
   if (!request) return [];
-  if (event.event_type === 'CHANGE_REQUEST_MESSAGE_ADDED')
+  if (event.event_type !== 'CHANGE_REQUEST_CREATED')
     return [
       request.createdBy?.id,
       ...request.route.map((level) => level.userId),
+      typeof event.metadata?.recipientUserId === 'string'
+        ? event.metadata.recipientUserId
+        : undefined,
     ].filter((id): id is string => Boolean(id));
   if (typeof event.metadata?.recipientUserId === 'string')
     return [event.metadata.recipientUserId];
