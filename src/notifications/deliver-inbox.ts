@@ -1,3 +1,4 @@
+import { requiresWorkflowEmail } from './rules/inbox-policy.js';
 import type { EntityManager } from 'typeorm';
 import { queryRows } from '../database/query.js';
 import type { DeliveryEvent } from './interfaces/delivery-event.js';
@@ -36,15 +37,7 @@ export async function deliverInbox(
             : 'Open the item to see the current details.',
       ],
     );
-    if (
-      rows[0] &&
-      [
-        'CHECKLIST_SUBMIT',
-        'CHECKLIST_ACCEPT',
-        'CHECKLIST_REJECT',
-        'CHANGE_REQUEST_RESOLVE',
-      ].includes(event.event_type)
-    )
+    if (rows[0] && requiresWorkflowEmail(event.event_type))
       await manager.query(
         `insert into event_deliveries(id,event_type,project_pkid,payload) values($1,'WORKFLOW_EMAIL',(select pkid from projects where id=$2),$3::jsonb) on conflict do nothing`,
         [

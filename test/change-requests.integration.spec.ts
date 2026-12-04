@@ -1,3 +1,7 @@
+import { deliverInbox } from '../src/notifications/deliver-inbox.js';
+import { executeBackgroundJob } from '../src/common/background-jobs/execute-background-job.js';
+import { TestEmailAdapter } from '../src/common/background-jobs/email.js';
+import type { PendingBackgroundJob } from '../src/common/background-jobs/interfaces/pending-background-job.js';
 import { addChangeRequestMessage } from '../src/change-requests/services/request-messages.js';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
@@ -268,6 +272,85 @@ it('comments preserve status, root escalation rolls back, and retries recheck me
   }
 });
 
+it('delivers creation and closure once, emails authorized recipients, and rolls back delivery failures', async () => {
+  await database.source.query(
+    `insert into task_assignees(project_pkid,task_pkid,user_pkid,status,decided_at) values((select pkid from projects where id=$1),(select pkid from tasks where id=$2),(select pkid from users where id=$3),'ACCEPTED',now())`,
+    [project, task, specialist],
+  );
+  const created = await run((m) =>
+    createChangeRequest(m, project, task, specialist, createInput()),
+  );
+  const requestId = String(created.requestId);
+  const deliver = async (type: string, recipient: string) => {
+    const events: { id: string }[] = await database.source.query(
+      'select id from audit_events where resource_id=$1 and event_type=$2',
+      [requestId, type],
+    );
+    const eventId = events[0]!.id;
+    await expect(
+      run(async (m) => {
+        await deliverInbox(m, eventId);
+        throw new Error('rollback delivery');
+      }),
+    ).rejects.toThrow('rollback delivery');
+    expect(
+      await database.source.query(
+        'select id from notifications where source_event_id=$1',
+        [eventId],
+      ),
+    ).toHaveLength(0);
+    await Promise.all([
+      run((m) => deliverInbox(m, eventId)),
+      run((m) => deliverInbox(m, eventId)),
+    ]);
+    const notifications: { id: string; user_id: string }[] =
+      await database.source.query(
+        'select id,user_id from notifications_uuid_rows where source_event_id=$1',
+        [eventId],
+      );
+    expect(notifications).toEqual([
+      { id: expect.any(String), user_id: recipient },
+    ]);
+    const jobs: PendingBackgroundJob[] = await database.source.query(
+      'select * from event_deliveries where id=$1',
+      [notifications[0]!.id],
+    );
+    expect(jobs).toHaveLength(1);
+    const email = new TestEmailAdapter();
+    const storage = {
+      remove: async () => {
+        throw new Error('Unexpected storage operation');
+      },
+    };
+    await run((m) => executeBackgroundJob(m, jobs[0]!, email, storage));
+    expect([...email.sent.values()]).toEqual([
+      expect.objectContaining({
+        to: `${recipient}@example.test`,
+        subject: 'Change request update',
+      }),
+    ]);
+    await database.source.query(
+      'update project_memberships set active=false where user_pkid=(select pkid from users where id=$1)',
+      [recipient],
+    );
+    try {
+      const deniedEmail = new TestEmailAdapter();
+      await run((m) => executeBackgroundJob(m, jobs[0]!, deniedEmail, storage));
+      expect(deniedEmail.sent.size).toBe(0);
+    } finally {
+      await database.source.query(
+        'update project_memberships set active=true where user_pkid=(select pkid from users where id=$1)',
+        [recipient],
+      );
+    }
+  };
+  await deliver('CHANGE_REQUEST_CREATED', user);
+  await run((m) =>
+    applyChangeRequestAction(m, project, requestId, user, action('CLOSE', 1)),
+  );
+  await deliver('CHANGE_REQUEST_CLOSE', specialist);
+});
+
 it('refuses rollback that would discard new workflow decisions and task links', async () => {
   await expect(
     database.source.undoLastMigration({ transaction: 'all' }),
@@ -276,5 +359,5 @@ it('refuses rollback that would discard new workflow decisions and task links', 
     await database.source.query(
       'select count(*)::int count from change_requests',
     ),
-  ).toEqual([{ count: 4 }]);
+  ).toEqual([{ count: 5 }]);
 });

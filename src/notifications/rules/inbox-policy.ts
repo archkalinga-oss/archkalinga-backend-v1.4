@@ -57,3 +57,27 @@ export function isInboxEvent(event: {
 export function isTaskActivityEvent(eventType: string): boolean {
   return taskActivityEvents.some((type) => type === eventType);
 }
+
+/** Lifecycle changes require timely attention; thread chatter remains inbox-only. */
+export const changeRequestEmailEvents = [
+  'CHANGE_REQUEST_CREATED',
+  'CHANGE_REQUEST_ESCALATE',
+  'CHANGE_REQUEST_PROPOSE_RESOLUTION',
+  'CHANGE_REQUEST_REQUIRE_WORK',
+  'CHANGE_REQUEST_PASS_DOWN',
+  'CHANGE_REQUEST_ACCEPT',
+  'CHANGE_REQUEST_RETURN',
+  'CHANGE_REQUEST_CLOSE',
+  'CHANGE_REQUEST_REOPEN',
+  'CHANGE_REQUEST_TRANSFER',
+  'CHANGE_REQUEST_TASK_LINKED',
+] as const;
+
+export function requiresWorkflowEmail(eventType: string): boolean {
+  return [
+    'CHECKLIST_SUBMIT',
+    'CHECKLIST_ACCEPT',
+    'CHECKLIST_REJECT',
+    ...changeRequestEmailEvents,
+  ].some((type) => type === eventType);
+}
