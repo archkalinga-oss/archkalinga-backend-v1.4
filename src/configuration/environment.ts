@@ -1,4 +1,6 @@
 import type { Environment } from './interfaces/environment.js';
+import { readTrustedProxyAddresses } from './read-trusted-proxy-addresses.js';
+import { readWebOrigins } from './read-web-origins.js';
 
 function integer(value: string | undefined, fallback: number): number {
   const result = value === undefined ? fallback : Number(value);
@@ -23,8 +25,7 @@ export function readEnvironment(
   if (emailProvider === 'resend' && !source.RESEND_API_KEY?.trim())
     throw new Error('RESEND_API_KEY_REQUIRED');
   const webOrigin = source.WEB_ORIGIN ?? 'http://localhost:3000';
-  if (!['http:', 'https:'].includes(new URL(webOrigin).protocol))
-    throw new Error('INVALID_WEB_ORIGIN');
+  const webOrigins = readWebOrigins(webOrigin, source.WEB_ORIGINS);
   return {
     nodeEnvironment,
     jwtSecret,
@@ -32,6 +33,10 @@ export function readEnvironment(
     port: integer(source.PORT ?? source.SERVER_PORT, 7014),
     host: source.HOST ?? '127.0.0.1',
     webOrigin,
+    webOrigins,
+    trustedProxyAddresses: readTrustedProxyAddresses(
+      source.TRUSTED_PROXY_ADDRESSES,
+    ),
     jwtIssuer: source.JWT_ISSUER ?? 'archkalinga-v1.4',
     jwtAudience: source.JWT_AUDIENCE ?? 'archkalinga-client',
     s3Bucket: source.S3_BUCKET ?? 'archkalinga-v14',

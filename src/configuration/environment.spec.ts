@@ -2,6 +2,64 @@ import { expect, it } from 'vitest';
 import { readEnvironment } from './environment.js';
 import { databaseOptions } from '../database/data-source.js';
 
+it('allowlists exact web origins while preserving a canonical email-link origin', () => {
+  const base = {
+    SECRET_KEY: 'test-key',
+    WEB_ORIGIN: 'https://archkalinga.com',
+  };
+  expect(readEnvironment({ ...base, WEB_ORIGINS: '' }).webOrigins).toEqual([
+    'https://archkalinga.com',
+  ]);
+  expect(
+    readEnvironment({
+      ...base,
+      WEB_ORIGINS: 'https://www.archkalinga.com,https://archkalinga.com',
+    }),
+  ).toMatchObject({
+    webOrigin: 'https://archkalinga.com',
+    webOrigins: ['https://archkalinga.com', 'https://www.archkalinga.com'],
+  });
+  for (const value of [
+    '*',
+    'null',
+    'https://archkalinga.com/path',
+    'https://archkalinga.com/',
+    'https://user:pass@archkalinga.com',
+    'https://archkalinga.com,',
+  ])
+    expect(() => readEnvironment({ ...base, WEB_ORIGINS: value })).toThrow(
+      'INVALID_WEB_ORIGIN',
+    );
+});
+
+it('trusts no proxy by default and accepts only explicit proxy IP addresses', () => {
+  const base = { SECRET_KEY: 'test-key' };
+  expect(readEnvironment(base).trustedProxyAddresses).toEqual([]);
+  expect(
+    readEnvironment({ ...base, TRUSTED_PROXY_ADDRESSES: '  ' })
+      .trustedProxyAddresses,
+  ).toEqual([]);
+  expect(
+    readEnvironment({
+      ...base,
+      TRUSTED_PROXY_ADDRESSES: '172.30.14.2, ::1,172.30.14.2',
+    }).trustedProxyAddresses,
+  ).toEqual(['172.30.14.2', '::1']);
+  for (const value of [
+    'true',
+    '1',
+    'loopback',
+    '0.0.0.0/0',
+    '172.30.14.0/28',
+    'proxy',
+    '127.0.0.1,',
+    '999.1.1.1',
+  ])
+    expect(() =>
+      readEnvironment({ ...base, TRUSTED_PROXY_ADDRESSES: value }),
+    ).toThrow('INVALID_TRUSTED_PROXY_ADDRESSES');
+});
+
 it('uses 1.2 database variable names with port 5432 and separate 1.4 database', () => {
   const config = databaseOptions({
     POSTGRES_USER: 'fixture',

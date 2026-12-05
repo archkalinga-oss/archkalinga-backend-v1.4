@@ -3,6 +3,8 @@ export interface Environment {
   port: number;
   host: string;
   webOrigin: string;
+  webOrigins: string[];
+  trustedProxyAddresses: string[];
   jwtSecret: string;
   jwtIssuer: string;
   jwtAudience: string;

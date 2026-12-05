@@ -32,7 +32,7 @@ export function writeSessionCookies(reply: Response, tokens: SessionTokens) {
 }
 
 export function bootstrapFromRequest(request: Request) {
-  if (request.headers.origin !== readEnvironment().webOrigin)
+  if (!readEnvironment().webOrigins.includes(request.headers.origin ?? ''))
     throw new DomainError('CSRF_VALIDATION_FAILED', 403);
   const refreshToken = cookie(request, 'refresh');
   const csrfToken = cookie(request, 'csrf');

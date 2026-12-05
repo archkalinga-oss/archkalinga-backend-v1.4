@@ -1,5 +1,40 @@
 # Implementation plan
 
+## Authorized public MVP release — 5 December 2026
+
+Push the prepared changes to the user-named `mvp-deployment` branch, verify and merge
+to main, then deploy the verified commit image to api.archkalinga.com. This explicit
+user authorization supersedes the earlier no-deployment scope for this first rollout
+only. Use a fresh dedicated v1.4 database, all migrations, no demo/business rows,
+and existing S3/Resend through secure configuration. Allow both root/www frontend
+origins for CORS and CSRF. Add only the backend Nginx site; preserve frontend and
+todo containers/configuration/Tailscale routes. Verify schema emptiness, HTTPS,
+API/worker health and the unchanged todo baseline; do not send provider test emails
+or mutate bucket objects without separate authorization. No purchase or migration
+of an existing application database is authorized.
+
+## Proxy throttling and dependency fixes — 5 December 2026
+
+Add default-denied exact-address proxy trust and a dedicated prepared proxy network,
+with sanitizing host/container Nginx headers. Preserve existing throttle budgets
+and prove separate-client and direct/spoofed-header behavior through compiled HTTP
+and a disposable two-proxy fixture. Patch the three vulnerable transitive packages
+with reviewed overrides while retaining direct dependency versions and TypeORM
+0.3.31. Verify full/production audits, clean x86 image build, glob consumer
+compatibility, static/contract/privacy and all disposable integration checks.
+Record results and launch decisions; keep the VPS and real providers unchanged.
+
+## Read-only VPS assessment and MVP deployment preparation — 5 December 2026
+
+Inspect the existing Hetzner VPS over read-only SSH and prepare repository-local
+deployment files for fewer than 10 initial users. Preserve the todo lab and all
+server configuration. Add a non-root runtime image, separate Compose API/worker/
+PostgreSQL/Redis/proxy services, explicit maintenance migration profile, inert
+deployment environment example, backup/timer templates, TLS example and verification
+workflow. Verify locally with fresh Testcontainers only and record exact evidence
+in progress.md. No deployment, server file transfer, restart, database provisioning,
+existing-data migration, credential configuration or real provider test is authorized.
+
 ## Recursive branch summaries, scheduling and critical path — 18 November 2026
 
 Expose branched checklist stages/progress from linked child task rollups without storing independent source status. Enforce no source execution or placement, including wizard writes. Preserve iterative nested progress. Recalculate descendant dates/dependencies through all summaries atomically; calculated parent envelopes follow descendants while explicit manual bounds remain constraints. Correct summary float/critical flags to reflect the tightest executable descendant and version the algorithm. Verify compiled HTTP recursion, movement rejection, historical retries, schedule rollbacks, nested dependency expansion and critical-path changes, then share the verified contract with the frontend agent.
