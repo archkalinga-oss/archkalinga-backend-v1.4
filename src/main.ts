@@ -25,6 +25,7 @@ export async function createApplication(): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
+  app.set('trust proxy', config.trustedProxyAddresses);
   app.use(helmet());
   app.use(cookieParser());
   registerRequestBodyParsers(
@@ -36,7 +37,7 @@ export async function createApplication(): Promise<NestExpressApplication> {
     next();
   });
   app.enableCors({
-    origin: config.webOrigin,
+    origin: config.webOrigins,
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });

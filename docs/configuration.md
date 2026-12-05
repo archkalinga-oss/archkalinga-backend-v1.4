@@ -1,5 +1,34 @@
 # Local database and JWT configuration
 
+## Public MVP origins and initialization
+
+The authorized production origins are `https://archkalinga.com` and
+`https://www.archkalinga.com`. `WEB_ORIGIN` remains the canonical email-link origin;
+optional `WEB_ORIGINS` adds exact browser origins for both CORS and session CSRF
+checks. Paths, wildcard origins, credentials, opaque origins and malformed values
+are rejected. Production uses fresh dedicated DB/signing secrets and the approved
+existing S3/Resend settings in ignored mode-0600 `.env.deploy`, not in Git.
+
+The image includes migrations 1–14 and all required SQL/contracts; image building
+never connects to the application database. First deployment explicitly migrates
+a newly provisioned database before starting writers. There is no global permission
+table or separate permission seed command in this 41-table model: workspace/project
+Owner/Member roles and project canonical statuses/calendar are created atomically
+when a real workspace/project is created. Deployment must not create a dummy tenant
+to seed them. All 41 application tables start empty; only TypeORM's separate
+migration metadata contains the 14 applied entries.
+
+## Reverse proxy trust
+
+`TRUSTED_PROXY_ADDRESSES` is empty by default and accepts only comma-separated
+literal IPv4/IPv6 addresses, up to 16 entries. Requests from other socket peers
+ignore forwarded client addresses. Do not use `true`, a hop count or broad subnet
+trust. The prepared MVP Compose stack trusts only its dedicated Nginx address
+172.30.14.2; its host TLS edge and container proxy replace forwarded headers.
+Authentication throttle budgets remain per actual client IP (including shared NAT
+addresses) and per API instance. See [the deployment trust model](../ops/README.md#proxy-trust-and-throttling)
+before changing proxy routing. No deployment or provider configuration is implied.
+
 The current local configuration follows backend 1.2, rather than backend 1.3:
 
 - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD` retain the existing 1.2 local settings. The port is 5432. Pool size defaults to 20; local field-based SSL is disabled, matching the 1.2 local configuration.

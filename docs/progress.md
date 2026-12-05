@@ -1,5 +1,183 @@
 # Verified progress — 27 October 2026
 
+## Authorized public MVP release — preflight, 5 December 2026
+
+User authorized pushing `mvp-deployment`, merging to main, and deploying
+api.archkalinga.com with a fresh v1.4 database and existing S3/Resend configuration,
+while preserving the todo lab. Also requested complete runtime environment settings,
+both root/www frontend origins, and no default/demo business data. This authorization
+supersedes earlier preparation-only restrictions for the new deployment only.
+
+Added exact-origin CORS/CSRF support for both HTTPS origins while preserving the
+canonical email-link origin. Added concrete public-IP-bound API Nginx bootstrap/TLS
+sites, a secret-safe first-deployment environment installer, verified CI image
+artifact export/checksum, and a read-only 41-empty-tables/14-migrations assertion.
+Required workspace/project roles/permissions and canonical project statuses/calendar
+remain owned by normal atomic tenant creation; no dummy accounts/tenants are seeded.
+
+Local release preflight passed: Node 24 typecheck, warning-free lint, build,
+serializers generate/check (288 shapes / 156 serializers), API check (125 operations),
+both dependency audits (zero findings), 168 unit/privacy tests, 10 tooling tests and
+164 disposable integration/API tests across 27 files (113.05 seconds). New compiled
+HTTP checks prove CORS and session CSRF accept both exact origins and reject hostile
+lookalike/other/null origins. Staged-file checks found no real environment files,
+configured credentials or private keys. Real credentials were checked for presence
+only without logging values; none have been configured or transferred at this stage.
+
+Read-only host preflight found an independently deployed healthy frontend container
+and existing public-IP-bound Nginx frontend site/certificate. Backend work will add
+only its own site. UFW already allows SSH/80/443; no firewall change is needed.
+The API A record resolves authoritatively and through both checked public resolvers.
+The dedicated proxy subnet does not overlap the existing Docker ranges. Todo
+container IDs/images and private HTTP/Tailscale routing were recorded as the baseline.
+Remote CI, merge, production migration/environment and HTTPS rollout remain pending
+at this preflight checkpoint; final evidence will be appended after actual execution.
+
+## Proxy throttling and dependency remediation — 5 December 2026
+
+Completed the user's repository-only follow-up. No SSH session was opened, no VPS
+resource changed, no deployment performed and no real S3/email configuration or
+provider test run during this work. Previous uncommitted deployment preparation
+and unrelated .DS_Store files were preserved.
+
+### Proxy throttling
+
+Added default-denied `TRUSTED_PROXY_ADDRESSES`, validated as up to 16 literal
+IPv4/IPv6 addresses; reject boolean/hop-count/hostname/CIDR shorthand and malformed
+lists. Main application wiring now explicitly sets Express trust to that list.
+Existing guard budgets, account lockouts and route-specific limits are unchanged.
+Prepared Compose trusts only proxy 172.30.14.2 on dedicated 172.30.14.0/28, with API
+pinned to 172.30.14.3 to prevent automatic allocation colliding with the proxy.
+The host gateway alone can supply the edge's client address to Nginx; both proxy
+layers replace forwarded headers. Other containers/direct API requests cannot
+change effective identity using those headers. Same-public-IP/NAT users still
+share an IP budget by design. Real host bridge routing/subnet overlap still needs
+verification during an authorized rollout.
+
+### Dependencies
+
+Kept every direct dependency version, including TypeORM 0.3.31. Applied targeted
+npm overrides for cross-spawn 7.1.1, glob 14.0.6 and vulnerable minimatch ranges to
+11.0.10, updating the lockfile and pruning obsolete transitive packages. Safe
+minimatch 5.1.9 under readdir-glob was retained. Both full and production-only npm
+audits now report zero vulnerabilities. A fresh Docker npm ci and production prune
+also report zero. This supersedes the initial findings recorded below; no forced
+major TypeORM upgrade or diagnostic suppression was used.
+
+### Verification
+
+- Node 24.22.0 typecheck, warning-free lint and build passed. Serializer generate/
+  check retained 288 closed shapes / 156 serializers; API check retained all 125
+  operations with no contract changes.
+- Unit/compiled privacy: 167 tests / 32 files passed; all 10 tooling tests passed.
+  New tooling behavior exercises actual TypeORM class discovery, Nest asset glob
+  matching and archiver inclusion/exclusion with the patched dependency APIs.
+- New compiled HTTP proxy suite: four tests passed, covering independent client
+  budgets, injected leftmost addresses, default/untrusted-peer header rejection,
+  mapped-IPv4 proxy matching and stricter route budgets. It uses a fresh disposable
+  PostgreSQL container and writes no account/delivery data.
+- Full disposable integration/API/concurrency suite: 163 tests / 27 files passed
+  in 118.82 seconds, including the four proxy cases and all existing regressions.
+- Fresh linux/amd64 image build passed. Its expanded Testcontainers image verifier
+  passed fresh migrations/41 tables, non-root cleanup storage, health/docs/guarded
+  SSE, worker/dependency failures, and two actual Nginx proxies with two distinct
+  client containers. Rotating forged forwarded headers cannot evade the exhausted
+  client's budget through the edge, direct inner proxy or direct API; the second
+  client remains eligible. Fixture trust uses only freshly allocated container IPs.
+- A separate Testcontainers Compose run passed the actual prepared file with a
+  random project/loopback port, fake providers/credentials and fresh volumes:
+  explicit migration, fixed proxy/API addresses, healthy services, non-root
+  read-only application root and writable named cleanup storage. Only the random
+  disposable project's volumes were removed. No existing database was used.
+- Placeholder-only Compose validation, new JS lint, changed-file formatting,
+  shell syntax and whitespace checks passed. Verification-only CI now gates on
+  audits and both image/Compose checks; no remote CI run or server action occurred.
+
+Updated configuration and [the deployment runbook](../ops/README.md) with the trust
+model, remaining live validation boundaries and the user decisions needed for
+rollout: API/frontend domains and DNS, public/private access, secure approved S3/
+Resend settings, encrypted off-server backups/retention, fresh database and optional
+initial administrator. Actual TLS/browser/provider delivery, host firewall,
+off-server restore and load readiness remain unverified.
+
+## Read-only VPS inspection and MVP deployment files — 5 December 2026
+
+Prepared for fewer than 10 initial users. The user authorized read-only SSH and
+repository-local deployment preparation, excluding deployment/server changes.
+No server files were transferred, services restarted, databases created, migrations
+applied to existing data, credentials configured or real providers tested.
+
+### VPS inspection
+
+Existing verified SSH host key and dedicated key worked with batch mode and strict
+checking. Ubuntu 24.04.4 x86_64, Docker 29.1.3 and Compose 2.40.3 are installed.
+The 1-vCPU/2-GB host had 1,339 MiB available RAM, 31 GB free disk and low load at
+inspection. Existing todo API/PostgreSQL were healthy and proxy running; the
+completed migration container was exited 0. Docker/tailscaled were active and host
+Nginx inactive. The lab binds only 127.0.0.1:8080 and Tailscale Serve retains its
+tailnet-only route. The backup service reported success/exit 0 and dump metadata
+included today's run. No backup content or application records were read.
+
+The Hetzner console showed no Cloud Firewall and disabled disk backups. Host UFW
+status could not be read with passwordless sudo; rules remain unverified. No sudo
+password was requested or security policy changed. /opt/archkalinga-v14 was absent.
+
+### Deployment preparation
+
+Added a multi-stage Node 24.22.0 image with production-only dependencies, packaged
+contracts/SQL assets, non-root runtime and writable cleanup directory. Added
+separate Compose API/worker/PostgreSQL 18/Redis 8/proxy services, 5-connection pools,
+bounded memory/logs, internal database networking, Redis AOF/noeviction, persistent
+volumes, read-only application filesystems and localhost-only port 18014. Migrations
+remain an explicit maintenance-profile job, never a normal startup dependency.
+
+Added inert .env.deploy.example, ignored deployment secrets/backups, worker
+heartbeat probe, SSE/upload-aware Nginx, uninstalled HTTPS site and backup timer
+templates, restrictive PostgreSQL dump script and a verification-only GitHub
+workflow without publishing/SSH/deployment steps. [The operations runbook](../ops/README.md)
+records evidence, future fresh-database bootstrap, secure provider setup,
+backup/recovery boundaries and manual release/rollback steps. No production source,
+schema asset, dependency lockfile, API contract or other repository was changed.
+
+### Local verification
+
+- Node 24.22.0 typecheck, warning-free source/test lint and production build passed.
+- Serializer generate/check passed: 288 closed shapes / 156 serializers. API check
+  passed: 125 retained operations, with no generated contract drift.
+- Unit/compiled HTTP privacy: 166 tests / 32 files passed; all 9 tooling tests passed.
+- Existing fresh Testcontainers integration/API suite: 159 tests / 26 files passed
+  in 124.34 seconds. No existing application database was used.
+- Default local and linux/amd64 Docker builds passed. The dedicated disposable
+  deployment-image verifier passed on both images: complete fresh migrations,
+  exactly 41 application tables, non-root writable cleanup path, proxied health and
+  docs, guarded unauthenticated SSE, live/stale worker heartbeat, unavailable Redis
+  and PostgreSQL readiness failure. Disposable resources were stopped.
+- Separate linux/amd64 runtime check passed with read-only root filesystem,
+  dropped capabilities, no-new-privileges, writable temporary cleanup mount and
+  no bundled .env. It used no database or provider.
+- Compose placeholder-only config validation, shell syntax, new JS lint/formatting
+  and git diff whitespace checks passed. The initial config check exposed a missing
+  service env-file path; APP_ENV_FILE now selects the example only for validation.
+  No real .env.deploy was created. Initial sandbox SSH access was denied; the
+  authorized read-only retry with network access succeeded.
+
+### Launch gaps
+
+TLS/domain and browser cookie/CORS checks, actual Compose named-volume recovery,
+backup execution/restore/off-server retention, provider configuration/delivery,
+authenticated SSE through the deployment edge, load/capacity and host firewall
+verification remain unverified. The GitHub workflow has not run remotely. Existing
+Express proxy trust is unset, so authentication throttles share the proxy IP;
+documented a separate scoped trust/spoofing-test change before public launch.
+
+Production dependency audit reported four affected packages: critical cross-spawn
+Windows injection advisories and moderate glob/minimatch/TypeORM-chain findings.
+The VPS target is Linux, but no clean audit or completed exploitability review is
+claimed. Dependencies were not automatically updated. The first audit attempt
+inside the slim runtime lacked the build-only lockfile; the repository lockfile
+audit subsequently supplied these findings. This supersedes the historical clean
+audit statement below. Live rollout and provider work remain pending authorization.
+
 Implementation is staged as a separate ArchKalinga backend 1.4, using the requested NestJS Express, TypeORM/PostgreSQL, class-validator/class-transformer and XState stack. All four selected areas and necessary foundations are implemented. Imports/reporting/dashboard features are excluded.
 
 ## Final verification

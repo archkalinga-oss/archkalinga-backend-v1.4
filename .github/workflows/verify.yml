@@ -1,0 +1,48 @@
+name: Verify backend and deployment image
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.0'
+          cache: npm
+      - run: npm ci
+      - run: npm audit && npm audit --omit=dev
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run serializers:generate && npm run serializers:check
+      - run: npm run build && npm run api:check
+      - run: npm test
+      - run: npm run test:integration
+      - run: APP_ENV_FILE=.env.deploy.example docker compose --env-file .env.deploy.example --profile maintenance config --quiet
+      - run: docker build -t archkalinga-v14:${{ github.sha }} .
+      - run: node ops/verify-deployment.mjs
+        env:
+          DEPLOYMENT_TEST_IMAGE: archkalinga-v14:${{ github.sha }}
+      - run: node ops/verify-compose.mjs
+        env:
+          DEPLOYMENT_TEST_IMAGE: archkalinga-v14:${{ github.sha }}
+      - run: git diff --exit-code
+      - name: Export verified release image
+        run: |
+          docker save archkalinga-v14:${{ github.sha }} | gzip > image.tar.gz
+          sha256sum image.tar.gz > image.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archkalinga-v14-image
+          path: |
+            image.tar.gz
+            image.tar.gz.sha256
+          retention-days: 7
+# Verification only: no SSH credentials, image publishing or deployment jobs.

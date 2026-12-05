@@ -1,0 +1,12 @@
+[Unit]
+Description=ArchKalinga v1.4 PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/archkalinga-v14
+UMask=0077
+ExecStart=/bin/bash /opt/archkalinga-v14/ops/backup.sh
