@@ -1,5 +1,83 @@
 # Verified progress — 27 October 2026
 
+## Public MVP deployed and merged — 5 December 2026
+
+Completed the user's authorized push, merge and first public rollout. [PR #12](https://github.com/Muedgar/archkalinga-backend-v1.4/pull/12)
+merged `mvp-deployment` into main as `75564889db47fb23fe7c241343fbe49c25a39782`.
+[GitHub verification run 47517897324](https://github.com/Muedgar/archkalinga-backend-v1.4/actions/runs/47517897324)
+passed in 7m15s, including both dependency audits, static/contract/privacy tests,
+disposable integration tests, packaged-image/two-proxy checks, actual Compose boot
+and empty initialization. GitGuardian passed. Its initial false positive referenced
+the verbose required-password variable expression, not live credentials; equivalent
+`${POSTGRES_PASSWORD:?}` syntax and consolidation of this newly created branch
+removed the obsolete flagged form without ignoring or bypassing security checks.
+
+Deployed the exact checksummed CI artifact, tagged
+`archkalinga-v14:bfa02324da79a08de5da5379093327498c778ef4`, image ID
+`sha256:d72bee775f5f537b5788028d1241793f1ef1148dc0a987bdff8a42f456301adb`.
+The tag is GitHub's tested PR merge-ref SHA; the merged main source tree was proved
+identical to the tested PR head `f66a5d1579e7663a538a7c3e307a67f9177ae940` before
+deployment. No application build ran on the VPS. Release evidence/CI artifact and
+the protected initial backup copy remain in ignored local `.data/release`.
+
+### Public backend and environment
+
+- [HTTPS readiness](https://api.archkalinga.com/health/ready) and liveness return
+  their reviewed ready/ok responses. [Swagger](https://api.archkalinga.com/api/docs/)
+  and its 125-operation JSON contract returned 200 with normal certificate validation.
+  HTTP redirects to HTTPS with 308. The API certificate was issued through the
+  existing Certbot account and webroot; the existing renewal/reload hook was reused.
+- Both root/www HTTPS frontend origins pass credentialed CORS and session origin
+  checks. A hostile lookalike fails CSRF with 403; missing-session requests return
+  401; malformed login returns reviewed 400; unauthenticated SSE returns 401.
+  These checks created no business records or provider delivery jobs.
+- API/worker/database/Redis are healthy; only the proxy publishes loopback 18014.
+  Public connection checks to 18014, 7014, 5432 and 6379 could not connect.
+  Runtime checks confirm exact proxy trust, non-root/read-only root, writable cleanup
+  storage, disabled schema synchronization and disabled automatic startup migrations.
+- Complete `.env.deploy` files were securely installed locally and in the separate
+  VPS directory with mode 0600, excluded from Git/images. New DB/signing secrets
+  were generated; only existing approved S3/Resend settings were reused. Required
+  provider fields and production email selection were validated without logging
+  secret values. No provider test email or S3 object operation was performed by
+  this deployment. Actual provider policy/deliverability was not independently tested.
+
+### Fresh schema and subsequent activity
+
+The rollout refused an existing v1.4 database volume. The newly created dedicated
+volume was identified by creation time/project label and checked to have zero
+public tables before migration; database naming alone was not treated as isolation.
+All migrations 1–14 completed explicitly before application writers started.
+The 41 application tables were then asserted empty, with exactly 14 separate
+TypeORM migration records. No default/demo accounts, workspaces, projects or tasks
+were seeded. This schema has no global permission seed table; required role and
+canonical project definitions initialize only with their real owning tenant.
+
+Business records were observed at the later verification, with creation timestamps
+after the public rollout. They were preserved, not reset or removed. Startup code
+contains no business-data seeder, and the restored initial backup independently
+confirms the empty rollout snapshot. No post-launch reset or deletion was performed.
+
+### Backups and existing services
+
+The distinct archkalinga-backup timer is enabled at 03:00 UTC (05:00 Kigali) with
+up to five minutes of jitter. The initial service completed successfully and
+created a mode-0600 356,253-byte custom-format dump. Its protected local copy was
+restored into a fresh Testcontainers PostgreSQL 18 container: all 41 application
+tables and 14 migration records were recovered, with snapshot user/project/task
+counts 0/0/0. The disposable restore container was stopped. Automated encrypted
+off-server backup transport/retention still needs a destination; it was not invented,
+purchased or configured against an existing bucket without authorization.
+
+Todo API/Nginx/PostgreSQL container IDs, image IDs, start times and restart counts
+matched the recorded baseline exactly. Its Compose/Nginx file checksums matched,
+private HTTP still passed, and Tailscale Serve retained its original lab route.
+The existing frontend Nginx configuration checksum matched and www HTTPS returned
+200; no frontend source/container was changed. UFW rules were already suitable and
+were not changed. Only a separate backend site was added to shared host Nginx.
+At the later snapshot backend API/worker/database/Redis remained healthy, with
+about 1,042 MiB available host RAM and 29 GB free disk; this is not a load-test claim.
+
 ## Authorized public MVP release — preflight, 5 December 2026
 
 User authorized pushing `mvp-deployment`, merging to main, and deploying

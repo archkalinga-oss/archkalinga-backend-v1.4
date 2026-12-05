@@ -1,11 +1,21 @@
-# MVP deployment preparation
+# MVP deployment
 
-Public rollout to `https://api.archkalinga.com` is now explicitly authorized on
-5 December 2026, including push/merge of `mvp-deployment`, a fresh database and
-reuse of existing S3/Resend configuration. Both root/www frontend origins are
-allowed; `https://www.archkalinga.com` remains the canonical email-link origin.
-Current rollout evidence is recorded in `docs/progress.md`; the earlier inspection
-and preparation notes below remain historical until the rollout is verified.
+Deployed on 5 December 2026 at `https://api.archkalinga.com`; readiness is
+`/health/ready` and Swagger is `/api/docs/`. `mvp-deployment` was pushed and merged
+through PR #12, with the exact passing CI image deployed to a fresh database.
+Both root/www frontend origins are allowed; `https://www.archkalinga.com` remains
+the canonical email-link origin. All 14 migrations ran, and all 41 application
+tables were verified empty before startup. Subsequent live records are preserved.
+Complete production environments are installed with mode 0600 and excluded from
+Git; existing provider credentials were reused without being exposed.
+
+API/worker/database/Redis health, public HTTPS/CORS/CSRF, protected internal ports,
+initial backup restoration and unchanged todo configuration/containers/private
+access were verified. Daily on-server backups are enabled; automated encrypted
+off-server transport/retention still needs an approved destination. No provider
+test email or storage mutation was performed. Detailed evidence and the deployed
+image/source identifiers are in `docs/progress.md`. Earlier preparation snapshots
+below are historical and do not authorize reinitializing the now-populated service.
 
 ## Empty first-run data and required definitions
 
@@ -24,10 +34,9 @@ database/signing secrets, validates configuration, creates mode-0600 ignored
 `.env.deploy` and transfers it over strict verified SSH without logging values.
 It refuses to overwrite existing environment files. Neither real file is committed.
 
-Prepared on 5 December 2026 for fewer than 10 initial users. No files have been
-transferred to the VPS, no services changed, and no application database created
-or migrated. Commands below describe a future authorized rollout, not work that
-has already run. Keep the existing todo lab intact.
+The following preparation snapshot was recorded before the authorized deployment
+for fewer than 10 initial users. Keep the existing todo lab intact. Fresh-database
+commands below are rebuild documentation, not commands to rerun on current data.
 
 ## Read-only VPS inspection
 
@@ -165,7 +174,7 @@ storage, then removes only that disposable project's volumes. The fixed test
 subnet must be free on the test host. Neither verifier tests live providers,
 authenticated SSE, HTTPS, named-volume recovery or production load.
 
-## Future first rollout — not authorized or executed yet
+## Fresh-host rebuild procedure — never rerun on existing data
 
 1. Choose the real frontend/API domains and private staging versus public access.
    Keep frontend and API on the same HTTPS site because refresh cookies are
