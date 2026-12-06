@@ -1,5 +1,30 @@
 # Verified progress — 27 October 2026
 
+## Authorized release automation preflight — 6 December 2026
+
+The user authorized deploying merged changes, setting the server sender to
+`notifications@archkalinga.com` with its existing Resend key, preserving all data
+and the todo lab, and deploying future main merges automatically. Prepared a
+main-push verification/deploy workflow with an exact checksummed artifact and
+serialized production releases. Installed a dedicated forced-command receiver and
+stored its restricted CI credential through GitHub encrypted secrets; verified
+that an ordinary shell command is rejected. No provider secrets were copied.
+
+The receiver refuses migration-asset changes, never migrates existing data or
+replaces volumes, stops only API/worker writers, fingerprints all 41 application
+tables read-only, creates/checks a private backup, preserves every environment
+setting except image/sender, and restores the previous application/environment
+on failed health. Database/Redis identities and todo lab metadata are checked.
+The production preflight fingerprint succeeded; current data and services remain
+intact before the first pipeline release. See [deployment policy](../ops/auto-deployment.md).
+
+Local verification passed six receiver cases (command/archive validation, secret
+preservation, schema-change refusal, failed-health rollback and successful release),
+a fresh PostgreSQL fingerprint regression, 172 unit/privacy tests plus 11 tooling
+tests, typecheck, lint, build, API/serializer checks and workflow YAML/gate checks.
+First production rollout remains gated by the PR and main verification workflows;
+their run records and private server receipts are the authoritative release result.
+
 ## Approved local email sender — 6 December 2026
 
 Updated only `EMAIL_FROM` to `notifications@archkalinga.com` in ignored local
