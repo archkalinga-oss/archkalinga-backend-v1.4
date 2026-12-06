@@ -9,6 +9,12 @@ checks. Paths, wildcard origins, credentials, opaque origins and malformed value
 are rejected. Production uses fresh dedicated DB/signing secrets and the approved
 existing S3/Resend settings in ignored mode-0600 `.env.deploy`, not in Git.
 
+The approved sender is `notifications@archkalinga.com`. Resend verified the domain
+and its three sending DNS records on 6 December 2026. Local `.env` and
+`.env.deploy` use that sender while preserving their existing Resend keys; the
+deployment example records the nonsecret address. No provider email was sent and
+the running server has not been changed to use this sender yet.
+
 The image includes migrations 1–14 and all required SQL/contracts; image building
 never connects to the application database. First deployment explicitly migrates
 a newly provisioned database before starting writers. There is no global permission

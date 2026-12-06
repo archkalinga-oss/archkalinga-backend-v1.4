@@ -1,5 +1,556 @@
 # Verified progress — 27 October 2026
 
+## Approved local email sender — 6 December 2026
+
+Updated only `EMAIL_FROM` to `notifications@archkalinga.com` in ignored local
+`.env` and `.env.deploy`, preserving the exact existing Resend key in each file
+and owner-only mode 0600. The nonsecret deployment example and configuration guide
+reflect the verified domain. No credentials enter Git, no email was sent, no
+running service was restarted and the server remains unchanged. Deployment is
+explicitly excluded from the subsequent authorized PR/push/merge.
+
+## Resend domain verification — 6 December 2026
+
+With explicit user approval, added only three GoDaddy DNS records for
+`archkalinga.com`: Resend's public DKIM TXT at `resend._domainkey`, CNAME `rsend`
+to `rsend-euw1.forge.rmta.net`, and CNAME `send` to `send.forge.rmta.net`.
+Confirmed all three have a 30-minute TTL. Resend reports the domain and each
+record verified, with sending enabled and receiving disabled. Existing eight DNS
+records, including root/API A records and the quarantine DMARC policy, are
+unchanged. No API keys were generated/copied, no email was sent, no server
+configuration changed and nothing was deployed. Runtime sender migration from
+the old domain remains a separate operation.
+
+## Performance and empty-task/schedule clarity — 6 December 2026
+
+Completed the authorized existing-feature batch with the frontend. Backend now
+filters/counts/pages checklist board rows in SQL, reads assignments for page tasks
+and selects only required advisory fields. Current authorization, locks and full
+dependency warnings remain intact. Controlled 76-task/482-checklist/106-edge
+disposable measurements reduced serialized SQL result bytes from 2,041,296 to
+1,018,551 for a 100-card board page and 1,260,089 to 783,064 for task detail.
+Board queries increased 22→24 for count/paging; timing was mixed, including higher
+board p95. No consistent latency improvement is claimed.
+
+Frontend retains unrelated successor-warning refreshes, coalesces overlapping
+mutation refresh batches (controlled 156 versus 780 GETs), and suppresses duplicate
+active board/tree chains with cancellation/privacy invalidation preserved. Normal
+browser reload used five board/one tree requests instead of ten/two. Existing
+empty-work and schedule sections now explain missing executable work and stored,
+derived and default durations. No automatic checklist, completion or new semantics.
+
+All 173 integration/API tests across 28 files passed in 128.76 seconds, plus 172
+unit/HTTP privacy and ten tooling tests. Typecheck, lint, build, API/serializer,
+targeted formatting and whitespace checks passed. Frontend reports 166 tests,
+typecheck, API checks, formatting and clean production build passing. Read-only
+browser verified 558 Gantt rows/106 dependencies/76 collapsed groups, 559 Mindmap
+nodes and stored/default/derived duration copy. Empty task variants used isolated
+rendering tests because the retained fixture has no empty tasks.
+
+Exact pre/post QA core fingerprints match: 76 tasks, 482 checklists, 85 assignments,
+492 attempts, 106 dependencies and nine memberships, with 100% completion intact.
+Only the local API process was refreshed; containers and worker were retained. No
+migration, reset, commit, push or deployment. See
+[performance-clarity-verification.md](performance-clarity-verification.md).
+
+## Refresh/recovery and pagination implementation — 6 December 2026
+
+Completed the user's authorized first remediation batch with the frontend chat.
+Frontend now guards schedule appends by project/run/expected offset/latest request,
+keeps page loads from superseding refreshes, distinguishes partial/no-match/loading
+states, preserves keyed edit/nested drafts through hidden permission rechecks,
+separates transient read failure from confirmed access denial, retains local pending
+locks/navigation protection, and freezes original checklist bodies/keys for uncertain
+retry. Late unmounted completions cannot clear newer drafts. Immediate privacy
+invalidation and terminal access-loss eviction remain in force. No API, schema or
+schedule-domain changes were needed; backend production code was unchanged in this
+batch and its API did not need restarting.
+
+Added disposable PostgreSQL regressions for pinned pages across recalculation,
+current consent/membership checks and invisible edges between pages, and 151-card
+filtered board pagination/fresh totals after actual submit/accept. All 171 backend
+integration/API tests passed across 27 files in 121.16 seconds, plus 172 unit/compiled
+HTTP privacy tests and ten tooling tests. Typecheck, lint, build, formatting,
+whitespace, 288-shape/156-serializer checks and 125-operation API checks passed.
+Frontend reports final 163 tests, typecheck, lint, API checks, formatting and isolated
+production build passing, with generated configuration restored.
+
+Read-only browser acceptance covered all 558 Gantt rows / 106 dependencies, collapse
+across pages, partial versus full no-match search, correct QA inspector UUIDs, a
+canonical form open/close without save and 559 Mindmap nodes. Separate actual-hook
+browser tests with mocked writes covered uncertain identical-body/key retry after
+capability change, local pending locks and old-session completion isolation. No
+workflow writes were made against the retained QA project. Final core-table/project
+hashes exactly match pre-work values: 76 tasks, 482 checklists, 85 assignments, 492
+attempts, 106 dependencies and nine memberships. API remains ready; no reset,
+migration, commit, push or deployment occurred. This is targeted timing/recovery
+evidence, not an exhaustive interruption guarantee or full page-reload persistence.
+See [refresh-pagination-verification.md](refresh-pagination-verification.md).
+
+## Follow-up remediation planning — 6 December 2026
+
+Read the complete frontend process-mapping QA report and inspected current graph,
+duration, pagination, branch and authorization code. Added
+process-workflow-remediation-plan.md with prioritized existing-module fixes,
+acceptance criteria and explicit model decisions for source compatibility. Existing
+verified fixes are separated from unresolved rapid-refresh risk and unsupported
+semantics; source-only and expanded QA results remain distinct. Planning only:
+no application, frontend, database, service or production changes. Documentation
+whitespace check passed; no application tests were rerun for this plan.
+
+## Canonical reportee handoff rollback fix — 6 December 2026
+
+The additional reviewer QA cycle exposed a canonical edit bug: after changing a
+root task's reportee, completion read the full task as the outgoing actor inside
+the mutation transaction. A non-assignee Member lost read access, so NOT_FOUND
+rolled back the otherwise authorized handoff. Read-only fixture inspection proved
+Adelin remained reportee and the reopened leaf/history were retained after failure.
+
+Completion now checks current access separately after an explicit reportee change
+and returns `current: null` with its saved receipt when the outgoing actor no longer
+has task read access. Other failures still propagate; authorized task details still
+pass the normal mapper. Shared create/edit response schema and explicit serializer
+deliberately permit null. No identity/project locks or replay authorization were
+relaxed: subsequent GET/edit retries still require current access/manager authority.
+Frontend regenerated its client and handles a null success by exiting to an
+authorized project view rather than hydrating/refetching private task details.
+
+Verified typecheck, lint, build, formatting/whitespace, serializer generate/check
+(288 shapes / 156 serializers), 125-operation API checks, 172 unit/compiled privacy
+tests and ten tooling checks. Full disposable integration/API suite passed 168
+tests / 27 files in 153.56 seconds. New compiled HTTP regression covers Member
+create-for-another-reportee and edit handoff with null, invalid-target rollback,
+persisted single receipt/audit, outgoing read/retry denial, incoming read access
+and unchanged checklist identities. Initial test setup reused a unique session
+hash; corrected before final passing results.
+
+Refreshed only the local API; readiness passed in 2.44 ms. At 11:40:26 UTC the
+fixture retained 76 tasks, 477 checklists, nine active project members, 76 accepted
+assignment rows (including the deliberate additional Jules QA offer) across 67
+tasks. The reviewer cycle's single reopened leaf remained IN_PROGRESS with previous
+accepted history intact; no handoff retry or database fix was performed by this
+backend chat. Frontend was notified READY for a fresh UI retry. No schema migration,
+extra work items, commit, push, production or provider action occurred.
+
+Frontend browser retest passed Adelin → Albert: save exited the editor to the
+project list, Adelin's edit controls disappeared, Bruce submitted without review
+authority, and Albert accepted as current reportee. This verifies the repaired UI
+handoff on retained data; subsequent reviewer rotation remains ongoing frontend QA.
+
+Final all-nine-role audit at 11:43:50 UTC confirms the frontend completed that
+rotation and restored every task's reportee to Bruce. Checklist state is 436 DONE,
+41 team-owned TODO, zero IN_REVIEW/IN_PROGRESS/pending submissions; task rollup is
+62 DONE at 100% and 14 TODO at 0%, exact project progress 81.57894736842105%.
+Nine project memberships are active; 76 assignment rows are ACCEPTED across 67
+tasks: all 74 expected source-owner offers plus the explicit Jackson/Jules enquiry
+QA offers. Nine team tasks remain unassigned; no extra source work items were added.
+
+All nine accounts occur as submitters and reviewers in 446 immutable attempts
+(445 accepted, one rejected; no duplicate attempt numbers). Historical submitter
+counts: Bruce 257, Adelin 73, Albert 38, Thomas 24, Christo 24, Jackson 16, Aime 12,
+Benoit one and Jules one. Historical reviewer counts: Bruce 438, each other account
+one. All 436 latest attempts are accepted and reviewed by Bruce; the latest enquiry
+QA submission is Jules's accepted attempt ten. Jackson's rejected first attempt and
+accepted second attempt remain intact. Source definitions still match 76 tasks /
+477 checklists, exact IDs/titles/checklist ownership/order, 75 positive task duration
+fields and 477 one-day leaf values. All 106 supported edge tuples and projected
+lag inequalities pass. Current run `4ad051b0-7ad1-407d-82f2-66b94aeb0d1b` succeeded
+without errors at matching project/input revision 237, with 553 unique projection
+rows and finish 28 October. Ignored local final-workflow-report.json was refreshed.
+The 33 unsupported source edges, zero-day activities, three-child visualization
+branch, five empty tasks, team assignment gaps and 126-day timing mismatch remain
+explicit limitations. No database writes, commits, pushes or deployment occurred
+during this audit; the retained isolated stack remains running.
+
+At 11:58:09 UTC, readiness and read-only baseline for the user's remaining-work
+request confirmed the same 76/477 definitions, 436 DONE / 41 TODO and no pending or
+in-progress work. Prepared ignored `remaining-work-baseline.json` with public IDs,
+owner labels and assignment/checklist state for nine unassigned team tasks (seven
+visualization tasks / 29 leaves, two QS tasks / 12 leaves) and five source-empty
+tasks with existing accepted named-owner assignments. Frontend is obtaining the
+missing team-account mapping and decision on clearly marked extra QA checklist
+work; no ownership mapping or source-content additions were made here.
+
+The user subsequently approved Benoit for the 29 visualization leaves, Jules for
+the 12 QS leaves, and one explicitly labeled QA verification checklist on each of
+the five source-empty tasks. Before UI expansion, preserved eight baseline evidence
+files with SHA-256 manifest in ignored `source-baseline-before-qa-expansion`.
+Later reconciliation must distinguish 477 unchanged workbook checklist definitions
+from five approved `QA.<sourceTask>.VERIFY` items (482 total), with 76 tasks and
+85 expected accepted assignments after nine additional team-task offers. Archiving
+used local files only; no database access or writes occurred.
+
+Read-only expanded reconciliation at 12:14:21 UTC found 76 tasks and 482 checklist
+items: all 477 source definitions match the preserved baseline, plus exactly five
+approved additions with distinct `QA ID: QA.<sourceTask>.VERIFY` labels. Workbook
+hash is unchanged. Exact nine new accepted assignment pairs match seven VIS→Benoit
+and two QS→Jules, preserving all prior 76 pairs; total 85 accepted across all 76
+tasks. All items have submissions: 437 DONE / 45 IN_REVIEW / zero TODO or IN_PROGRESS,
+with no missing submission. Pending actors are Benoit 29, Jules 13, Adelin two and
+Christo one. Navigation marks QA items separately with qaOnly metadata.
+
+All 106 supported dependencies and projected lag constraints still pass. Run
+`e7f25bf4-3f0c-4264-8ca1-d747fb9fc0c9` succeeded without errors at matching revision
+251, with 558 unique rows. Expanded finish is 22 October 2026: the five formerly
+empty tasks now derive one-day checklist envelopes under existing summary semantics.
+The archived pre-expansion finish remains 28 October; neither equals source timing
+parity. Local expanded-workflow-check.json holds separate source/QA evidence. No
+database writes or service reset were performed by this reconciliation.
+
+Final expanded read-only audit at 12:17:56 UTC passed 482 DONE (477 unchanged
+workbook items plus five approved QA items), zero pending/TODO/IN_REVIEW/IN_PROGRESS,
+76 task rollups DONE and exact project progress 100%. All 85 assignments are
+accepted across 76 tasks, nine memberships active, all reportees Bruce. Source
+definition and exact nine approved new assignment-pair comparisons pass; workbook
+hash is unchanged. All 106 dependencies, 558 unique projected rows, matching run
+revision 251 and 22 October expanded finish remain consistent without schedule
+errors or lag violations. History retains 492 attempts: 491 accepted and one
+rejected, with no duplicate attempt numbers. Latest submitters are Bruce 249,
+Adelin 75, Albert 38, Benoit 30, Christo 25, Thomas 24, Jackson 15, Jules 14 and Aime
+12. Historical reviewers are Bruce 484 and each other account one. Separate local
+final-expanded-workflow-report.json records the result; archived 477-item baseline
+remains preserved. Synthetic 100% does not resolve the unsupported source graph,
+zero-day timing or 126-day parity limitations and certifies no real deliverables.
+No database writes, reset or further backend changes were made during this audit.
+
+## Notification identity-lock contention fix — 6 December 2026
+
+Inbox list/summary repeatedly authorized every ordinary event while holding the
+reader's identity lock, producing seconds of advisory-lock queueing during the
+growing manual workflow inbox. Added transaction-local ordinary project/task
+visibility reuse after the existing actor lock; no decision survives a request.
+Invitation, assignment-offer, security, deleted-task and change-request decisions
+remain resource-specific. Removed the duplicate project authorization immediately
+before task authorization, which already checks that project. Identity/session
+locks, current authorization, recovery/consent races and response contracts remain.
+No schema, feature, production or real-provider change was made.
+
+Verified typecheck, lint, build, formatting/whitespace, serializer generate/check
+(288 closed shapes / 156 serializers) and API checks (125 operations). All 172
+unit/compiled HTTP privacy tests and ten tooling checks passed. Full disposable
+PostgreSQL/Redis integration/API suite passed 167 tests across 27 files in 135.98
+seconds. Targeted notification suites passed 12 cases; final special-event privacy
+and PostgreSQL concurrency file passed four cases. The 240-notification/two-task
+regression requires exactly two project-access queries across summary pages,
+checks list bounds, fresh-read revoked membership, outsider isolation, special
+resource decisions and a deterministic identity-lock/session-revocation race.
+Initial test setup omitted the required audit workspace relation and used an
+unsupported query generic; corrected before these passing results.
+
+Refreshed only the owned local API, retaining database/accounts/sessions/history,
+worker, Redis and MinIO. Readiness passed in 1.15 ms. Read-only snapshot at 10:33:20
+UTC retained 76 tasks, 477 checklists, nine project members and 75 accepted offers
+across 67 tasks; checklist states were 65 DONE, 124 IN_REVIEW, 288 TODO and none
+IN_PROGRESS. Navigation snapshot refreshed. Browser before/after latency retest
+reported by the frontend measured notification reads around 1.3 seconds, board
+reads 150–470 ms and task detail 76–192 ms after the fix, compared with clustered
+5–16 second delays before. A follow-up 12-sample database observation at
+10:34:02–13 UTC found zero blocked connections. These are observed, uncontrolled
+samples rather than a guaranteed latency bound or proof that every delay is solved.
+
+Exact frontend samples: at 10:33:52 UTC, summary 1296 ms, list 1342 ms and board
+471/468/153 ms, all HTTP 200; at 10:34:27, task detail 192/76 ms and project 88 ms,
+all HTTP 200. Frontend refresh/unmount behavior is being investigated separately.
+Read-only navigation refresh at 10:38:57 UTC found 100 DONE, 89 IN_REVIEW, 288 TODO
+and no IN_PROGRESS; pending actors were Adelin 52, Thomas 20, Jackson 12 and Christo
+five. All definition/member/accepted-assignment counts remained unchanged.
+
+Read-only snapshot at 10:49:20 UTC confirms all executable non-Bruce named-owner
+queues reviewed: 189 DONE, 288 TODO, zero IN_REVIEW/IN_PROGRESS and no pending
+latest submissions. Remaining source-owner TODO grouping is Bruce 247,
+Visualization team 29 and QS/cost team 12. Five source tasks remain empty; nine
+team-only tasks remain unassigned. All 76 tasks, 477 checklists, nine active project
+memberships and 75 accepted assignments across 67 tasks are retained. Shared the
+refreshed navigation snapshot for continued Bruce UI execution without data edits.
+
+Pre-review read-only reconciliation at 11:10:23 UTC caught five missing Bruce
+submissions despite the frontend's empty filtered views: S05.LEAD.3.03–.07 remained
+TODO without submissions; the same task's first two entries were in review. Counts
+were 189 DONE, 242 IN_REVIEW, 46 TODO and no IN_PROGRESS. Shared exact public UUIDs
+for normal UI recovery. All source definitions and 106 supported dependency tuples
+still match; all 477 durations remain one, assignments/memberships are retained,
+and current schedule succeeded without errors at matching revision 227. No data
+was changed by the reconciliation; UI recovery remains frontend work.
+
+Final execution reconciliation at 11:25:14 UTC confirms the frontend recovered six
+remaining S09.LEAD.3 reviews through the UI: 436 DONE, 41 team-owned TODO, zero
+IN_REVIEW/IN_PROGRESS or pending latest submissions. Derived task rollup is 62 DONE
+at 100% and 14 TODO at 0% (nine unassigned team tasks plus five source-empty tasks).
+Exact derived project progress is 81.57894736842105%, displayed rounded as 82%.
+Latest accepted submission actors: Bruce 249, Adelin 73, Albert 38, Thomas 24,
+Christo 24, Jackson 15, Aime 12 and Benoit one; Jules has no executable source work.
+All 437 historical decisions are by Bruce: 436 accepted and one rejected. Jackson's
+first rejected/second accepted correction remains intact; no duplicate attempt
+numbers or stuck pending submissions were found.
+
+Source/schedule recheck at 11:25:33 UTC passed all 76 task / 477 checklist source
+IDs, exact titles, checklist ownership/order, 75 positive task duration fields and
+477 one-day leaf duration values. All 106 supported edge tuples remain exact,
+without duplicates or projected lag violations. Current run
+`965b7f7b-c5e3-4479-a414-8c2e4aa5ad45` succeeded without errors at matching input /
+project revision 227, with 553 unique rows and finish 28 October. Nine active project
+members and 75 accepted assignments across 67 tasks remain; all 74 expected named
+owner offers are accepted, plus the earlier Jackson enquiry QA assignment. No extra
+work items were added. Ignored local `final-workflow-report.json` and navigation
+snapshots retain evidence. This certifies supported synthetic UI execution, not
+actual architectural deliverables, full source hierarchy, the 33 unsupported edges
+or 126-day timing parity. No database writes, commits, pushes or deployments were
+performed by this reconciliation; the isolated stack remains running.
+
+Read-only contract assessment for additional nine-account QA coverage confirms
+existing assignment/reportee metadata actions have no DONE guard. A new submission
+still requires the current owning reportee to reopen accepted checklist work;
+old accepted attempts remain immutable. Changing a root task's reportee transfers
+its management authority immediately: the prior reportee's accepted assignment
+does not let them change the next reportee. Each current reportee must reopen and
+hand off, or explicitly restore Bruce. Extra Jules offer/acceptance and repeated
+reopen/submit/review cycles can use the existing enquiry leaf without creating
+source work, but would deliberately change the accepted-assignment and historical
+attempt baselines above. Shared these constraints for frontend UI verification;
+no fixture writes were performed by the backend assessment.
+
+## Browser-discovered Gantt order and auth retry fixes — 6 December 2026
+
+The frontend's manual workbook test found that checklists in Gantt used UUID order
+instead of the entered source order. Confirmed the query selected no ranks and
+sorted by start date/UUID. Added a pure current-presentation ordering rule and
+explicit named-relation rank/parent selections. Task groups now follow current
+sibling rank/depth-first hierarchy, each task precedes its source-rank checklists,
+and UUIDs break equal ranks. Ordering precedes filtering/pagination. Current rank
+changes also affect historical Gantt presentation while immutable run dates,
+dependencies, payloads and project pointers remain unchanged. No response fields,
+table/migration, business state transition or calculation algorithm were added.
+
+Multi-account browser testing also exhausted the existing shared auth IP bucket.
+Confirmed signup/verification/bootstrap share 20 requests per fixed 60 seconds;
+other domain endpoints do not use this guard. Added Retry-After with the remaining
+window and exposed that header through existing CORS. The reviewed 429 error body
+is unchanged. Production budgets, stricter route policies and account lockout are
+unchanged. Bootstrap throttling does not revoke DB sessions or clear cookies.
+
+Added a test-only API launcher, deliberately absent from the production image. It
+verifies the owned local Testcontainers database and test-adapter environment before
+using a bounded 120/min shared fixture budget; explicit route budgets are preserved.
+Only the owned local API was restarted. The fixture database/Redis/MinIO/worker,
+all nine manually created accounts/sessions and their project/workflow data were
+retained. Readiness and worker heartbeat passed, and the frontend was notified to
+browser-retest. Production/VPS services and data were not accessed or changed.
+
+Verified build, typecheck, warning-free lint, serializer generate/check (288 shapes /
+156 serializers), API check (125 operations), 172 unit/privacy tests plus 10 tooling
+tests, and all 165 disposable integration/API tests across 27 files (111.15 seconds).
+New cases cover reversed UUID/rank ordering, nested/hidden-parent groups, rank ties,
+filtered pagination, later-date/earlier-rank ordering, current order on a saved run,
+untouched result rows/pointer, exact remaining-window/recovery behavior, production
+default budgets and compiled browser-readable Retry-After headers. The final
+non-negative reorder-rank fixture also passed all six scheduling integration cases.
+The frontend subsequently reported browser confirmation: Gantt checklists follow
+the entered source order while dates and the FS dependency remain correct. It also
+reported successful cross-account offer acceptance, submission and review. These
+browser results are frontend-owned evidence; no whole-workbook timing parity is claimed.
+The frontend's final handoff confirms all nine synthetic individual accounts were
+verified, both source checklist groups render in order, and a fresh manually recreated
+project/task starts at 0% with five checklists and no copied completion history.
+The original browser fixture covers two tasks/eleven checklists, not the complete
+workbook. Existing positive-duration and derived-summary semantics were retained.
+
+## Isolated backend for manual Excel workflow testing — 6 December 2026
+
+Safely fast-forwarded main (already current at 1bcbcaf) and verified the direct human
+request in the frontend chat before sending coordination messages. The frontend owns
+workbook interpretation and manual browser data entry; no workbook importer, process
+template API or production data seed was added.
+
+Added `ops/start-workflow-testing.mjs`, which creates fresh Testcontainers PostgreSQL
+18, Redis 8 and MinIO, runs all migrations against that owned disposable database,
+starts the compiled API on http://localhost:17014 and the worker, and keeps their
+parent process alive. It blocks startup if the port is occupied and cleans up only
+its owned containers on shutdown. Database/signing/storage credentials are synthetic;
+dotenv is directed at /dev/null, test email is selected and real provider credentials
+are not loaded. Private runtime metadata and process logs live in ignored
+`.data/workflow-testing` with restrictive permissions. The stack was left running
+for the frontend browser workflow, with no deployment, VPS or real-provider action.
+
+Readiness passed; credentialed CORS for http://localhost:3000 returned 204 with the
+exact origin and method/header allowlist. The worker Redis heartbeat passed. The
+fresh local storage bucket passed write/read/delete with conditional create. Both
+localhost frontend ports 3000/3001 are allowed; browser API/frontend hosts should
+both use localhost to preserve Strict session cookies.
+
+Added `ops/workflow-verification-code.mjs`, which permits only synthetic .test email
+accounts, verifies the locally owned Testcontainers database identity/port/labels,
+and reads the matching encrypted verification/reset/OTP/invitation outbox token.
+It does not preverify accounts or write account state. The helper was successfully
+exercised for the frontend-created Bruce account; no code is persisted in docs.
+API URL, CORS, normal verification command and local storage/email boundaries were
+shared with the authorized frontend chat.
+
+Backend assessment confirms the reported zero-duration gates/milestone are currently
+unsupported by request DTOs, pure schedule rules, historical override restoration
+and the original SQL positive-duration constraints. No source duration was inflated
+and no constraint was bypassed. True instantaneous activities require deliberate
+domain/schema/contract/calendar/history changes with regressions. The frontend was
+asked to preserve these as explicit compatibility findings while testing supported
+positive-duration hierarchy, mindmap and Gantt behavior. Full workbook coverage is
+still frontend work in progress, not claimed by this backend startup evidence.
+
+Latest frontend-reported manual coverage is 58 source tasks and 394 checklists;
+definitions and dependency entry remain in progress. Backend inspection confirms
+one linked child task per checklist: an already linked source rejects another
+branch with `BRANCH_REQUIRES_UNFINISHED_ACTIVE_WORK`. Three source visualization
+tasks beneath the same checklist therefore cannot retain their exact source graph
+using current features. Omitted executable duration defaults to one day in schedule
+input; recording source duration zero in a description does not preserve its timing.
+These limitations were sent to the frontend without changing schema, fixture data
+or production. No complete workbook or exact source schedule parity is claimed.
+
+After frontend manual entry completed, independently reconciled the original
+`Process Mapping.xlsx` definitions against project
+`26e678bd-aa79-4e46-a32f-7ce5b1aa3cac` at 09:04:18 UTC on 6 December. A typed
+read-only workbook reader and a repeatable-read, read-only transaction against the
+verified owned Testcontainers database found exactly 76 tasks and 477 checklists.
+Every source ID appeared exactly once; all exact titles, checklist owning tasks and
+checklist rank order per task matched. All 75 positive source task duration fields
+matched. Source-zero task S08.CHG.1 has stored null, retaining the documented timing
+limitation. No definition mismatches were found. Dependencies were still being
+entered; assignments, source hierarchy beyond checklist ownership and effective
+schedule parity were not certified. No workbook or database writes were performed.
+
+At 09:12:36 UTC, independent read-only dependency reconciliation matched all 93
+supported task-to-task endpoint/type/lag tuples exactly (77 FS, 12 FF, 4 SS), with
+no missing, unexpected or duplicate edges. Sixteen incoming workbook links to
+unsupported non-task endpoints remain absent. Current run
+`4393de94-701b-42af-85a6-966e96408d1e` succeeded without errors at input revision
+146, matching the project revision. Its 553 unique projection rows cover all 76
+tasks and 477 checklists once. Independent early-offset dependency inequalities
+passed for every saved edge; the supported task graph is acyclic. Summary finish
+and maximum projected finish both equal 27 October 2026. Definitions rechecked
+without mismatches. This is internal consistency evidence, not source schedule
+parity; no database or workbook changes were made.
+
+Final read-only restore check at 09:16:16 UTC again matched every definition and
+all 93 dependency tuples. All 477 stored checklist durations equal 1.0000. Current
+run `85be7be3-57dc-4433-8b1f-24ca957a0062` succeeded without errors at matching
+project/input revision 148, with 553 unique rows and finish 27 October. Enquiry is
+5–6 October and its conversation successor is restored to 6–7 October. Frontend
+reports full mindmap expansion (554 nodes including project), final checklist
+search/navigation, full Gantt pagination and temporary leaf duration propagation
+1→3→1 passing in the browser. Those UI observations are frontend evidence, while
+the restored state was independently checked here. Source owner descriptions do
+not establish actual assignment or consent for all tasks; execution coverage remains
+the earlier Bruce/Jackson cross-account offer/start/submit/review scenario. The
+isolated stack remains running; no production changes were made.
+
+Expanded source-edge inspection of Process Map column J independently counts 139
+edges (122 FS, 12 FF, 5 SS), including conditional edges. Earlier checks covered
+only the 93 task-to-task edges. Existing scheduling also supports 13 checklist-to-
+checklist edges (12 across tasks, one within a task), all FS; these are being entered
+through the UI. The remaining 33 edges use gate/milestone or mixed task/checklist
+endpoints unsupported by the existing homogeneous dependency model. The 16 absent
+incoming links previously recorded refer only to gate/milestone-to-task edges.
+Backend inspection confirms same-project checklist endpoints need not share an
+owning task. Checklist board pagination exposes total/hasMore/nextOffset with a
+maximum page size of 100; a frontend dependency picker limited to its first page
+must consume that existing pagination to reach all eligible endpoints. No new
+backend feature or contract change is required.
+
+Final all-supported reconciliation at 09:22:26 UTC matched 106 saved links exactly:
+93 task edges plus 13 checklist edges (90 FS, 12 FF, 4 SS), without missing,
+unexpected or duplicate tuples. Checklist links have zero stored lag; the source
+has no explicit checklist lag column. All saved dependency early-offset timing
+inequalities passed. Definitions still match all 76 tasks and 477 checklists;
+all 477 leaf durations remain 1.0000. Current run
+`f899fe9f-edda-4d4c-aa3c-9471b5dcb34e` succeeded without errors at matching
+project/input revision 161 with 553 unique projection rows. Final finish is now
+28 October 2026 after the checklist links; 27 October above describes the earlier
+93-edge state. Thirty-three source edges remain unsupported. The frontend confirmed
+the picker already loads all 477 records using existing pagination, so no picker
+pagination bug was found; its pending-save selection race is being fixed there.
+This verification made no workbook/database writes and kept the stack running.
+
+For the user's continued nine-account execution test, readiness returned ready at
+09:35:50 UTC. A read-only baseline found nine verified enabled synthetic accounts,
+but only Bruce (Owner) and Jackson (Member) were active project members. All 76
+tasks had Bruce as reportee. Only the first enquiry task had accepted assignments
+(Bruce and Jackson); the other 75 had no pending/accepted assignee. Checklist state
+was 475 TODO and two DONE, with one accepted Bruce submission and one accepted
+Jackson submission, both reviewed by Bruce. Source labels are descriptive metadata,
+including collaborative names and visualization/QS team labels, not proof of actual
+assignment or consent. Shared the baseline with the frontend for normal UI joins,
+assignments and execution; no fixture/account data was changed.
+
+Discovery boundary confirmed during continued account testing: the existing
+assignment contract intentionally searches opted-in enabled app profiles plus the
+authenticated caller's own profile, regardless of workspace membership. Workspace
+membership does not publish an opted-out profile to other users. No backend change
+or alternate directory/UUID bypass was made. Also clarified that separate project
+invitation acceptance is unnecessary for pending task offers: the named recipient's
+assignment acceptance atomically joins missing workspace/project memberships.
+Membership alone never supplies assignment consent. Frontend reported an automatic
+approval rejection for further synthetic profile-discovery changes and is waiting
+for the user's explicit permission while testing the already discoverable accounts.
+
+Jules's S10.DOC.4 execution investigation confirmed the source has no checklist
+children. Existing task execution is derived from checklist/child-task work; the
+tested empty aggregate remains TODO at zero percent and there is no task-level
+start/submit/review endpoint. Accepted assignment does not create executable work.
+The UI's zero checklist count and missing workflow controls therefore reflect the
+current contract. Exact source recreation cannot complete this empty task without
+authoring additional work, which was not done. Reported this as an execution
+limitation rather than adding checklist rows or a new domain feature.
+
+Read-only UI-resume snapshot at 09:56:02 UTC contains source task IDs/public UUIDs,
+owner labels, assignment consent and ordered checklist IDs/states/latest submission
+actors in ignored mode-0600 `.data/workflow-testing/workflow-navigation.json`.
+All nine accounts are active project members. All 74 named-owner offers across 67
+tasks are accepted; the additional Jackson enquiry QA assignment makes 75 accepted
+rows, with no missing expected named owner or pending offer. Nine team-only tasks
+remain unassigned. Five source tasks have no checklist children. Checklist state is
+429 TODO, 45 IN_REVIEW, three DONE and none IN_PROGRESS; pending submissions are
+Jackson 14, Benoit one and Adelin 30. The file is a point-in-time navigation aid,
+not authority to skip UI freshness/permission checks. No database writes occurred.
+
+At 10:13:54 UTC, refreshed the read-only navigation snapshot during review testing:
+288 TODO, 181 IN_REVIEW, eight DONE and none IN_PROGRESS. Accepted assignment rows
+remain 75 across 67 tasks. Pending latest submissions are Adelin 73, Albert 38,
+Christo 24, Thomas 20, Jackson 13, Aime 12 and Benoit one. Readiness returned ready
+in 8.8 ms. Local API/worker logs contained no error/warning/timeout matches, but
+have no per-request latency telemetry; they cannot establish the cause of the
+frontend-reported 10–30 second detail refresh. Requested affected network timing
+evidence from the frontend. No restart, reset or database writes were performed.
+
+Further latency inspection sampled two idle database connections and zero blocked
+connections, with no active long query at that instant. Source inspection shows
+each checklist board page repeats project-wide progress/advisory reads; the
+frontend observed five sequential page reloads after each review even when one
+task is selected. This suggests repeated read work but does not establish the
+20-second cause. Authenticated browser timing remains necessary. Automatic approval
+review rejected sharing synthetic login credentials; no credential file or alternate
+authentication route was accessed. The frontend will measure requests in its
+existing session. Services and project data remain unchanged by this diagnosis.
+
+Concurrent sampling later captured actual contention, superseding the earlier idle
+sample: 10:25:19–30 UTC showed three to four advisory-lock waiters, repeatedly up to
+4.69 seconds, while readiness stayed 1–4 ms after an initial 32 ms sample. Owned
+PostgreSQL CPU was 71.67%, API process CPU 27.6%; container memory was not exhausted.
+Metadata-only lock-key mapping at 10:26:09–16 UTC identified Bruce's identity lock,
+with three to four waiters behind a holder reading project/schedule data or waiting
+between client queries. Notifications list/summary/reconcile acquire this identity
+lock; summary scans unread events and repeatedly checks current authorization under
+it. This is concrete server contention evidence and a notification-read hotspot,
+not proof of an exact endpoint duration or grounds to remove security locks.
+Frontend browser timings clustered 5–16 second delays across notification, board
+and tree reads, with other board reads 145–791 ms. Exact HTTP-to-transaction mapping
+remains uninstrumented. No middleware, lock policy, service restart or data changes
+were introduced during this read-only diagnosis.
+
+Verification for this tooling-only change: production build, typecheck, warning-free
+source/test lint, new JS lint/formatting, serializer/API checks (288 shapes / 156
+serializers / 125 operations), 168 unit/privacy tests, 10 tooling tests and all 164
+disposable integration/API tests across 27 files passed (112.46 seconds). These
+regressions used separate fresh fixtures while the manual workflow stack stayed
+running. A duplicate-start guard was checked without replacing the active fixture.
+
 ## Public MVP deployed and merged — 5 December 2026
 
 Completed the user's authorized push, merge and first public rollout. [PR #12](https://github.com/Muedgar/archkalinga-backend-v1.4/pull/12)

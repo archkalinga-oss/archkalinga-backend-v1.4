@@ -541,7 +541,7 @@ it('retains initial creation history and applies reportee changes in completion 
   ).toEqual(first.receipt);
   const patch = plainToInstance(EditTaskSubmissionDto, {
     idempotencyKey: randomUUID(),
-    expectedRevision: first.current.revision,
+    expectedRevision: requireFound(first.current).revision,
     task: {
       title: 'Edited with focused writers',
       reporteeMembershipId: membershipId,

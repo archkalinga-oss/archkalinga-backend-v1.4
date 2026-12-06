@@ -90,8 +90,15 @@ it('gives independent budgets to clients of an explicitly trusted proxy and igno
   await start('127.0.0.1');
   for (let attempt = 0; attempt < 20; attempt++)
     await login(`192.0.2.${attempt + 1}, 198.51.100.10`).expect(400);
-  const limited = await login('192.0.2.250, 198.51.100.10').expect(429);
+  const limited = await login('192.0.2.250, 198.51.100.10')
+    .set('Origin', 'https://www.archkalinga.com')
+    .expect(429);
   expect(limited.body.error.code).toBe('TOO_MANY_AUTH_REQUESTS');
+  expect(Number(limited.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+  expect(Number(limited.headers['retry-after'])).toBeLessThanOrEqual(60);
+  expect(limited.headers['access-control-expose-headers']).toContain(
+    'Retry-After',
+  );
   await login('198.51.100.11').expect(400);
   expect(
     await database.source.query('select count(*)::int as count from users'),

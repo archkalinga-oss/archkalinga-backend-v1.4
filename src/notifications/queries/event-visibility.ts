@@ -58,7 +58,12 @@ export async function canReadEvent(
           )
         ).length > 0
       );
-    if (event.project_id)
+    if (
+      event.project_id &&
+      (!event.task_id ||
+        event.event_type === 'TASK_DELETED' ||
+        event.event_type.startsWith('CHANGE_REQUEST_'))
+    )
       await requireProjectAccess(manager, event.project_id, userId);
     if (event.event_type.startsWith('CHANGE_REQUEST_')) {
       const rows = await queryRows<{ id: string }>(

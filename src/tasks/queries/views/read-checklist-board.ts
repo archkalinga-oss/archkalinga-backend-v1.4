@@ -1,19 +1,16 @@
-import { In, IsNull, type EntityManager } from 'typeorm';
+import { In, type EntityManager } from 'typeorm';
 import { requireFound } from '../../../common/errors/domain-error.js';
 import { ProjectMembership } from '../../../projects/entities/project-membership.entity.js';
 import type { ProjectViewDto } from '../../dtos/views/task-view.dto.js';
 import { ChecklistSubmission } from '../../entities/checklist-submission.entity.js';
-import { Checklist } from '../../entities/checklist.entity.js';
 import { TaskAssignee } from '../../entities/task-assignee.entity.js';
 import type { Task } from '../../entities/task.entity.js';
 import type { IProjectProgress } from '../../interfaces/project-progress.interface.js';
 import { boardCapabilities } from '../../rules/checklists/board-capabilities.js';
 import { checklistStage } from '../../rules/checklists/checklist-stage.js';
-import {
-  checklistEntryResponseRelations,
-  publicChecklistEntryFields,
-} from '../checklists/public-checklist-entry-fields.js';
+import { publicChecklistEntryFields } from '../checklists/public-checklist-entry-fields.js';
 import { executionAdvisories } from '../scheduling/execution-advisories.js';
+import { loadChecklistBoardPage } from './load-checklist-board-page.js';
 
 export async function checklistBoard(
   manager: EntityManager,
@@ -23,39 +20,30 @@ export async function checklistBoard(
   progress: IProjectProgress,
   projectViewDto: ProjectViewDto,
 ) {
-  const ids = visible.map((task) => task.id);
-  const all = ids.length
-    ? (
-        await manager.find(Checklist, {
-          ...checklistEntryResponseRelations,
-          where: {
-            project: { id: projectId },
-            task: { id: In(ids) },
-            deletedAt: IsNull(),
-          },
-          order: { rank: 'ASC', id: 'ASC' },
-        })
-      ).filter(
-        (entry) =>
-          !(entry.linkedChildTask?.id ?? null) &&
-          (!projectViewDto.stage ||
-            entry.effectiveStage === projectViewDto.stage) &&
-          (!projectViewDto.statusId ||
-            (entry.status?.id ?? null) === projectViewDto.statusId) &&
-          (!projectViewDto.search ||
-            entry.title
-              .toLowerCase()
-              .includes(projectViewDto.search.toLowerCase())),
-      )
-    : [];
-  const page = all.slice(
-    projectViewDto.offset,
-    projectViewDto.offset + projectViewDto.limit,
+  const [page, total] = await loadChecklistBoardPage(
+    manager,
+    projectId,
+    visible.map((task) => task.id),
+    projectViewDto,
   );
+  const pagination = {
+    cardKind: 'CHECKLIST' as const,
+    total,
+    hasMore: projectViewDto.offset + projectViewDto.limit < total,
+    nextOffset:
+      projectViewDto.offset + projectViewDto.limit < total
+        ? projectViewDto.offset + projectViewDto.limit
+        : null,
+  };
+  if (!page.length) return { ...pagination, items: [] };
   const assignments = await manager.find(TaskAssignee, {
     relations: { task: true, user: true },
     select: { task: { id: true, pkid: true }, user: { id: true, pkid: true } },
-    where: { status: 'ACCEPTED', project: { id: projectId } },
+    where: {
+      status: 'ACCEPTED',
+      project: { id: projectId },
+      task: { id: In([...new Set(page.map((entry) => entry.task!.id))]) },
+    },
   });
   const memberships = await manager.find(ProjectMembership, {
     relations: { user: true },
@@ -73,13 +61,7 @@ export async function checklistBoard(
     : [];
   const advisories = await executionAdvisories(manager, projectId, progress);
   return {
-    cardKind: 'CHECKLIST',
-    total: all.length,
-    hasMore: projectViewDto.offset + projectViewDto.limit < all.length,
-    nextOffset:
-      projectViewDto.offset + projectViewDto.limit < all.length
-        ? projectViewDto.offset + projectViewDto.limit
-        : null,
+    ...pagination,
     items: page.map((entry) => {
       const task = visible.find((task) => task.id === entry.task!.id)!;
       const attempts = submissions.filter(

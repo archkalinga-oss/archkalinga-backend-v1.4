@@ -17717,273 +17717,294 @@
             "additionalProperties": false
           },
           "current": {
-            "type": "object",
-            "properties": {
-              "checklist": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "progress": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "properties": {
+                  "checklist": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "TODO",
+                                "IN_PROGRESS",
+                                "IN_REVIEW",
+                                "DONE"
+                              ]
+                            },
+                            "percent": { "type": "number" }
+                          },
+                          "required": ["stage", "percent"],
+                          "additionalProperties": false
+                        },
+                        "advisories": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "UNFINISHED_PREDECESSOR",
+                              "BEFORE_PLANNED_START",
+                              "PLANNED_FINISH_PASSED",
+                              "DEADLINE_RISK"
+                            ]
+                          }
+                        },
+                        "capabilities": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string",
+                                "enum": [
+                                  "REOPEN",
+                                  "MOVE",
+                                  "SUBMIT",
+                                  "ACCEPT",
+                                  "REJECT",
+                                  "WITHDRAW",
+                                  "PLACE"
+                                ]
+                              },
+                              "allowed": { "type": "boolean" },
+                              "reason": {
+                                "anyOf": [
+                                  { "type": "null" },
+                                  { "type": "string" }
+                                ]
+                              },
+                              "requiredFields": {
+                                "type": "array",
+                                "items": { "type": "string" }
+                              }
+                            },
+                            "required": ["action", "allowed", "reason"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "linkedChildTaskId": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "id": { "type": "string" },
+                        "projectId": { "type": "string" },
+                        "taskId": { "type": "string" },
+                        "title": { "type": "string" },
+                        "description": { "type": "string" },
+                        "rank": { "type": "number" },
+                        "statusId": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "effectiveStage": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "deletedAt": {
+                          "anyOf": [
+                            { "type": "null" },
+                            { "type": "string", "format": "date-time" }
+                          ]
+                        },
+                        "durationDays": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "earliestStartDate": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "manualStartDate": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "manualFinishDate": {
+                          "anyOf": [{ "type": "null" }, { "type": "string" }]
+                        },
+                        "revision": { "type": "number" },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "createdAt": { "type": "string", "format": "date-time" }
+                      },
+                      "required": [
+                        "advisories",
+                        "capabilities",
+                        "linkedChildTaskId",
+                        "id",
+                        "projectId",
+                        "taskId",
+                        "title",
+                        "description",
+                        "rank",
+                        "statusId",
+                        "effectiveStage",
+                        "deletedAt",
+                        "durationDays",
+                        "earliestStartDate",
+                        "manualStartDate",
+                        "manualFinishDate",
+                        "revision",
+                        "updatedAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "children": {
+                    "type": "array",
+                    "items": {
                       "type": "object",
                       "properties": {
                         "stage": {
                           "type": "string",
                           "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
                         },
-                        "percent": { "type": "number" }
+                        "percent": { "type": "number" },
+                        "id": { "type": "string" },
+                        "title": { "type": "string" }
                       },
-                      "required": ["stage", "percent"],
+                      "required": ["id", "title"],
                       "additionalProperties": false
-                    },
-                    "advisories": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "UNFINISHED_PREDECESSOR",
-                          "BEFORE_PLANNED_START",
-                          "PLANNED_FINISH_PASSED",
-                          "DEADLINE_RISK"
-                        ]
-                      }
-                    },
-                    "capabilities": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "action": {
-                            "type": "string",
-                            "enum": [
-                              "REOPEN",
-                              "MOVE",
-                              "SUBMIT",
-                              "ACCEPT",
-                              "REJECT",
-                              "WITHDRAW",
-                              "PLACE"
-                            ]
-                          },
-                          "allowed": { "type": "boolean" },
-                          "reason": {
-                            "anyOf": [{ "type": "null" }, { "type": "string" }]
-                          },
-                          "requiredFields": {
-                            "type": "array",
-                            "items": { "type": "string" }
-                          }
-                        },
-                        "required": ["action", "allowed", "reason"],
-                        "additionalProperties": false
-                      }
-                    },
-                    "linkedChildTaskId": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "id": { "type": "string" },
-                    "projectId": { "type": "string" },
-                    "taskId": { "type": "string" },
-                    "title": { "type": "string" },
-                    "description": { "type": "string" },
-                    "rank": { "type": "number" },
-                    "statusId": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "effectiveStage": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "deletedAt": {
-                      "anyOf": [
-                        { "type": "null" },
-                        { "type": "string", "format": "date-time" }
-                      ]
-                    },
-                    "durationDays": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "earliestStartDate": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "manualStartDate": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "manualFinishDate": {
-                      "anyOf": [{ "type": "null" }, { "type": "string" }]
-                    },
-                    "revision": { "type": "number" },
-                    "updatedAt": { "type": "string", "format": "date-time" },
-                    "createdAt": { "type": "string", "format": "date-time" }
+                    }
                   },
-                  "required": [
-                    "advisories",
-                    "capabilities",
-                    "linkedChildTaskId",
-                    "id",
-                    "projectId",
-                    "taskId",
-                    "title",
-                    "description",
-                    "rank",
-                    "statusId",
-                    "effectiveStage",
-                    "deletedAt",
-                    "durationDays",
-                    "earliestStartDate",
-                    "manualStartDate",
-                    "manualFinishDate",
-                    "revision",
-                    "updatedAt",
-                    "createdAt"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "children": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "stage": {
-                      "type": "string",
-                      "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
-                    },
-                    "percent": { "type": "number" },
-                    "id": { "type": "string" },
-                    "title": { "type": "string" }
-                  },
-                  "required": ["id", "title"],
-                  "additionalProperties": false
-                }
-              },
-              "capabilities": {
-                "type": "object",
-                "properties": {
-                  "canManage": { "type": "boolean" },
-                  "canExecute": { "type": "boolean" },
-                  "canReview": { "type": "boolean" }
-                },
-                "required": ["canManage", "canExecute", "canReview"],
-                "additionalProperties": false
-              },
-              "stage": {
-                "type": "string",
-                "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
-              },
-              "percent": { "type": "number" },
-              "reporteeMembershipId": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "assigneeMembershipIds": {
-                "type": "array",
-                "items": { "type": "string" }
-              },
-              "advisories": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "UNFINISHED_PREDECESSOR",
-                    "BEFORE_PLANNED_START",
-                    "PLANNED_FINISH_PASSED",
-                    "DEADLINE_RISK"
-                  ]
-                }
-              },
-              "labelIds": { "type": "array", "items": { "type": "string" } },
-              "parentTaskId": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "id": { "type": "string" },
-              "projectId": { "type": "string" },
-              "reporteeUserId": { "type": "string" },
-              "createdByUserId": { "type": "string" },
-              "title": { "type": "string" },
-              "description": {
-                "anyOf": [
-                  { "type": "string" },
-                  {
+                  "capabilities": {
                     "type": "object",
                     "properties": {
-                      "type": { "type": "string", "enum": ["doc"] },
-                      "content": {
-                        "type": "array",
-                        "items": { "$ref": "#/components/schemas/JsonValue" }
-                      },
-                      "attrs": {
-                        "type": "object",
-                        "properties": {},
-                        "additionalProperties": {
-                          "$ref": "#/components/schemas/JsonValue"
-                        }
-                      }
+                      "canManage": { "type": "boolean" },
+                      "canExecute": { "type": "boolean" },
+                      "canReview": { "type": "boolean" }
                     },
-                    "required": ["type", "content"],
+                    "required": ["canManage", "canExecute", "canReview"],
                     "additionalProperties": false
-                  }
-                ]
-              },
-              "rank": { "type": "number" },
-              "taskTypeId": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "priorityId": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "severityId": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "deletedAt": {
-                "anyOf": [
-                  { "type": "null" },
-                  { "type": "string", "format": "date-time" }
-                ]
-              },
-              "durationDays": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "earliestStartDate": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "manualStartDate": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "manualFinishDate": {
-                "anyOf": [{ "type": "null" }, { "type": "string" }]
-              },
-              "revision": { "type": "number" },
-              "updatedAt": { "type": "string", "format": "date-time" },
-              "createdAt": { "type": "string", "format": "date-time" }
-            },
-            "required": [
-              "checklist",
-              "children",
-              "capabilities",
-              "reporteeMembershipId",
-              "assigneeMembershipIds",
-              "advisories",
-              "labelIds",
-              "parentTaskId",
-              "id",
-              "projectId",
-              "reporteeUserId",
-              "createdByUserId",
-              "title",
-              "description",
-              "rank",
-              "taskTypeId",
-              "priorityId",
-              "severityId",
-              "deletedAt",
-              "durationDays",
-              "earliestStartDate",
-              "manualStartDate",
-              "manualFinishDate",
-              "revision",
-              "updatedAt",
-              "createdAt"
-            ],
-            "additionalProperties": false
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": ["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]
+                  },
+                  "percent": { "type": "number" },
+                  "reporteeMembershipId": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "assigneeMembershipIds": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "advisories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "UNFINISHED_PREDECESSOR",
+                        "BEFORE_PLANNED_START",
+                        "PLANNED_FINISH_PASSED",
+                        "DEADLINE_RISK"
+                      ]
+                    }
+                  },
+                  "labelIds": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "parentTaskId": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "id": { "type": "string" },
+                  "projectId": { "type": "string" },
+                  "reporteeUserId": { "type": "string" },
+                  "createdByUserId": { "type": "string" },
+                  "title": { "type": "string" },
+                  "description": {
+                    "anyOf": [
+                      { "type": "string" },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": { "type": "string", "enum": ["doc"] },
+                          "content": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/JsonValue"
+                            }
+                          },
+                          "attrs": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": {
+                              "$ref": "#/components/schemas/JsonValue"
+                            }
+                          }
+                        },
+                        "required": ["type", "content"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "rank": { "type": "number" },
+                  "taskTypeId": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "priorityId": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "severityId": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "deletedAt": {
+                    "anyOf": [
+                      { "type": "null" },
+                      { "type": "string", "format": "date-time" }
+                    ]
+                  },
+                  "durationDays": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "earliestStartDate": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "manualStartDate": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "manualFinishDate": {
+                    "anyOf": [{ "type": "null" }, { "type": "string" }]
+                  },
+                  "revision": { "type": "number" },
+                  "updatedAt": { "type": "string", "format": "date-time" },
+                  "createdAt": { "type": "string", "format": "date-time" }
+                },
+                "required": [
+                  "checklist",
+                  "children",
+                  "capabilities",
+                  "reporteeMembershipId",
+                  "assigneeMembershipIds",
+                  "advisories",
+                  "labelIds",
+                  "parentTaskId",
+                  "id",
+                  "projectId",
+                  "reporteeUserId",
+                  "createdByUserId",
+                  "title",
+                  "description",
+                  "rank",
+                  "taskTypeId",
+                  "priorityId",
+                  "severityId",
+                  "deletedAt",
+                  "durationDays",
+                  "earliestStartDate",
+                  "manualStartDate",
+                  "manualFinishDate",
+                  "revision",
+                  "updatedAt",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              }
+            ]
           },
           "replayed": { "type": "boolean" }
         },

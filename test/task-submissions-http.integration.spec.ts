@@ -712,6 +712,139 @@ it('selects a different reportee on create and edit while retaining atomic relat
   expect(edited.body.current.reporteeMembershipId).toBe(membership.id);
 });
 
+it('commits a non-assignee reportee handoff without exposing the task to the outgoing manager', async () => {
+  const { queryRows } = await import('../src/database/query.js');
+  async function member() {
+    const id = randomUUID(),
+      sessionId = randomUUID();
+    await isolated.source.query(
+      "insert into users(id,email,display_name,password_hash) values($1,$2,'Handoff member','private-unused')",
+      [id, `${id}@example.test`],
+    );
+    await isolated.source.query(
+      "insert into workspace_members(workspace_pkid,user_pkid,role_pkid) select w.pkid,u.pkid,r.pkid from workspaces w,users u,workspace_roles r where w.id=$1 and u.id=$2 and r.workspace_pkid=w.pkid and r.name='Member'",
+      [workspaceId, id],
+    );
+    const [membership] = await queryRows<{ id: string }>(
+      isolated.source.manager,
+      "insert into project_memberships(project_pkid,user_pkid,role_pkid) select p.pkid,u.pkid,r.pkid from projects p,users u,project_roles r where p.id=$1 and u.id=$2 and r.project_pkid=p.pkid and r.name='Member' returning id",
+      [projectId, id],
+    );
+    if (!membership) throw new Error('Missing handoff member');
+    await isolated.source.query(
+      "insert into user_sessions(id,user_pkid,refresh_token_hash,expires_at) select $1,pkid,$3,now()+interval '1 hour' from users where id=$2",
+      [sessionId, id, `private-unused-${sessionId}`],
+    );
+    return {
+      id,
+      membershipId: membership.id,
+      token: await signToken(
+        { sub: id, sid: sessionId, kind: 'access', generation: 0 },
+        readEnvironment(),
+      ),
+    };
+  }
+  const outgoing = await member(),
+    incoming = await member();
+  const delegated = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      task: {
+        title: 'Created for another reportee',
+        reporteeMembershipId: incoming.membershipId,
+      },
+    })
+    .expect(201);
+  expect(delegated.body.current).toBeNull();
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${delegated.body.receipt.taskId}`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .expect(404);
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${delegated.body.receipt.taskId}`)
+    .auth(incoming.token, { type: 'bearer' })
+    .expect(200);
+  const created = await request(app.getHttpServer())
+    .post(`/projects/${projectId}/task-submissions`)
+    .auth(token, { type: 'bearer' })
+    .send({
+      idempotencyKey: randomUUID(),
+      task: {
+        title: 'Private handoff',
+        reporteeMembershipId: outgoing.membershipId,
+      },
+      checklists: [{ localId: 'handoff-work', title: 'Preserved work' }],
+    })
+    .expect(201);
+  const taskId: string = created.body.receipt.taskId;
+  const patch = {
+    idempotencyKey: randomUUID(),
+    expectedRevision: created.body.current.revision,
+    task: { reporteeMembershipId: incoming.membershipId },
+  };
+  const invalid = {
+    ...patch,
+    idempotencyKey: randomUUID(),
+    task: { reporteeMembershipId: randomUUID() },
+  };
+  await request(app.getHttpServer())
+    .patch(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .send(invalid)
+    .expect(404);
+  const handed = await request(app.getHttpServer())
+    .patch(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .send(patch)
+    .expect(200);
+  expect(handed.body).toEqual({
+    receipt: { taskId, runId: expect.any(String) },
+    current: null,
+    replayed: false,
+  });
+  expect(JSON.stringify(handed.body)).not.toMatch(
+    /Private handoff|Preserved work|pkid|private-unused/,
+  );
+  await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .expect(404);
+  await request(app.getHttpServer())
+    .patch(`/projects/${projectId}/task-submissions/${taskId}`)
+    .auth(outgoing.token, { type: 'bearer' })
+    .send(patch)
+    .expect(404);
+  const current = await request(app.getHttpServer())
+    .get(`/projects/${projectId}/tasks/${taskId}`)
+    .auth(incoming.token, { type: 'bearer' })
+    .expect(200);
+  expect(current.body).toMatchObject({
+    reporteeUserId: incoming.id,
+    title: 'Private handoff',
+    revision: patch.expectedRevision + 1,
+  });
+  expect(
+    current.body.checklist.map((entry: { id: string }) => entry.id),
+  ).toEqual(
+    created.body.current.checklist.map((entry: { id: string }) => entry.id),
+  );
+  const events = await queryRows<{ count: string }>(
+    isolated.source.manager,
+    "select count(*) from audit_events_uuid_rows where task_id=$1 and event_type='TASK_SUBMISSION_EDITED'",
+    [taskId],
+  );
+  expect(events).toEqual([{ count: '1' }]);
+  expect(
+    await queryRows<{ count: string }>(
+      isolated.source.manager,
+      "select count(*) from saved_request_results where idempotency_key=$1 and operation_name='EDIT_TASK_SUBMISSION'",
+      [patch.idempotencyKey],
+    ),
+  ).toEqual([{ count: '1' }]);
+});
+
 it('clears nullable schedule values on edit and preserves the duration', async () => {
   const created = await request(app.getHttpServer())
     .post(`/projects/${projectId}/task-submissions`)

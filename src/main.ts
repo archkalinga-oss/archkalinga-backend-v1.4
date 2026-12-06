@@ -39,6 +39,7 @@ export async function createApplication(): Promise<NestExpressApplication> {
   app.enableCors({
     origin: config.webOrigins,
     credentials: true,
+    exposedHeaders: ['Retry-After'],
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
   app.useGlobalPipes(

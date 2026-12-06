@@ -11,7 +11,7 @@ export class CreateTaskSubmissionResponseSerializer {
 
   @Expose()
   @Type(() => TaskResponseSerializer)
-  current!: TaskResponseSerializer;
+  current!: null | TaskResponseSerializer;
 
   @Expose()
   replayed!: boolean;

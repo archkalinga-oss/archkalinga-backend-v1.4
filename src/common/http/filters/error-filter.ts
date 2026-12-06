@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { DomainError } from '../../errors/domain-error.js';
+import { RateLimitError } from '../../errors/rate-limit-error.js';
 
 function errorCode(error: unknown): string | undefined {
   if (!error || typeof error !== 'object') return undefined;
@@ -54,6 +55,8 @@ export class ErrorFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<Response>();
     const request = host.switchToHttp().getRequest<Request>();
     const { status, code, details } = publicError(error);
+    if (error instanceof RateLimitError)
+      response.setHeader('Retry-After', String(error.retryAfterSeconds));
     response.status(status).json(
       serializeSchemaResponse(
         { $ref: '#/components/schemas/ApiError' },
