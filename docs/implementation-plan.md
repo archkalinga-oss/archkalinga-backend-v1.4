@@ -1,5 +1,15 @@
 # Implementation plan
 
+## Authorized production release and deployment on main — 6 December 2026
+
+Release merged backend changes and the verified sender using the existing server
+environment and Resend key. Preserve all current data and the todo lab. Add a main
+push trigger, successful-verification dependency, exact artifact/checksum transfer,
+restricted forced-command SSH credential, serialized releases, backup/fingerprints,
+unchanged migration gate and application-only health rollback. Never migrate an
+existing database automatically. Verify the pipeline and actual production health;
+retain private release receipts and original environment outside Git.
+
 ## Authorized performance and existing-flow clarity — 6 December 2026
 
 Measure before optimizing, using fresh disposable PostgreSQL fixtures. Move board

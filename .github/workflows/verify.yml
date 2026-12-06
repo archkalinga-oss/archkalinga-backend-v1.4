@@ -1,12 +1,14 @@
 name: Verify backend and deployment image
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -45,4 +47,49 @@ jobs:
             image.tar.gz
             image.tar.gz.sha256
           retention-days: 7
-# Verification only: no SSH credentials, image publishing or deployment jobs.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: production
+      url: https://api.archkalinga.com
+    concurrency:
+      group: archkalinga-production-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: archkalinga-v14-image
+      - name: Check verified artifact and current main
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c image.tar.gz.sha256
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$current" = "$GITHUB_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Skipping superseded main commit.'
+          fi
+      - name: Deploy verified image through restricted SSH command
+        if: steps.release.outputs.current == 'true'
+        env:
+          RELEASE_KEY: ${{ secrets.ARCHKALINGA_RELEASE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.ARCHKALINGA_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          umask 077
+          test -n "$RELEASE_KEY"
+          test -n "$KNOWN_HOSTS"
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$RELEASE_KEY" > "$HOME/.ssh/archkalinga-release"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/archkalinga-release"' EXIT
+          digest=$(sha256sum image.tar.gz | cut -d ' ' -f 1)
+          ssh -i "$HOME/.ssh/archkalinga-release" -o BatchMode=yes \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            deploy@2.29.149.114 "release $GITHUB_SHA $digest" < image.tar.gz
+          curl --fail --silent --retry 3 https://api.archkalinga.com/health/ready

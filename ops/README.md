@@ -232,9 +232,11 @@ authenticated SSE, HTTPS, named-volume recovery or production load.
 
 ## Releases, rollback and monitoring
 
-There is intentionally no automatic deploy/release script. A future reviewed
-release takes a verified backup, stops API and worker writers when schema changes
-require maintenance, runs only approved migrations and starts the matching image.
+The authorized [main-merge deployment pipeline](auto-deployment.md) verifies each
+main commit, then releases its exact tested image through a restricted SSH command.
+Compatible releases take a backup and preserve existing data, environment keys and
+the todo lab. Changed migration assets stop automatic deployment and require a
+separate reviewed maintenance plan; no existing-data migration runs automatically.
 Keep the previous image available. An image rollback is safe only when the schema
 is compatible; never blindly roll back code after 0010/0014 or automatically run
 down migrations. Recovery can require a verified restore and an explicit decision
