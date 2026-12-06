@@ -3,7 +3,7 @@ import { requireFound } from '../../../common/errors/domain-error.js';
 import { saveRequestResult } from '../../../common/request-deduplication/saved-request-results.js';
 import { findTaskByPublicId } from '../../queries/shared/task-entities.js';
 import { publicTaskFields } from '../../queries/tasks/public-task-fields.js';
-import { readTask } from '../../queries/tasks/read-tasks.js';
+import { readSubmittedTask } from '../../queries/tasks/read-submitted-task.js';
 import { recalculateProject } from '../scheduling/recalculate-project.js';
 import { changeTaskReporteeFromMembership } from './change-task-reportee-from-membership.js';
 
@@ -61,7 +61,13 @@ export async function completeTaskSubmission(
   });
   return {
     receipt,
-    current: await readTask(manager, projectId, taskId, actorUserId),
+    current: await readSubmittedTask(
+      manager,
+      projectId,
+      taskId,
+      actorUserId,
+      taskSelections.reporteeMembershipId !== undefined,
+    ),
     replayed: false,
   };
 }

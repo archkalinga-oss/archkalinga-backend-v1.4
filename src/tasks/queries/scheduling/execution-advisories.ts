@@ -16,11 +16,16 @@ export async function executionAdvisories(
 ) {
   const project = await manager.findOne(Project, {
     relations: { currentScheduleRun: true },
-    select: { currentScheduleRun: { id: true, pkid: true } },
+    select: {
+      id: true,
+      pkid: true,
+      currentScheduleRun: { id: true, pkid: true },
+    },
     where: { id: projectId },
   });
-  const calendar = await manager.findOneBy(ProjectCalendar, {
-    project: { id: projectId },
+  const calendar = await manager.findOne(ProjectCalendar, {
+    where: { project: { id: projectId } },
+    select: { id: true, pkid: true, timezone: true },
   });
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: calendar?.timezone ?? 'UTC',
@@ -58,6 +63,8 @@ export async function executionAdvisories(
   const taskEdges = await manager.find(TaskDependency, {
     relations: { predecessor: true, successor: true },
     select: {
+      id: true,
+      pkid: true,
       predecessor: { id: true, pkid: true },
       successor: { id: true, pkid: true },
     },
@@ -66,6 +73,8 @@ export async function executionAdvisories(
   const entryEdges = await manager.find(ChecklistDependency, {
     relations: { predecessor: true, successor: true },
     select: {
+      id: true,
+      pkid: true,
       predecessor: { id: true, pkid: true },
       successor: { id: true, pkid: true },
     },
@@ -74,6 +83,9 @@ export async function executionAdvisories(
   const entries = await manager.find(Checklist, {
     relations: { linkedChildTask: true, task: true },
     select: {
+      id: true,
+      pkid: true,
+      effectiveStage: true,
       linkedChildTask: { id: true, pkid: true },
       task: { id: true, pkid: true },
     },

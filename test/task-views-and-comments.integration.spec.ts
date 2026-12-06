@@ -13,6 +13,9 @@ import { getProjectDependencies } from '../src/tasks/queries/views/read-task-dep
 import { ProjectViewDto } from '../src/tasks/dtos/views/task-view.dto.js';
 import { TaskSearchDto } from '../src/tasks/dtos/views/task-search.dto.js';
 import { lockProject } from '../src/database/query.js';
+import { queryRows } from '../src/database/query.js';
+import { lockIdentity } from '../src/database/locks.js';
+import { applyChecklistAction } from '../src/tasks/services/checklists/apply-checklist-action.js';
 
 let database: Awaited<ReturnType<typeof isolatedDatabase>>;
 
@@ -269,4 +272,84 @@ it('returns the complete visible dependency graph beyond ordinary list page size
         ids.includes(edge.predecessorId) && ids.includes(edge.successorId),
     ),
   ).toBe(true);
+});
+
+it('paginates filtered board work beyond 100 cards and returns fresh totals after a reviewed item leaves the filter', async () => {
+  const ownerTask = randomUUID();
+  const cards = await run(async (manager) => {
+    await manager.query(
+      "insert into tasks(id,project_pkid,reportee_user_pkid,created_by_user_pkid,title) select $1,p.pkid,u.pkid,u.pkid,'Pagination task' from projects p,users u where p.id=$2 and u.id=$3",
+      [ownerTask, project, user],
+    );
+    await manager.query(
+      "insert into task_assignees(project_pkid,task_pkid,user_pkid,status,decided_at) select p.pkid,t.pkid,u.pkid,'ACCEPTED',now() from projects p,tasks t,users u where p.id=$1 and t.id=$2 and u.id=$3",
+      [project, ownerTask, user],
+    );
+    return queryRows<{ id: string; rank: number }>(
+      manager,
+      "insert into checklists(project_pkid,task_pkid,title,rank,status_pkid,effective_stage,duration_days) select p.pkid,t.pkid,'Pagination work '||value,value,s.pkid,'TODO',1 from projects p,tasks t,project_statuses s,generate_series(1,151) as value where p.id=$1 and t.id=$2 and s.id=$3 returning id,rank",
+      [project, ownerTask, statuses.TODO],
+    );
+  });
+  const read = async (offset: number, stage: 'TODO' | 'DONE' = 'TODO') => {
+    const result = await run((manager) =>
+      getProjectView(
+        manager,
+        project,
+        user,
+        'board',
+        Object.assign(new ProjectViewDto(), {
+          search: 'Pagination work',
+          stage,
+          offset,
+          limit: 100,
+        }),
+      ),
+    );
+    if (!('nextOffset' in result)) throw new Error('Expected board pagination');
+    return result;
+  };
+  const first = await read(0),
+    last = await read(100);
+  expect(first).toMatchObject({ total: 151, hasMore: true, nextOffset: 100 });
+  expect(last).toMatchObject({ total: 151, hasMore: false, nextOffset: null });
+  expect(first.items).toHaveLength(100);
+  expect(last.items).toHaveLength(51);
+  const ids = [...first.items, ...last.items].map((card) => card.id);
+  expect(ids).toEqual(
+    cards.sort((a, b) => a.rank - b.rank).map((card) => card.id),
+  );
+  expect(new Set(ids).size).toBe(151);
+  const reviewedId = ids[0];
+  if (!reviewedId) throw new Error('Missing board work');
+  await database.source.transaction(async (manager) => {
+    await lockIdentity(manager, user);
+    await lockProject(manager, project);
+    await applyChecklistAction(manager, project, reviewedId, user, {
+      action: 'SUBMIT',
+      expectedRevision: 1,
+      idempotencyKey: randomUUID(),
+      note: 'Disposable pagination test',
+    });
+    await applyChecklistAction(manager, project, reviewedId, user, {
+      action: 'ACCEPT',
+      expectedRevision: 2,
+      idempotencyKey: randomUUID(),
+    });
+  });
+  const refreshed = await read(0),
+    refreshedLast = await read(100);
+  expect(refreshed.total).toBe(150);
+  expect(
+    [...refreshed.items, ...refreshedLast.items].map((card) => card.id),
+  ).toEqual(ids.slice(1));
+  const done = await read(0, 'DONE');
+  expect(done.total).toBe(1);
+  expect(done.items.map((card) => card.id)).toEqual([reviewedId]);
+  expect(await read(999)).toMatchObject({
+    items: [],
+    total: 150,
+    hasMore: false,
+    nextOffset: null,
+  });
 });

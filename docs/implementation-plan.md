@@ -1,5 +1,82 @@
 # Implementation plan
 
+## Authorized performance and existing-flow clarity — 6 December 2026
+
+Measure before optimizing, using fresh disposable PostgreSQL fixtures. Move board
+filter/count/page selection into SQL and narrow advisory field selections without
+changing current authorization, locks, complete graph warnings or public contracts.
+Coordinate frontend refresh coalescing and duplicate in-flight read suppression;
+retain unrelated successor warning refresh and cancellation/privacy invalidation.
+Clarify empty executable work and stored versus derived/default duration in existing
+sections only. Verify full regressions, controlled result volume, read-only browser
+behavior and exact QA core hashes; keep local services/data alive, never deploy.
+See [performance-clarity-verification.md](performance-clarity-verification.md).
+
+## Authorized refresh/recovery and pagination fixes — 6 December 2026
+
+Implement the first two remediation batches with the existing frontend chat. Keep
+current features/contracts, immediate privacy invalidation, revision/idempotency
+recovery and completed QA data intact. Frontend owns stale request/form/route state
+and page merging. Backend verifies existing runId pagination and current access on
+every page, adding disposable regressions for recalculation between pinned pages,
+consent/membership revocation and large filtered-board refresh totals. Capture
+read-only QA core hashes before/after; run appropriate static, privacy, API and
+PostgreSQL checks plus frontend regressions/build/browser confirmation. No schema,
+schedule-semantic changes, fixture mutation, service reset or deployment.
+
+## Follow-up from full process QA — 6 December 2026
+
+The proposed sequence and acceptance criteria are in
+[process-workflow-remediation-plan.md](process-workflow-remediation-plan.md).
+Start with remaining rapid-action refresh/recovery races and paged-view consistency,
+then controlled performance measurements and empty-work/schedule clarity. Treat
+zero-day activities, mixed endpoint dependencies, multi-child branching and duration
+semantics as explicit compatibility decisions before model changes. This entry
+records planning only; no implementation, fixture change or deployment is implied.
+
+## Canonical task reportee handoff rollback — 6 December 2026
+
+Allow an authorized canonical create/edit to complete a reportee handoff that
+removes the actor's task read access. Return its receipt with nullable current task
+instead of reading private details and rolling the transaction back. Preserve
+current authorization on retries and new reads. Deliberately update shared response
+schema/serializers, compiled HTTP privacy and rollback regressions; retain the
+manual fixture and coordinate frontend null handling before API-only refresh.
+
+## Notification read contention — 6 December 2026
+
+Reduce repeated ordinary project/task authorization reads within one locked inbox
+read transaction, without sharing decisions across requests or mutation paths.
+Keep per-resource invitation, assignment, deletion and change-request visibility
+checks and all identity/session locks. Verify query growth, privacy, revoked access,
+session revocation and concurrent consent/recovery with disposable PostgreSQL.
+Refresh only the local API after checks, retaining the manual fixture and history.
+
+## Browser-discovered Gantt ordering and auth retry bugs — 6 December 2026
+
+Preserve source task/checklist rank and hierarchy in the existing Gantt projection
+before pagination, with deterministic UUID ties and current read authorization.
+Do not modify saved schedule math, dates, run payloads or schema. Add accurate
+Retry-After response metadata for shared/route auth throttles while retaining all
+production budgets and account protection. Use a bounded fixture-only shared budget
+for multi-account browser testing; add no product setting or controls. Verify pure,
+PostgreSQL/pagination/history, compiled HTTP/privacy and full regressions; refresh
+only the local API while retaining manual accounts/data and tell the frontend when
+it can browser-retest. No deployment, schema expansion, imports/templates or new
+workflow features are authorized by this bug-fix work.
+
+## Local Excel workflow browser testing — 6 December 2026
+
+Safely sync main and support the user's frontend/backend collaboration for manual
+recreation of the architect workflow. Keep a fresh local Testcontainers PostgreSQL,
+Redis and MinIO stack plus API/worker running, with exact local CORS and test email.
+Provide guarded synthetic-account outbox code retrieval so signup/verification and
+invitations use normal endpoints. Keep real environments/providers and deployed data
+untouched. Assess scheduling gaps such as zero-day gates against current constraints;
+do not silently reinterpret source durations or change schema/business semantics
+without a deliberate reviewed implementation. Record runtime checks separately from
+the frontend's ongoing manual browser/workbook coverage.
+
 ## Authorized public MVP release — 5 December 2026
 
 Push the prepared changes to the user-named `mvp-deployment` branch, verify and merge

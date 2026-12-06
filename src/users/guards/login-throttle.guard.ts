@@ -5,7 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { DomainError } from '../../common/errors/domain-error.js';
+import { RateLimitError } from '../../common/errors/rate-limit-error.js';
 import { TOO_MANY_AUTH_REQUESTS } from '../constants/error.ts';
 import { ThrottlePolicyOptions } from '../interfaces/throttle-policy-options.interface.ts';
 import { Reflector } from '@nestjs/core';
@@ -54,7 +54,10 @@ export class LoginThrottleGuard implements CanActivate {
     const existing = this.windows.get(key);
     if (existing && existing.expiresAt > now) {
       if (existing.count >= policy.limit)
-        throw new DomainError(TOO_MANY_AUTH_REQUESTS, 429);
+        throw new RateLimitError(
+          TOO_MANY_AUTH_REQUESTS,
+          remainingSeconds(existing.expiresAt, now),
+        );
       existing.count += 1;
       return;
     }
@@ -62,11 +65,23 @@ export class LoginThrottleGuard implements CanActivate {
       for (const [key, window] of this.windows)
         if (window.expiresAt <= now) this.windows.delete(key);
       if (this.windows.size >= 10000)
-        throw new DomainError(TOO_MANY_AUTH_REQUESTS, 429);
+        throw new RateLimitError(
+          TOO_MANY_AUTH_REQUESTS,
+          remainingSeconds(
+            Math.min(
+              ...[...this.windows.values()].map((window) => window.expiresAt),
+            ),
+            now,
+          ),
+        );
     }
     this.windows.set(key, {
       count: 1,
       expiresAt: now + policy.windowSeconds * 1000,
     });
   }
+}
+
+function remainingSeconds(expiresAt: number, now: number): number {
+  return Math.max(1, Math.ceil((expiresAt - now) / 1000));
 }

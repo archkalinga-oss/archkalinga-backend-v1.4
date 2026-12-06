@@ -13,6 +13,7 @@ import { isInboxEvent } from '../rules/inbox-policy.js';
 import { lockNotificationActor } from '../queries/lock-notification-actor.js';
 import { notificationDestination } from '../queries/notification-destination.js';
 import { reconciliationVersion } from '../queries/reconciliation-version.js';
+import { readNotificationVisibility } from '../queries/read-notification-visibility.js';
 
 @Injectable()
 export class NotificationsService {
@@ -29,6 +30,7 @@ export class NotificationsService {
     await this.ensurePendingInbox(actor);
     return this.database.transaction(async (manager) => {
       await lockNotificationActor(manager, actor);
+      const canRead = readNotificationVisibility(manager, actor.userId);
       const ids = await queryRows<{ id: string }>(
         manager,
         `select n.id from notifications_uuid_rows n where n.user_id=$1 and n.dismissed_at is null
@@ -86,7 +88,7 @@ export class NotificationsService {
             eventType: event.event_type,
             visibility: event.visibility,
           }) ||
-          !(await canReadEvent(manager, event, actor.userId))
+          !(await canRead(event))
         )
           continue;
         items.push({
@@ -167,6 +169,7 @@ export class NotificationsService {
       'REPEATABLE READ',
       async (manager) => {
         await lockNotificationActor(manager, actor);
+        const canRead = readNotificationVisibility(manager, actor.userId);
         let unreadCount = 0;
         let cursor: string | null = null;
         while (true) {
@@ -182,7 +185,7 @@ export class NotificationsService {
                 eventType: event.event_type,
                 visibility: event.visibility,
               }) &&
-              (await canReadEvent(manager, event, actor.userId))
+              (await canRead(event))
             )
               unreadCount++;
           if (rows.length < 100) break;

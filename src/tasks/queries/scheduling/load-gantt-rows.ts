@@ -3,6 +3,8 @@ import { ScheduleResult } from '../../entities/schedule-result.entity.js';
 import { TaskAssignee } from '../../entities/task-assignee.entity.js';
 import { Task } from '../../entities/task.entity.js';
 import type { IGanttQueryRow } from '../../interfaces/gantt-query-row.interface.js';
+import type { IRankedGanttRow } from '../../interfaces/ranked-gantt-row.interface.js';
+import { orderGanttRows } from '../../rules/scheduling/order-gantt-rows.js';
 
 export async function loadGanttRows(
   manager: EntityManager,
@@ -13,22 +15,40 @@ export async function loadGanttRows(
 ): Promise<IGanttQueryRow[]> {
   const results = await manager.find(ScheduleResult, {
     where: { project: { id: projectId }, run: { id: runId } },
-    relations: { task: true, checklistEntry: { task: true } },
+    relations: {
+      task: { parentTask: true },
+      checklistEntry: { task: { parentTask: true } },
+    },
     select: {
-      task: { pkid: true, id: true, title: true, deletedAt: true },
+      task: {
+        pkid: true,
+        id: true,
+        title: true,
+        rank: true,
+        deletedAt: true,
+        parentTask: { pkid: true, id: true },
+      },
       checklistEntry: {
         pkid: true,
         id: true,
         title: true,
+        rank: true,
         deletedAt: true,
-        task: { pkid: true, id: true, title: true, deletedAt: true },
+        task: {
+          pkid: true,
+          id: true,
+          title: true,
+          rank: true,
+          deletedAt: true,
+          parentTask: { pkid: true, id: true },
+        },
       },
     },
   });
   const visibleIds = canReadAll
     ? null
     : await loadGanttVisibleTasks(manager, projectId, userId);
-  const rows: IGanttQueryRow[] = [];
+  const rows: IRankedGanttRow[] = [];
   for (const result of results) {
     const entry = result.checklistEntry;
     const task = result.task ?? entry?.task;
@@ -40,28 +60,26 @@ export async function loadGanttRows(
     )
       continue;
     rows.push({
-      task_id: result.task?.id ?? null,
-      checklist_entry_id: entry?.id ?? null,
-      task_title: task.title,
-      checklist_title: entry?.title ?? null,
-      early_start_date: result.earlyStartDate,
-      early_finish_date: result.earlyFinishDate,
-      late_start_date: result.lateStartDate,
-      late_finish_date: result.lateFinishDate,
-      total_float: result.totalFloat,
-      free_float: result.freeFloat,
-      critical: result.critical,
+      taskId: task.id,
+      parentTaskId: task.parentTask?.id ?? null,
+      taskRank: task.rank,
+      checklistRank: entry?.rank ?? null,
+      row: {
+        task_id: result.task?.id ?? null,
+        checklist_entry_id: entry?.id ?? null,
+        task_title: task.title,
+        checklist_title: entry?.title ?? null,
+        early_start_date: result.earlyStartDate,
+        early_finish_date: result.earlyFinishDate,
+        late_start_date: result.lateStartDate,
+        late_finish_date: result.lateFinishDate,
+        total_float: result.totalFloat,
+        free_float: result.freeFloat,
+        critical: result.critical,
+      },
     });
   }
-  rows.sort(
-    (a, b) =>
-      compare(a.early_start_date, b.early_start_date) ||
-      compare(
-        a.task_id ?? a.checklist_entry_id ?? '',
-        b.task_id ?? b.checklist_entry_id ?? '',
-      ),
-  );
-  return rows.slice(0, 2001);
+  return orderGanttRows(rows).slice(0, 2001);
 }
 
 async function loadGanttVisibleTasks(
@@ -107,8 +125,4 @@ async function loadGanttVisibleTasks(
     }
   }
   return visible;
-}
-
-function compare(a: string, b: string) {
-  return a < b ? -1 : a > b ? 1 : 0;
 }

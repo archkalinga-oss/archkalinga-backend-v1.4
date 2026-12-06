@@ -1,5 +1,40 @@
 # Workflow API contract — 16 November 2026
 
+## Canonical reportee handoff completion — 6 December 2026
+
+Task create/edit responses retain `{ receipt: { taskId, runId }, current, replayed }`,
+with `current` now nullable. An authorized reportee handoff commits even if the
+outgoing actor loses task read access; its response has `current: null` and no
+private post-handoff details. Clients close the form and navigate to an authorized
+project view. Retained access returns the normal task response. This is not retry
+authorization: later reads and edit retries still require current access/manager
+authority and can reject the outgoing actor after a successful handoff.
+
+## Notification read contention — 6 December 2026
+
+Inbox list/summary reuse ordinary task/project access decisions only within their
+current identity-locked transaction. Decisions are discarded before the next
+request; current authorization and session checks remain mandatory. Invitation,
+assignment-offer, deleted-task, security and change-request decisions remain
+resource-specific. Identity locks, recovery delivery, consent and retry behavior,
+response shapes and pagination are unchanged.
+
+## Gantt order and temporary authentication throttling — 6 December 2026
+
+Gantt results use current source ordering before pagination: sibling task rank with
+public UUID ties, task groups in depth-first hierarchy, then each task's checklist
+rank with public UUID ties. Current ordering/titles may change on historical run
+reads; saved calculation dates, dependencies and run payloads remain immutable.
+Presentation ranks are not additional schedule constraints or executable work.
+
+Auth routes share a bounded per-instance IP budget of 20 requests per fixed
+60-second window in production, supplemented by existing route-specific policies
+and durable account lockout. A shared or route throttle returns the existing 429
+`TOO_MANY_AUTH_REQUESTS` body plus `Retry-After` seconds for the remaining window.
+The header is exposed to allowed browser origins. A bootstrap 429 does not revoke
+a session or clear cookies; clients should retain session/draft state and retry
+after the header delay rather than treat it as invalid credentials.
+
 This is the implementation handoff for all six packages in [the backend simplification plan](backend-workflow-simplification-plan.md). The selected OpenAPI contract is authoritative for exact fields. All identities below are public UUIDs. No new tables or migrations are required.
 
 ## Revision, action and recovery matrix

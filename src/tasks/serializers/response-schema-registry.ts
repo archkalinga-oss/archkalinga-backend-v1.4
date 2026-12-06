@@ -152,19 +152,19 @@ export const TasksResponseSchemas: Readonly<
   TaskCreationController_createTask: CreateTaskSubmissionResponseSerializer,
   'TaskCreationController_createTask.properties.receipt':
     CreateTaskSubmissionResponseReceiptSerializer,
-  'TaskCreationController_createTask.properties.current':
+  'TaskCreationController_createTask.properties.current.anyOf.1':
     TaskResponseSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.checklist.items':
     TaskResponseChecklistItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.progress':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.checklist.items.properties.progress':
     TaskResponseChecklistItemProgressSerializer,
-  'TaskCreationController_createTask.properties.current.properties.checklist.items.properties.capabilities.items':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.checklist.items.properties.capabilities.items':
     TaskResponseChecklistItemCapabilitiesItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.children.items':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.children.items':
     TaskResponseChildrenItemSerializer,
-  'TaskCreationController_createTask.properties.current.properties.capabilities':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.capabilities':
     TaskResponseCapabilitiesSerializer,
-  'TaskCreationController_createTask.properties.current.properties.description.anyOf.1':
+  'TaskCreationController_createTask.properties.current.anyOf.1.properties.description.anyOf.1':
     TaskResponseDescriptionSerializer,
   StructureController_move: MoveTaskStructureResponseSerializer,
   StructureController_delete: MoveTaskStructureResponseSerializer,

@@ -1,5 +1,13 @@
 # Shared task create/edit wizard
 
+Reportee handoff completion (6 December 2026): `current` is nullable. When an
+authorized save transfers the reportee and removes the submitting manager's task
+read access, the save commits and returns its receipt with `current: null`. Close
+the form and return to an authorized project view; do not refetch private task
+details or treat null as a failed save. Retained read access returns the usual task
+response. Later reads and retries recheck current authorization; the former manager
+cannot use an old key to regain edit authority or private task access.
+
 Current workflow additions and deliberate request/response changes are documented in [the workflow API contract](workflow-api-contract.md).
 
 Use `POST /projects/{projectId}/task-submissions` to create either a parent task or a task branched from a checklist item. Use `PATCH /projects/{projectId}/task-submissions/{taskId}` to edit an existing task atomically with the same field names and sections. Both accept JSON or multipart with one JSON `payload` field and named binary parts. Both return `{ receipt: { taskId, runId }, current, replayed }`, mapped through the reviewed task serializer. OpenAPI contains the complete validated request schemas.
