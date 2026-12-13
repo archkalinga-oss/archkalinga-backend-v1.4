@@ -1,6 +1,6 @@
 # MVP deployment
 
-Deployed on 5 December 2026 at `https://api.archkalinga.com`; readiness is
+Initially deployed on 5 December 2026 at `https://api.archkalinga.com`; readiness is
 `/health/ready` and Swagger is `/api/docs/`. `mvp-deployment` was pushed and merged
 through PR #12, with the exact passing CI image deployed to a fresh database.
 Both root/www frontend origins are allowed; `https://www.archkalinga.com` remains
@@ -16,6 +16,12 @@ off-server transport/retention still needs an approved destination. No provider
 test email or storage mutation was performed. Detailed evidence and the deployed
 image/source identifiers are in `docs/progress.md`. Earlier preparation snapshots
 below are historical and do not authorize reinitializing the now-populated service.
+
+The authorized 6 December update runs commit `b0339398619b03202cc76858fad4a553d60e9c71`
+with sender `notifications@archkalinga.com`, preserving all data and existing provider
+keys. Main merges now automatically verify and deploy through the restricted
+[release pipeline](auto-deployment.md); PR #14 and run 47664953487 verified the first
+automatic release. A fresh disposable restore matched all 41 application tables.
 
 ## Empty first-run data and required definitions
 
@@ -142,8 +148,8 @@ an unhealthy container; the restart policy acts when its process exits.
   permissions. The systemd unit/timer are prepared, not installed; 03:00 UTC is
   05:00 Kigali, with up to five minutes of jitter. Retention/off-server transfer
   are deliberately not enabled or destructive by default.
-- `.github/workflows/verify.yml` verifies pull requests or manual runs. It has no
-  SSH credentials, image publishing, deployments or server commands.
+- `.github/workflows/verify.yml` verifies PRs/manual runs; main pushes additionally
+  deploy their verified artifact through a dedicated restricted SSH release key.
 
 Placeholder-only checks (do not start the Compose application):
 

@@ -1,5 +1,32 @@
 # Verified progress — 27 October 2026
 
+## Production release and automatic main deployment verified — 6 December 2026
+
+[PR #14](https://github.com/Muedgar/archkalinga-backend-v1.4/pull/14) merged as
+`b0339398619b03202cc76858fad4a553d60e9c71` at 15:07:19 UTC. The push pipeline
+started two seconds later; [run 47664953487](https://github.com/Muedgar/archkalinga-backend-v1.4/actions/runs/47664953487)
+passed verification and production deployment. API/worker now run the exact tested
+image `archkalinga-v14:b0339398619b03202cc76858fad4a553d60e9c71`, immutable image ID
+`sha256:6df496703dcb0e1333af63bb1f58e20c082791b878831b01da0caa77948a63fa`.
+Production deployment 8327995893 reports success. Future main merges automatically
+start this verification-then-release pipeline; there is no manual deployment gate.
+
+Independent runtime checks confirm healthy API/worker, sender
+`notifications@archkalinga.com`, email provider Resend, owner-only environment mode,
+and exact preservation of every environment value except image/sender. The existing
+Resend key was neither replaced nor exposed. No provider test email or S3 test ran.
+The receiver changed no migration assets/schema, database/Redis container or volume.
+
+The stopped-writer backup restored successfully into a fresh Testcontainers
+PostgreSQL database: all 41 application-table fingerprints match the release
+snapshot exactly and all 14 migration metadata entries remain. The production
+fingerprint also matches the preflight snapshot. Todo lab container IDs, image IDs
+and start times exactly match pre-release values. Public HTTPS readiness, exact
+root/www CORS origins and unauthenticated identity denial passed. Private receipt,
+environment rollback copy and dump remain protected; only nonsecret verification
+metadata is recorded here. Post-release observations update local operational
+documentation without triggering an unnecessary second application release.
+
 ## Authorized release automation preflight — 6 December 2026
 
 The user authorized deploying merged changes, setting the server sender to
@@ -1576,3 +1603,28 @@ Verified:
 - Full existing unit/compiled HTTP privacy run: 154 tests / 31 files passed; all 9 Node script checks passed. New lifecycle notification policy suite separately passed all 12 tests, covering every supported important event and inbox-only messages.
 - Full disposable Testcontainers integration/API suite: 159 tests / 26 files passed in 160.90 seconds. New creation/closure regression verifies exact recipients, concurrent deduplication, rollback of inbox/email intent and suppression of email after membership revocation using TestEmailAdapter. Existing workflow/concurrency/HTTP/worker suites remain green.
 - Initial sandbox unit attempt failed to bind 127.0.0.1; rerun with local-listener/disposable-service access passed. Repository-wide format:check reports 16 existing unchanged files; none are part of this change. Real email provider delivery and the running application's worker health/configuration remain unverified; no credentials were accessed or changed.
+
+## Local Docker recovery — 11 December 2026
+
+Read ignored `.env` without logging credentials. Existing host PostgreSQL on
+localhost:5432 accepted a read-only connection and reported 42 public base tables
+(application plus metadata); this was not a schema compatibility audit. No
+existing database migration, synchronization, seeding or data reset was run.
+
+Added `compose.local.yaml`, separate from deployment Compose, reusing host
+PostgreSQL via host.docker.internal and the existing .env settings. Built
+`archkalinga-v14:local` from the current source with the existing Dockerfile;
+clean npm installation, production TypeScript/API build and production prune
+passed. Created only project-local Redis/API containers and persistent Redis/
+cleanup volumes. Existing host Node listener on 7014 and other containers were
+preserved; container API binds loopback 17014, Redis loopback 6384.
+
+Verified Compose validation, Redis PING/PONG, healthy API/Redis container status,
+and HTTP 200 /health/ready both inside the API container and through host port
+17014. Typecheck, lint, serializers:check (288 shapes / 156 serializers),
+api:check (125 operations) and git diff --check passed. No unit/integration/API
+regression suite was run for this operational Compose addition; authenticated
+flows, full schema compatibility, browser CORS and real providers remain
+unverified. Worker image/configuration is prepared under opt-in delivery profile,
+but worker remains stopped because real Resend could send queued emails without
+separate secure approval. No provider test or bucket operation was performed.

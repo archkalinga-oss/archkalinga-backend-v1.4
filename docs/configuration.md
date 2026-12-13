@@ -12,8 +12,8 @@ existing S3/Resend settings in ignored mode-0600 `.env.deploy`, not in Git.
 The approved sender is `notifications@archkalinga.com`. Resend verified the domain
 and its three sending DNS records on 6 December 2026. Local `.env` and
 `.env.deploy` use that sender while preserving their existing Resend keys; the
-deployment example records the nonsecret address. No provider email was sent and
-the running server has not been changed to use this sender yet.
+deployment example records the nonsecret address. The running API and worker use
+this sender after the authorized 6 December release. No provider test email was sent.
 
 The image includes migrations 1–14 and all required SQL/contracts; image building
 never connects to the application database. First deployment explicitly migrates
@@ -60,3 +60,24 @@ Task creation accepts only the complete wizard request at `POST /projects/:proje
 ### Change request delivery
 
 Change request creation and lifecycle updates use the shared durable background job queue. Run the API and `npm run start:worker` with the same database and Redis configuration; the API process alone does not process inbox or email deliveries. Current lifecycle events queue workflow emails through the existing email adapter. New thread messages are inbox-only. The sender never receives their own notification, and current request authorization is checked before inbox insertion and again before email delivery. Emails link to `/inbox` under the configured web origin without embedding private request details. Provider configuration and real email tests remain subject to the secure approval flow. This change does not replay previously delivered events or backfill old email jobs.
+
+## Local Docker with existing host PostgreSQL — 11 December 2026
+
+`docker compose -f compose.local.yaml up -d --build` builds
+`archkalinga-v14:local` and starts the API and Redis. It reads ignored `.env`,
+retains the existing PostgreSQL database/user/password/port, and changes only the
+container's database hostname to `host.docker.internal`. PostgreSQL must already
+be running on the host. No database container, seed or migration is started.
+
+The API is available at `http://localhost:17014` (Swagger `/api/docs/`). Set
+`LOCAL_API_PORT` to use another host port. Port 7014 remains the internal API
+port; the default host port avoids the existing host Node process. Redis binds
+only `127.0.0.1:6384`, with a persistent volume. The cleanup directory also has
+a persistent volume. Do not remove these volumes to restart services.
+
+The worker uses the same image and is prepared under the `delivery` profile.
+It was deliberately not started: `.env` selects real Resend, and worker startup
+can deliver existing queued email. Starting real delivery requires the user's
+secure approval flow. Until then, background notifications/email remain pending.
+No provider credentials are copied into images or tracked files. Never print
+expanded Compose configuration because it includes environment secrets.
